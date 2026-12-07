@@ -9,26 +9,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.net.toUri
 
 @Composable
 fun PreferencesRouter(
-    onNavigateToPrivacy: () -> Unit,
-    onNavigateToAbout: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val openEmail = rememberOpenEmail()
+    val openUri = rememberOpenUri()
 
     PreferencesScreen(
         uiState = state,
         onAction = { action ->
             when (action) {
-                PreferencesUIAction.OnPrivacyPolicyClick -> onNavigateToPrivacy()
-                PreferencesUIAction.OnAboutClick -> onNavigateToAbout()
+                PreferencesUIAction.OnPrivacyPolicyClick -> openUri(PRIVACY_POLICY_URI)
+                PreferencesUIAction.OnAboutClick -> openUri(ABOUT_URI)
                 PreferencesUIAction.OnContactClick -> {
                     if (!openEmail(SUPPORT_EMAIL, "BookCritic - Feedback")) {
                         Toast.makeText(
@@ -44,9 +44,7 @@ fun PreferencesRouter(
     )
 }
 
-private const val SUPPORT_EMAIL = "yaroslav.nyko@email.com"
-
-fun Context.openEmail(
+private fun Context.openEmail(
     email: String,
     subject: String,
     body: String? = null,
@@ -68,9 +66,21 @@ fun Context.openEmail(
 }
 
 @Composable
-fun rememberOpenEmail(): (email: String, subject: String) -> Boolean {
+private fun rememberOpenEmail(): (email: String, subject: String) -> Boolean {
     val context = LocalContext.current
     return remember(context) {
         { email, subject -> context.openEmail(email, subject) }
     }
 }
+
+@Composable
+private fun rememberOpenUri(): (String) -> Unit {
+    val uriHandler = LocalUriHandler.current
+    return remember(uriHandler) {
+        { url -> uriHandler.openUri(url) }
+    }
+}
+
+private const val SUPPORT_EMAIL = "yaroslav.nyko@email.com"
+private const val PRIVACY_POLICY_URI = "https://yroslavnykolyshyn.github.io/liasse-legal/privacy/"
+private const val ABOUT_URI = "https://yroslavnykolyshyn.github.io/liasse-legal/terms/"

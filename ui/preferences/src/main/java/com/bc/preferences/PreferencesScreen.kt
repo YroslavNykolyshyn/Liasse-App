@@ -108,8 +108,8 @@ fun PreferencesScreen(
         )
         SettingsNavItem(
             icon = Icons.Outlined.Info,
-            title = "About BookCritic",
-            description = "App version, developer and information.",
+            title = "Terms of Use",
+            description = "Please review the terms of use.",
             onClick = { onAction(PreferencesUIAction.OnAboutClick) },
         )
     }
