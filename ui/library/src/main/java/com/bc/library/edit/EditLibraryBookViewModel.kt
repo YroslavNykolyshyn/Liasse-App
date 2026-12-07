@@ -7,8 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.INavigation
 import com.bc.core.utils.BookValidationError
 import com.bc.core.utils.BookValidator
-import com.bc.model.repository.BookData
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookData
+import com.bc.model.BookGenre
 import com.bc.model.repository.IBookRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory

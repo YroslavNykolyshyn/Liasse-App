@@ -1,7 +1,9 @@
 package com.bc.bookcritic.nav3.bottom_nav
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -10,6 +12,7 @@ import androidx.navigation3.runtime.NavKey
 import com.bc.core.R
 import com.bc.core.navigation.Home
 import com.bc.core.navigation.Library
+import com.bc.core.navigation.Preferences
 
 sealed class BottomBarItem(
     val key: NavKey,
@@ -32,10 +35,19 @@ sealed class BottomBarItem(
         },
     )
 
+    data object PreferencesBottomBarItem : BottomBarItem(
+        key = Preferences,
+        label = "Preferences",
+        icon = {
+            rememberVectorPainter(Icons.Outlined.Settings)
+        }
+    )
+
     companion object {
         val bottomBarItems = listOf(
             HomeBottomBarItem,
             LibraryBottomBarItem,
+            PreferencesBottomBarItem
         )
     }
 }

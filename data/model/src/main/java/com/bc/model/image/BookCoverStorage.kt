@@ -1,4 +1,4 @@
-package com.bc.model.repository.image
+package com.bc.model.image
 
 import android.content.Context
 import android.net.Uri

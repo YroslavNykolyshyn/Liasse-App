@@ -8,9 +8,9 @@ import com.bc.core.navigation.AddBookToRead
 import com.bc.core.navigation.FinishBook
 import com.bc.core.navigation.INavigation
 import com.bc.core.navigation.ViewAllToReadBooks
-import com.bc.model.repository.BookData
+import com.bc.model.BookData
 import com.bc.model.repository.BookRepository
-import com.bc.model.repository.ReadingStatus
+import com.bc.model.ReadingStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

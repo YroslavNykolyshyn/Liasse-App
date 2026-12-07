@@ -1,6 +1,6 @@
 package com.bc.library.list
 
-import com.bc.model.repository.BookData
+import com.bc.model.BookData
 import java.util.Locale
 
 fun BookData.matchesSearchQuery(query: String): Boolean {

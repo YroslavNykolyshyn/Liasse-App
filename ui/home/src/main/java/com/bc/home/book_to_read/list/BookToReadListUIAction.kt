@@ -1,8 +1,8 @@
 package com.bc.home.book_to_read.list
 
-import com.bc.model.repository.BookData
-import com.bc.model.repository.BookGenre
-import com.bc.model.repository.RecommendedBook
+import com.bc.model.BookData
+import com.bc.model.BookGenre
+import com.bc.model.RecommendedBook
 
 sealed interface BookToReadListUIAction {
     data object OnBackClicked : BookToReadListUIAction

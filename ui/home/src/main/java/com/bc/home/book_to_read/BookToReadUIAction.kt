@@ -1,7 +1,7 @@
 package com.bc.home.book_to_read
 
 import android.net.Uri
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 sealed interface BookToReadUIAction {
     data object OnBackClicked : BookToReadUIAction

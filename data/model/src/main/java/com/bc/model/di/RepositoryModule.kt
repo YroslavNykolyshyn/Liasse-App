@@ -1,12 +1,20 @@
-package com.bc.model.repository.di
+package com.bc.model.di
 
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import com.bc.model.repository.BookRepository
 import com.bc.model.repository.IBookRepository
 import com.bc.model.repository.recommendation.IRecommendationRepository
 import com.bc.model.repository.recommendation.RecommendationRepository
+import com.bc.model.repository.settings.ISettingsRepository
+import com.bc.model.repository.settings.SettingsRepository
+import com.bc.model.repository.settings.settingsDataStore
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -25,4 +33,15 @@ abstract class RepositoryModule {
     abstract fun bindRecommendationBookRepository(
         implementation: RecommendationRepository,
     ): IRecommendationRepository
+
+    @Binds
+    abstract fun bindSettingsRepository(impl: SettingsRepository): ISettingsRepository
+
+    companion object {
+        @Provides
+        @Singleton
+        fun provideSettingsDataStore(
+            @ApplicationContext context: Context,
+        ): DataStore<Preferences> = context.settingsDataStore
+    }
 }

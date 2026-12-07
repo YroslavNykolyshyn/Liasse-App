@@ -6,8 +6,14 @@ import com.bc.api.utils.CoverDownloader
 import com.bc.database.BookDao
 import com.bc.database.genre.BookGenreDao
 import com.bc.database.genre.BookGenreEntity
-import com.bc.model.repository.di.ApplicationScope
-import com.bc.model.repository.image.BookCoverStorage
+import com.bc.model.BookData
+import com.bc.model.BookGenre
+import com.bc.model.BookGenres
+import com.bc.model.ReadingStatus
+import com.bc.model.di.ApplicationScope
+import com.bc.model.image.BookCoverStorage
+import com.bc.model.toDomain
+import com.bc.model.toEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,8 +21,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import toDomain
-import toEntity
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject

@@ -1,7 +1,7 @@
 package com.bc.library.edit
 
 import com.bc.core.utils.BookValidationError
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 data class EditLibraryBookUIState(
     val isLoading: Boolean = false,

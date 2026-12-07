@@ -1,7 +1,7 @@
 package com.bc.library.edit
 
 import android.net.Uri
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 sealed interface EditLibraryBookUIAction {
     data object BackClicked : EditLibraryBookUIAction

@@ -11,7 +11,7 @@ import com.bc.core.widgets.AppBottomBarButton
 import com.bc.core.widgets.AppCircularLoadingIndicator
 import com.bc.core.widgets.AppTopBar
 import com.bc.core.widgets.BookContentLayout
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

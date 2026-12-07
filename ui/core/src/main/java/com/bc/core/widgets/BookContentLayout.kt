@@ -36,7 +36,7 @@ import com.bc.core.R
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
 import com.bc.core.utils.BookValidationError
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 import com.bc.core.R as CoreR
 
 @Composable

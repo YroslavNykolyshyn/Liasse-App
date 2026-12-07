@@ -1,8 +1,11 @@
 package com.bc.bookcritic.nav3
 
 import android.util.Log
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.NavKey
 import com.bc.core.navigation.Home
 import com.bc.core.navigation.INavigation
@@ -23,6 +26,17 @@ class Navigation @Inject constructor() : INavigation {
         when (mainBackStack.size) {
             1 -> Log.d("Navigation", "Go back rejected!")
             else -> mainBackStack.removeLastOrNull()
+        }
+    }
+
+    @Composable
+    override fun openUri(): (String) -> Unit {
+        val uriHandler = LocalUriHandler.current
+
+        return remember(uriHandler) {
+            { url ->
+                uriHandler.openUri(url)
+            }
         }
     }
 }

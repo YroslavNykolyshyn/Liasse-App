@@ -36,8 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bc.core.R
 import com.bc.core.theme.AppTheme
-import com.bc.model.repository.BookGenre
-import com.bc.model.repository.BookGenres
+import com.bc.model.BookGenre
+import com.bc.model.BookGenres
 
 @Composable
 fun BookGenreDropdown(

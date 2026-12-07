@@ -1,0 +1,517 @@
+package com.bc.preferences
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.BrightnessAuto
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.bc.core.theme.AppTheme
+import com.bc.core.theme.DMSerifDisplay
+import com.bc.core.utils.bottomBarPadding
+import com.bc.model.repository.settings.AccentColor
+import com.bc.model.repository.settings.ThemeMode
+import kotlin.math.roundToInt
+
+@Composable
+fun PreferencesScreen(
+    uiState: PreferencesUiState,
+    onAction: (PreferencesUIAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var appearanceExpanded by rememberSaveable { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .bottomBarPadding()
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SettingsHeader()
+
+        Spacer(Modifier.height(4.dp))
+
+        AppearanceCard(
+            expanded = appearanceExpanded,
+            onToggle = { appearanceExpanded = !appearanceExpanded },
+            uiState = uiState,
+            onAction = onAction,
+        )
+        SettingsNavItem(
+            icon = Icons.Outlined.ChatBubbleOutline,
+            title = "Contact",
+            description = "Send feedback or report an issue.",
+            onClick = { onAction(PreferencesUIAction.OnContactClick) },
+        )
+        SettingsNavItem(
+            icon = Icons.Outlined.Shield,
+            title = "Privacy Policy",
+            description = "Learn how your data is handled.",
+            onClick = { onAction(PreferencesUIAction.OnPrivacyPolicyClick) },
+        )
+        SettingsNavItem(
+            icon = Icons.Outlined.Info,
+            title = "About BookCritic",
+            description = "App version, developer and information.",
+            onClick = { onAction(PreferencesUIAction.OnAboutClick) },
+        )
+    }
+}
+
+@Composable
+private fun SettingsHeader(modifier: Modifier = Modifier) {
+    val colors = AppTheme.colors
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 112.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(AppTheme.colors.surfaceVariant),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.55f)
+                .align(Alignment.CenterStart)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = "Make it yours",
+                style = MaterialTheme.typography.headlineMedium.copy(fontFamily = DMSerifDisplay),
+                color = colors.textPrimary,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = "Customize the app to match your reading style.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        }
+
+        Image(
+            painter = painterResource(R.drawable.book_education_food_svgrepo_com),
+            contentDescription = null,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .height(98.dp)
+                .padding(end = 34.dp),
+            contentScale = ContentScale.Fit,
+        )
+    }
+}
+
+@Composable
+private fun SettingsNavItem(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = AppTheme.colors
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.surfaceVariant)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        SettingsIconBox(icon)
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        }
+
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+            contentDescription = null,
+            tint = colors.textSecondary,
+        )
+    }
+}
+
+@Composable
+private fun SettingsIconBox(icon: ImageVector) {
+    val colors = AppTheme.colors
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.primary),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = colors.onPrimary,
+            modifier = Modifier.size(28.dp),
+        )
+    }
+}
+
+@Composable
+private fun AppearanceCard(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    uiState: PreferencesUiState,
+    onAction: (PreferencesUIAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = AppTheme.colors
+    val headerColor by animateColorAsState(
+        targetValue = colors.surfaceVariant,
+        label = "appearanceHeaderColor",
+    )
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 90f else 0f,
+        label = "appearanceChevron",
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.surfaceVariant),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(headerColor)
+                .clickable(onClick = onToggle)
+                .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            SettingsIconBox(Icons.Outlined.Palette)
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = "Appearance",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "Customize the look and feel.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary,
+                )
+            }
+
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = colors.textSecondary,
+                modifier = Modifier.rotate(chevronRotation),
+            )
+        }
+
+        AnimatedVisibility(visible = expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ThemeSection(
+                    selected = uiState.themeMode,
+                    onSelect = { onAction(PreferencesUIAction.OnThemeModeChanged(it)) },
+                )
+
+                HorizontalDivider(color = colors.border.copy(alpha = 0.5f))
+
+                AccentSection(
+                    selected = uiState.accentColor,
+                    onSelect = { onAction(PreferencesUIAction.OnAccentColorChanged(it)) },
+                )
+
+                HorizontalDivider(color = colors.border.copy(alpha = 0.5f))
+
+                FontSizeSection(
+                    fontScale = uiState.fontScale,
+                    onFontScaleChanged = { onAction(PreferencesUIAction.OnFontScaleChanged(it)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = AppTheme.colors.textPrimary,
+        fontWeight = FontWeight.SemiBold,
+    )
+}
+
+@Composable
+private fun ThemeSection(
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionTitle("Theme")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ThemeMode.entries.forEach { mode ->
+                ThemeChip(
+                    modifier = Modifier.weight(1f),
+                    label = mode.label,
+                    icon = mode.icon,
+                    selected = mode == selected,
+                    onClick = { onSelect(mode) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeChip(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = AppTheme.colors
+    val shape = RoundedCornerShape(percent = 50)
+
+    Row(
+        modifier = modifier
+            .height(48.dp)
+            .clip(shape)
+            .background(
+                if (selected) colors.surfaceVariant else colors.surfaceVariant.copy(alpha = 0.5f),
+            )
+            .then(
+                if (selected) Modifier.border(1.5.dp, colors.primary, shape) else Modifier,
+            )
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = colors.primary,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.textPrimary,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun AccentSection(
+    selected: AccentColor,
+    onSelect: (AccentColor) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionTitle("Accent color")
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AccentColor.entries.forEach { accent ->
+                AccentSwatch(
+                    accent = accent,
+                    selected = accent == selected,
+                    onClick = { onSelect(accent) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccentSwatch(
+    accent: AccentColor,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val ringColor by animateColorAsState(
+        targetValue = if (selected) accent.color else Color.Transparent,
+        label = "swatchRing",
+    )
+
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .semantics { contentDescription = accent.label }
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .border(2.dp, ringColor, CircleShape)
+            .padding(5.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(CircleShape)
+                .background(accent.color),
+        )
+    }
+}
+
+@Composable
+private fun FontSizeSection(
+    fontScale: Float,
+    onFontScaleChanged: (Float) -> Unit,
+) {
+    val colors = AppTheme.colors
+
+    var sliderValue by remember(fontScale) { mutableFloatStateOf(fontScale) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionTitle("Font size")
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = "A",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+
+            Slider(
+                value = sliderValue,
+                onValueChange = { sliderValue = it },
+                onValueChangeFinished = {
+                    onFontScaleChanged((sliderValue * 100).roundToInt() / 100f)
+                },
+                valueRange = FontScaleRange,
+                steps = 3,
+                modifier = Modifier.weight(1f),
+                colors = SliderDefaults.colors(
+                    thumbColor = colors.primary,
+                    activeTrackColor = colors.primary,
+                    inactiveTrackColor = colors.border,
+                    activeTickColor = Color.Transparent,
+                    inactiveTickColor = Color.Transparent,
+                ),
+            )
+
+            Text(
+                text = "A",
+                style = MaterialTheme.typography.headlineMedium,
+                color = colors.textPrimary,
+            )
+        }
+    }
+}
+
+private val ThemeMode.label: String
+    get() = when (this) {
+        ThemeMode.SYSTEM -> "System"
+        ThemeMode.LIGHT -> "Light"
+        ThemeMode.DARK -> "Dark"
+    }
+
+private val ThemeMode.icon: ImageVector
+    get() = when (this) {
+        ThemeMode.SYSTEM -> Icons.Default.BrightnessAuto
+        ThemeMode.LIGHT -> Icons.Default.LightMode
+        ThemeMode.DARK -> Icons.Default.DarkMode
+    }
+
+private val AccentColor.color: Color
+    get() = when (this) {
+        AccentColor.BROWN -> Color(0xFF7A4B32)
+        AccentColor.BLUE -> Color(0xFF6F8EAD)
+        AccentColor.GREEN -> Color(0xFF6FA57F)
+        AccentColor.PINK -> Color(0xFFB95C84)
+        AccentColor.PURPLE -> Color(0xFF9B6BC9)
+    }
+
+private val AccentColor.label: String
+    get() = name.lowercase().replaceFirstChar { it.uppercase() }
+
+private val FontScaleRange = 0.8f..1.2f

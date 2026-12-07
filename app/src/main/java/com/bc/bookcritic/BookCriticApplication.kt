@@ -3,7 +3,7 @@ package com.bc.bookcritic
 import android.app.Application
 import android.util.Log
 import com.bc.model.repository.IBookRepository
-import com.bc.model.repository.di.ApplicationScope
+import com.bc.model.di.ApplicationScope
 import dagger.hilt.android.HiltAndroidApp
 import jakarta.inject.Inject
 import kotlinx.coroutines.CoroutineScope

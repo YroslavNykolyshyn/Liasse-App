@@ -1,6 +1,6 @@
 package com.bc.library.list
 
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 data class LibraryUiState(
     val books: List<LibraryBookUiModel> = emptyList(),

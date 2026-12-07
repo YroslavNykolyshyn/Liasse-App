@@ -27,3 +27,5 @@ data object AddLibraryBook: NavKey
 @Serializable
 data class EditLibraryBook(val id: String) : NavKey
 
+@Serializable
+data object Preferences : NavKey

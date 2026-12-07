@@ -35,6 +35,8 @@ android {
 dependencies {
     implementation(project(":data:database"))
     implementation(project(":api"))
+    implementation(libs.androidx.datastore.core)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)

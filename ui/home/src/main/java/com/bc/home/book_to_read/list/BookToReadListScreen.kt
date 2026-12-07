@@ -72,8 +72,8 @@ import com.bc.core.widgets.ButtonStyle
 import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
 import com.bc.home.BookToReadUIItem
-import com.bc.model.repository.BookGenres
-import com.bc.model.repository.RecommendedBook
+import com.bc.model.BookGenres
+import com.bc.model.RecommendedBook
 
 @Composable
 fun BookToReadListScreen(

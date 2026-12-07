@@ -1,4 +1,4 @@
-package com.bc.model.repository.di
+package com.bc.model.di
 
 import dagger.Module
 import dagger.Provides

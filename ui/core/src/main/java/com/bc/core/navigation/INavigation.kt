@@ -1,5 +1,6 @@
 package com.bc.core.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 
@@ -12,4 +13,7 @@ interface INavigation {
     fun goTo(destination: NavKey)
 
     fun goBack()
+
+    @Composable
+    fun openUri(): (String) -> Unit
 }
