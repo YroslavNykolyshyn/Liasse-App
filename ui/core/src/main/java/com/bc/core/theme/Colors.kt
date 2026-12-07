@@ -3,7 +3,6 @@ package com.bc.core.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import com.bc.model.repository.settings.AccentColor
 
 @Immutable
@@ -24,11 +23,18 @@ data class AppColors(
     val surfaceVariant: Color = Color(0xFFEFE8DE),
     val inputBackground: Color = Color(0xFFFFFCF8),
     val bottomBarBackground: Color = Color(0xFFFFFCF7),
+    val errorContainerColor: Color = Color(0xFFFFF1ED),
+    val favoriteBackground: Color = Color(0xFFAD3659),
 
     // Borders and accents
     val border: Color = Color(0xFFE8DED2),
     val outline: Color = Color(0xFFE8E0D6),
     val accent: Color = Color(0xFFE4D2C2),
+    val focusedColor: Color = Color(0xFF79543E),
+
+    // Error
+    val errorColor: Color = Color(0xFFBA5145),
+    val deleteColor: Color = Color(0xFFBA1A1A),
 
     // On-color
     val onPrimary: Color = Color(0xFFFFF8E9),

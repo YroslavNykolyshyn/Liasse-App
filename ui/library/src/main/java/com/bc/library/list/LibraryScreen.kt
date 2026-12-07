@@ -283,7 +283,7 @@ private fun LibraryBookItem(
                 modifier = Modifier.padding(horizontal = AppTheme.dimensions.paddingSmall),
                 imageVector = Icons.Default.Favorite,
                 contentDescription = null,
-                tint = Color(0xFFAD3659),
+                tint = colors.favoriteBackground,
             )
         }
     }

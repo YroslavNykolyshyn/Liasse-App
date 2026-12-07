@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -48,7 +47,7 @@ fun AppTopBar(
                 .size(44.dp)
                 .border(
                     width = 1.dp,
-                    color = Color(0xFFE8DED2),
+                    color = AppTheme.colors.border,
                     shape = CircleShape,
                 ),
             enabled = enabled,
@@ -56,7 +55,7 @@ fun AppTopBar(
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = "Go back",
-                tint = Color(0xFF34291F),
+                tint = AppTheme.colors.primary,
             )
         }
 
@@ -64,7 +63,7 @@ fun AppTopBar(
             text = title,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.titleLarge,
-            color = Color(0xFF34291F),
+            color = AppTheme.colors.primary,
             fontWeight = FontWeight.SemiBold,
         )
 
@@ -73,7 +72,7 @@ fun AppTopBar(
                 modifier = Modifier
                     .border(
                     width = 1.dp,
-                    color = Color(0xFFE8DED2),
+                    color = AppTheme.colors.border,
                     shape = CircleShape,
                 ),
                 onClick = onEditClick,
@@ -82,7 +81,7 @@ fun AppTopBar(
                 Icon(
                     imageVector = Icons.Outlined.Edit,
                     contentDescription = "Edit book",
-                    tint = Color(0xFF73513D),
+                    tint = AppTheme.colors.primary,
                 )
             }
         }

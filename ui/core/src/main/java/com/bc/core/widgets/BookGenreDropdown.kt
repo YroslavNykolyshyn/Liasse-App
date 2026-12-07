@@ -30,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,7 +62,7 @@ fun BookGenreDropdown(
         Text(
             text = "Genre",
             style = MaterialTheme.typography.labelLarge,
-            color = Color(0xFF79543E),
+            color = AppTheme.colors.primary,
             fontWeight = FontWeight.Medium,
         )
 
@@ -76,7 +75,7 @@ fun BookGenreDropdown(
                 value = selectedGenre?.displayName().orEmpty(),
                 onValueChange = {},
                 readOnly = true,
-                placeholder = { Text(text = "Select genre", color = Color(0xFFA39484)) },
+                placeholder = { Text(text = "Select genre", color = AppTheme.colors.textHint) },
                 trailingIcon = {
                     ExposedDropdownMenuDefaults.TrailingIcon(
                         expanded = expanded
@@ -94,9 +93,9 @@ fun BookGenreDropdown(
                     unfocusedTextColor = AppTheme.colors.textPrimary,
                     focusedContainerColor = AppTheme.colors.inputBackground,
                     unfocusedContainerColor = AppTheme.colors.inputBackground,
-                    focusedBorderColor = Color(0xFF79543E),
-                    unfocusedBorderColor = Color(0xFFE8DED2),
-                    cursorColor = Color(0xFF79543E),
+                    focusedBorderColor = AppTheme.colors.focusedColor,
+                    unfocusedBorderColor = AppTheme.colors.border,
+                    cursorColor = AppTheme.colors.focusedColor,
                 ),
             )
 

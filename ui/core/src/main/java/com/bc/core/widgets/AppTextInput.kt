@@ -11,7 +11,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -40,7 +39,7 @@ fun AppTextInput(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = Color(0xFF79543E),
+            color = AppTheme.colors.primary,
             fontWeight = FontWeight.Medium,
         )
 
@@ -59,7 +58,7 @@ fun AppTextInput(
             placeholder = {
                 Text(
                     text = placeholder,
-                    color = Color(0xFFA39484),
+                    color = AppTheme.colors.textHint,
                 )
             },
             singleLine = singleLine,
@@ -76,15 +75,15 @@ fun AppTextInput(
                 focusedContainerColor = AppTheme.colors.inputBackground,
                 unfocusedContainerColor = AppTheme.colors.inputBackground,
 
-                errorContainerColor = Color(0xFFFFF1ED),
+                errorContainerColor = AppTheme.colors.errorContainerColor,
 
-                focusedBorderColor = Color(0xFF79543E),
-                unfocusedBorderColor = Color(0xFFE8DED2),
+                focusedBorderColor = AppTheme.colors.focusedColor,
+                unfocusedBorderColor = AppTheme.colors.border,
 
-                errorBorderColor = Color(0xFFBA5145),
-                focusedSupportingTextColor = Color(0xFFBA5145),
+                errorBorderColor = AppTheme.colors.errorColor,
+                focusedSupportingTextColor = AppTheme.colors.errorColor,
 
-                cursorColor = Color(0xFF79543E),
+                cursorColor = AppTheme.colors.focusedColor,
             ),
             textStyle = MaterialTheme.typography.bodyLarge,
             readOnly = readOnly,
