@@ -93,7 +93,7 @@ fun BookGenreDropdown(
                     focusedTextColor = AppTheme.colors.textPrimary,
                     unfocusedTextColor = AppTheme.colors.textPrimary,
                     focusedContainerColor = AppTheme.colors.inputBackground,
-                    unfocusedContainerColor = Color(0xFFFFFCF8),
+                    unfocusedContainerColor = AppTheme.colors.inputBackground,
                     focusedBorderColor = Color(0xFF79543E),
                     unfocusedBorderColor = Color(0xFFE8DED2),
                     cursorColor = Color(0xFF79543E),

@@ -74,7 +74,7 @@ fun AppTextInput(
                 unfocusedTextColor = AppTheme.colors.textPrimary,
 
                 focusedContainerColor = AppTheme.colors.inputBackground,
-                unfocusedContainerColor = Color(0xFFFFFCF8),
+                unfocusedContainerColor = AppTheme.colors.inputBackground,
 
                 errorContainerColor = Color(0xFFFFF1ED),
 
