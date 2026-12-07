@@ -55,6 +55,7 @@ import coil3.compose.AsyncImage
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
 import com.bc.core.theme.DMSerifDisplay
+import com.bc.core.utils.plusBottomBar
 import com.bc.core.widgets.AppActionButton
 import com.bc.core.widgets.AppAddBookCard
 import com.bc.core.widgets.AppCircularLoadingIndicator
@@ -62,7 +63,7 @@ import com.bc.core.widgets.ButtonStyle
 import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
 import com.bc.core.widgets.displayName
-import com.bc.model.repository.BookData
+import com.bc.model.BookData
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -94,11 +95,8 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize(),
             contentPadding = PaddingValues(
-                start = AppTheme.dimensions.paddingBig,
-                end = AppTheme.dimensions.paddingBig,
-                top = AppTheme.dimensions.paddingBig,
-                bottom = 120.dp,
-            ),
+                horizontal = AppTheme.dimensions.paddingBig,
+                vertical = AppTheme.dimensions.paddingBig).plusBottomBar(),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             item {

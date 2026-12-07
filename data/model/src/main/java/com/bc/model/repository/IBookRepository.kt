@@ -1,6 +1,9 @@
 package com.bc.model.repository
 
 import android.net.Uri
+import com.bc.model.BookData
+import com.bc.model.BookGenre
+import com.bc.model.ReadingStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 

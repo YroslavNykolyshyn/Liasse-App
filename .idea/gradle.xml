@@ -19,6 +19,7 @@
             <option value="$PROJECT_DIR$/ui/core" />
             <option value="$PROJECT_DIR$/ui/home" />
             <option value="$PROJECT_DIR$/ui/library" />
+            <option value="$PROJECT_DIR$/ui/preferences" />
           </set>
         </option>
       </GradleProjectSettings>

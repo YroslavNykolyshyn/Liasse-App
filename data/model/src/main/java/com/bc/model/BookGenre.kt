@@ -1,4 +1,4 @@
-package com.bc.model.repository
+package com.bc.model
 
 data class BookGenre(
     val id: String,

@@ -5,14 +5,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.AddBookToRead
 import com.bc.core.navigation.INavigation
-import com.bc.model.repository.BookData
-import com.bc.model.repository.BookGenre
-import com.bc.model.repository.BookGenres
-import com.bc.model.repository.BookGenres.searchTerm
+import com.bc.model.BookData
+import com.bc.model.BookGenre
+import com.bc.model.BookGenres
+import com.bc.model.BookGenres.searchTerm
 import com.bc.model.repository.IBookRepository
-import com.bc.model.repository.ReadingStatus
-import com.bc.model.repository.RecommendedBook
+import com.bc.model.ReadingStatus
+import com.bc.model.RecommendedBook
 import com.bc.model.repository.recommendation.IRecommendationRepository
+import com.bc.model.toBookData
 import com.bc.sharedapp.network.INetworkMonitor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -24,7 +25,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import toBookData
 import kotlin.coroutines.cancellation.CancellationException
 
 

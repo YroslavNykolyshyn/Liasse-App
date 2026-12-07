@@ -1,8 +1,8 @@
 package com.bc.library.add
 
 import android.net.Uri
-import com.bc.model.repository.BookGenre
-import com.bc.model.repository.ReadingStatus
+import com.bc.model.BookGenre
+import com.bc.model.ReadingStatus
 
 
 sealed interface AddBookUIAction {

@@ -1,8 +1,8 @@
 package com.bc.home.book_to_read
 
 import com.bc.core.utils.BookValidationError
-import com.bc.model.repository.BookGenre
-import com.bc.model.repository.ReadingStatus
+import com.bc.model.BookGenre
+import com.bc.model.ReadingStatus
 
 data class BookToReadState(
     val bookToReadItem: BookToReadItem = BookToReadItem(),

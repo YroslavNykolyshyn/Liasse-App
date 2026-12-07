@@ -2,8 +2,8 @@ package com.bc.model.repository.recommendation
 
 import android.util.Log
 import com.bc.api.library.OpenLibraryApi
-import com.bc.model.repository.RecommendedBook
-import com.bc.model.repository.toRecommendedBook
+import com.bc.model.RecommendedBook
+import com.bc.model.toRecommendedBook
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 

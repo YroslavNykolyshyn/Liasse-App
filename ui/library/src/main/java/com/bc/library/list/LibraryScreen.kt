@@ -66,12 +66,13 @@ import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
 import com.bc.core.theme.DMSerifDisplay
 import com.bc.core.theme.MaterialAppTheme
+import com.bc.core.utils.plusBottomBar
 import com.bc.core.widgets.AppAddBookCard
 import com.bc.core.widgets.AppCircularLoadingIndicator
 import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
 import com.bc.core.widgets.displayName
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 @Composable
 fun LibraryScreen(
@@ -147,8 +148,8 @@ fun LibraryScreen(
                         start = AppTheme.dimensions.paddingBig,
                         end = AppTheme.dimensions.paddingBig,
                         top = AppTheme.dimensions.paddingMedium,
-                        bottom = 56.dp + AppTheme.dimensions.paddingExtraLarge,
-                    ),
+                        bottom = AppTheme.dimensions.paddingExtraLarge,
+                    ).plusBottomBar(),
                     verticalArrangement = Arrangement.spacedBy(
                         AppTheme.dimensions.paddingBig,
                     ),

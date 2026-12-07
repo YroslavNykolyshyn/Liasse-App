@@ -1,6 +1,6 @@
 package com.bc.home.book_in_progress.finish
 
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 sealed interface FinishBookUIAction {
     data class OnRatingChanged(val rating: Float) : FinishBookUIAction

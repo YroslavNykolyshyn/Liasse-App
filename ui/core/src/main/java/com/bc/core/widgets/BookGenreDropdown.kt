@@ -36,8 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bc.core.R
 import com.bc.core.theme.AppTheme
-import com.bc.model.repository.BookGenre
-import com.bc.model.repository.BookGenres
+import com.bc.model.BookGenre
+import com.bc.model.BookGenres
 
 @Composable
 fun BookGenreDropdown(
@@ -93,7 +93,7 @@ fun BookGenreDropdown(
                     focusedTextColor = AppTheme.colors.textPrimary,
                     unfocusedTextColor = AppTheme.colors.textPrimary,
                     focusedContainerColor = AppTheme.colors.inputBackground,
-                    unfocusedContainerColor = Color(0xFFFFFCF8),
+                    unfocusedContainerColor = AppTheme.colors.inputBackground,
                     focusedBorderColor = Color(0xFF79543E),
                     unfocusedBorderColor = Color(0xFFE8DED2),
                     cursorColor = Color(0xFF79543E),

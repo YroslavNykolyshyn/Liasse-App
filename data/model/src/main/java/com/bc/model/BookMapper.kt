@@ -1,12 +1,9 @@
+package com.bc.model
+
 import com.bc.database.BookEntity
 import com.bc.database.BookWithGenre
 import com.bc.database.genre.BookGenreEntity
-import com.bc.model.repository.BookData
-import com.bc.model.repository.BookGenre
-import com.bc.model.repository.BookGenres
-import com.bc.model.repository.BookGenres.searchTerm
-import com.bc.model.repository.ReadingStatus
-import com.bc.model.repository.RecommendedBook
+import com.bc.model.BookGenres.searchTerm
 
 fun BookWithGenre.toDomain() = book.toDomain(genre = genre?.toDomain())
 

@@ -1,7 +1,7 @@
 package com.bc.home.book_in_progress
 
 import android.net.Uri
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 sealed interface BookInProgressUIAction {
     data object OnBackClicked : BookInProgressUIAction

@@ -55,7 +55,7 @@ import com.bc.core.widgets.AppTextInput
 import com.bc.core.widgets.AppTopBar
 import com.bc.core.widgets.BookGenreDropdown
 import com.bc.home.book_in_progress.BookInProgressUIAction
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

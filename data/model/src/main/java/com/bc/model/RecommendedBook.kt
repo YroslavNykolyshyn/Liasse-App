@@ -1,4 +1,4 @@
-package com.bc.model.repository
+package com.bc.model
 
 import com.bc.api.apimodels.RecommendBookItem
 import kotlin.collections.joinToString

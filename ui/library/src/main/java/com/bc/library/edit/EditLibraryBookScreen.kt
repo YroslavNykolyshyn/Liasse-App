@@ -26,7 +26,7 @@ import com.bc.core.widgets.AppModalBottomSheet
 import com.bc.core.widgets.AppTopBar
 import com.bc.core.widgets.BookContentLayout
 import com.bc.library.R
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

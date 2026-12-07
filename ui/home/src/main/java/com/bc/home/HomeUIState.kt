@@ -1,6 +1,6 @@
 package com.bc.home
 
-import com.bc.model.repository.BookData
+import com.bc.model.BookData
 
 data class HomeUIState(
     val isLoading: Boolean = false,

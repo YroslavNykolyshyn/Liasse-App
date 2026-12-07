@@ -8,10 +8,10 @@ import com.bc.core.utils.BookValidationError
 import com.bc.core.utils.BookValidator
 import com.bc.home.book_in_progress.add.BookInProgressItem
 import com.bc.home.book_in_progress.add.BookInProgressState
-import com.bc.model.repository.BookData
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookData
+import com.bc.model.BookGenre
 import com.bc.model.repository.IBookRepository
-import com.bc.model.repository.ReadingStatus
+import com.bc.model.ReadingStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

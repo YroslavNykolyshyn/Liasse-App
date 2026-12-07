@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.INavigation
 import com.bc.core.utils.BookValidator
-import com.bc.model.repository.BookGenre
+import com.bc.model.BookGenre
 import com.bc.model.repository.IBookRepository
-import com.bc.model.repository.ReadingStatus
+import com.bc.model.ReadingStatus
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject

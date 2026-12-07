@@ -1,6 +1,6 @@
 package com.bc.home
 
-import com.bc.model.repository.BookData
+import com.bc.model.BookData
 
 sealed interface HomeUIAction {
     data object OnAddBookInProgress : HomeUIAction

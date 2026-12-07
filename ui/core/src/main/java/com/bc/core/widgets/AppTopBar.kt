@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Edit
+import com.bc.core.theme.AppTheme
 
 @Composable
 fun AppTopBar(
@@ -36,7 +37,7 @@ fun AppTopBar(
         modifier = modifier
             .fillMaxWidth()
             .height(68.dp)
-            .background(Color(0xFFFFFCF8))
+            .background(AppTheme.colors.inputBackground)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
