@@ -2,9 +2,11 @@ package com.bc.home.book_in_progress.finish
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.bc.core.R
 import com.bc.core.widgets.AppBottomBarButton
@@ -22,6 +24,7 @@ fun FinishBookScreen(
 ) {
     val isKeyBoardVisible = WindowInsets.isImeVisible
     Scaffold(
+        modifier = Modifier.imePadding(),
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.finish_book_in_progress),

@@ -100,6 +100,7 @@ fun MaterialAppTheme(
         val primary = accent.colorFor(darkTheme)
         base.copy(
             primary = primary,
+            focusedColor = primary,
             onPrimary = readableOn(primary, light = Color(0xFFFFF8E9), dark = Color(0xFF1F1710)),
             accent = lerp(base.surface, primary, 0.22f),     // the soft tint follows the chosen accent
         )
