@@ -153,7 +153,7 @@ private fun SwipeActionButton(
 
     val contentColor = when (type) {
         SwipeItemType.Favorite -> {
-            if (isFavorite) Color(0xFFAD3659)
+            if (isFavorite) colors.favoriteBackground
             else Color.White
         }
 
@@ -167,7 +167,7 @@ private fun SwipeActionButton(
             else colors.primary
         }
 
-        SwipeItemType.Delete -> Color(0xFFBA1A1A)
+        SwipeItemType.Delete -> colors.deleteColor
         SwipeItemType.Move -> colors.primary
     }
 
