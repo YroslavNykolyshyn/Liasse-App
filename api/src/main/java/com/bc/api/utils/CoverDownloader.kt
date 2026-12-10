@@ -25,7 +25,7 @@ class CoverDownloader @Inject constructor(
             val request = Request.Builder().url(url).build()
             val ok = client.newCall(request).execute().use { response ->
                 val body = response.body
-                if (!response.isSuccessful || body == null) {
+                if (!response.isSuccessful) {
                     false
                 } else {
                     body.byteStream().use { input ->

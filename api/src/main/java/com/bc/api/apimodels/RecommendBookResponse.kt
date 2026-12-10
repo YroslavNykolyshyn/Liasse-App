@@ -1,11 +1,10 @@
 package com.bc.api.apimodels
 
 import com.google.gson.annotations.SerializedName
-import kotlinx.serialization.SerialName
 
 data class RecommendBookResponse(
-    @SerialName("numFound") val numFound: Int = 0,
-    @SerialName("docs") val docs: List<RecommendBookItem> = emptyList(),
+    @SerializedName("numFound") val numFound: Int = 0,
+    @SerializedName("docs") val docs: List<RecommendBookItem> = emptyList(),
 )
 
 data class RecommendBookItem(
