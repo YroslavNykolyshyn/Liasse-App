@@ -41,7 +41,7 @@ android {
 dependencies {
     implementation(project(":sharedapp"))
     implementation(project(":data:model"))
-    implementation(project(":ui:core")) // provides Compose, icons, core-ktx, Navigation3 runtime
+    implementation(project(":ui:core"))
     implementation(project(":ui:home"))
     implementation(project(":ui:library"))
     implementation(project(":ui:preferences"))

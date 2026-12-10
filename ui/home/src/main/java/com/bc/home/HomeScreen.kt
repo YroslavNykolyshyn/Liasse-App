@@ -118,7 +118,7 @@ fun HomeScreen(
                         icon = Icons.Default.AutoStories,
                         label = "Your next chapter starts here.",
                         description = "Add what you’re reading now.",
-                        buttonText = "Add your first book",
+                        buttonText = "Add a book",
                         secondButtonText = if (uiState.booksToRead.isEmpty()) null else "Add a book from shelf",
                         secondOnClick = {
                             onAction(HomeUIAction.OnPickFromShelf)
