@@ -8,13 +8,19 @@ plugins {
 android {
     namespace = "com.bc.bookcritic"
     compileSdk {
-        version = release(37)
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {
         applicationId = "com.bc.bookcritic"
-        minSdk = 29
-        targetSdk = 37
+        minSdk {
+            version = release(libs.versions.minSdk.get().toInt())
+        }
+        targetSdk {
+            version = release(libs.versions.targetSdk.get().toInt())
+        }
         versionCode = 1
         versionName = "1.0"
 
