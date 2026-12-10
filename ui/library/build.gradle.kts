@@ -7,11 +7,15 @@ plugins {
 android {
     namespace = "com.bc.library"
     compileSdk {
-        version = release(37)
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     defaultConfig {
-        minSdk = 29
+        minSdk {
+            version = release(libs.versions.minSdk.get().toInt())
+        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
