@@ -39,30 +39,23 @@ android {
 }
 
 dependencies {
-    implementation(project(":data:model"))
-    implementation(project(":ui:library"))
-    implementation(project(":ui:home"))
-    implementation(project(":ui:core"))
-    implementation(project(":ui:preferences"))
     implementation(project(":sharedapp"))
-    implementation(platform(libs.androidx.compose.bom))
+    implementation(project(":data:model"))
+    implementation(project(":ui:core")) // provides Compose, icons, core-ktx, Navigation3 runtime
+    implementation(project(":ui:home"))
+    implementation(project(":ui:library"))
+    implementation(project(":ui:preferences"))
+
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.core.splashscreen)
-    testImplementation(libs.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.navigation3.ui)
+
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.hilt.navigation.compose)
+
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
 }

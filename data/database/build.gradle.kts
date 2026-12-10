@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
 
@@ -34,11 +33,9 @@ android {
 }
 
 dependencies {
-    api(libs.room.runtime)
-    api(libs.room.ktx)
-    api(libs.room.rx)
+    api(libs.bundles.room)
     ksp(libs.room.compiler)
+
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.hilt.navigation.compose)
 }

@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
 
@@ -35,9 +34,8 @@ android {
 dependencies {
     implementation(project(":data:database"))
     implementation(project(":api"))
-    implementation(libs.androidx.datastore.core)
-    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.bundles.datastore)
+
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.hilt.navigation.compose)
 }
