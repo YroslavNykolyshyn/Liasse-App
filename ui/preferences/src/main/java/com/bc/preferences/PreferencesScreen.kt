@@ -40,11 +40,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -446,7 +445,11 @@ private fun FontSizeSection(
 ) {
     val colors = AppTheme.colors
 
-    var sliderValue by remember(fontScale) { mutableFloatStateOf(fontScale) }
+    val sliderState = rememberSliderState(
+        value = fontScale,
+        steps = 3,
+        trackRange = FontScaleRange
+    )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle("Font size")
@@ -462,14 +465,12 @@ private fun FontSizeSection(
             )
 
             Slider(
-                value = sliderValue,
-                onValueChange = { sliderValue = it },
-                onValueChangeFinished = {
-                    onFontScaleChanged((sliderValue * 100).roundToInt() / 100f)
-                },
-                valueRange = FontScaleRange,
-                steps = 3,
+                state = sliderState,
+                onValueChange = { sliderState.value = it },
                 modifier = Modifier.weight(1f),
+                onValueChangeFinished = {
+                    onFontScaleChanged((sliderState.value * 100).roundToInt() / 100f)
+                },
                 colors = SliderDefaults.colors(
                     thumbColor = colors.primary,
                     activeTrackColor = colors.primary,
