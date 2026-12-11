@@ -12,4 +12,11 @@ data class HomeUIState(
     val isStartingBook: Boolean = false,
     val activeSession: ReadingSession? = null,
     val isStartingSession: Boolean = false,
-)
+) {
+    val isFinishEnable: Boolean
+        get() = bookInProgress?.let {
+            it.totalPages != null &&
+                    it.currentPage != null &&
+                    it.totalPages == it.currentPage
+        } == true
+}

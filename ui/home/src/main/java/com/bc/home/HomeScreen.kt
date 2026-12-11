@@ -28,11 +28,9 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -106,7 +104,8 @@ fun HomeScreen(
                 .fillMaxSize(),
             contentPadding = PaddingValues(
                 horizontal = AppTheme.dimensions.paddingBig,
-                vertical = AppTheme.dimensions.paddingBig).plusBottomBar(),
+                vertical = AppTheme.dimensions.paddingBig
+            ).plusBottomBar(),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             item {
@@ -147,6 +146,7 @@ fun HomeScreen(
                             book = uiState.bookInProgress,
                             activeSession = uiState.activeSession,
                             isStartingSession = uiState.isStartingSession,
+                            isFinishEnable = uiState.isFinishEnable,
                             onUpdateProgress = { onAction(HomeUIAction.OnCurrentPageChanged(it)) },
                             onFinishBook = { onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id)) },
                             onStartSession = { onAction(HomeUIAction.OnStartSession(uiState.bookInProgress.id)) },
@@ -278,6 +278,7 @@ private fun BookInProgressItem(
     book: BookData,
     activeSession: ReadingSession?,
     isStartingSession: Boolean,
+    isFinishEnable: Boolean,
     modifier: Modifier = Modifier,
     onUpdateProgress: (Long) -> Unit,
     onFinishBook: () -> Unit,
@@ -422,31 +423,33 @@ private fun BookInProgressItem(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (isSessionActive) {
+            if (isFinishEnable && !isSessionActive) {
                 AppActionButton(
-                    text = stringResource(R.string.end_session),
-                    icon = Icons.Default.Stop,
-                    onClick = onEndSession,
+                    text = stringResource(R.string.finish_book),
+                    icon = Icons.Default.Check,
+                    onClick = onFinishBook,
                     modifier = Modifier.weight(1f),
-                    style = ButtonStyle.Primary,
+                    style = ButtonStyle.Surface,
                 )
             } else {
-                AppActionButton(
-                    text = stringResource(R.string.start_session),
-                    icon = Icons.Default.PlayArrow,
-                    onClick = { if (!isStartingSession) onStartSession() },
-                    modifier = Modifier.weight(1f),
-                    style = ButtonStyle.Primary,
-                )
+                if (isSessionActive) {
+                    AppActionButton(
+                        text = stringResource(R.string.end_session),
+                        icon = Icons.Default.Stop,
+                        onClick = onEndSession,
+                        modifier = Modifier.weight(1f),
+                        style = ButtonStyle.Primary,
+                    )
+                } else {
+                    AppActionButton(
+                        text = stringResource(R.string.start_session),
+                        icon = Icons.Default.PlayArrow,
+                        onClick = { if (!isStartingSession) onStartSession() },
+                        modifier = Modifier.weight(1f),
+                        style = ButtonStyle.Primary,
+                    )
+                }
             }
-
-            AppActionButton(
-                text = stringResource(R.string.finish_book),
-                icon = Icons.Default.Check,
-                onClick = onFinishBook,
-                modifier = Modifier.weight(1f),
-                style = ButtonStyle.Surface,
-            )
         }
     }
 }
