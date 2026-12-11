@@ -1,6 +1,7 @@
 package com.bc.home
 
 import com.bc.model.BookData
+import com.bc.model.repository.session.ReadingSession
 
 data class HomeUIState(
     val isLoading: Boolean = false,
@@ -9,4 +10,6 @@ data class HomeUIState(
     val error: String? = null,
     val isShelfPickerVisible: Boolean = false,
     val isStartingBook: Boolean = false,
+    val activeSession: ReadingSession? = null,
+    val isStartingSession: Boolean = false,
 )

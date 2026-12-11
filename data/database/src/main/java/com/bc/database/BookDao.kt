@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import com.bc.database.genre.BookGenreEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -14,7 +15,7 @@ interface BookDao {
     @Query("SELECT * FROM book WHERE id = :id")
     suspend fun getBookById(id: String): BookWithGenre?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertBook(bookEntity: BookEntity)
 
     @Update
@@ -71,6 +72,19 @@ interface BookDao {
 
     @Query("SELECT coverPath FROM book WHERE id = :id")
     suspend fun getCoverPath(id: String): String?
+
+    @Query("""UPDATE book SET currentPage =
+          MAX(0, MIN(COALESCE(currentPage, 0) + :delta, COALESCE(totalPages, COALESCE(currentPage, 0) + :delta)))
+          WHERE id = :id""")
+    suspend fun changeCurrentPage(id: String, delta: Long)
+
+    @Query("UPDATE book SET currentPage = :page WHERE id = :id")
+    suspend fun updateCurrentPage(id: String, page: Long)
+
+    @Query("""UPDATE book SET currentPage =
+          MAX(0, MIN(:page, COALESCE(totalPages, :page)))
+          WHERE id = :id""")
+    suspend fun setCurrentPageClamped(id: String, page: Long)
 
     @Transaction
     suspend fun insertBookEnsuringGenre(book: BookEntity, genre: BookGenreEntity?) {
