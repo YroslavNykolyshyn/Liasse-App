@@ -5,7 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.INavigation
-import com.bc.core.utils.BookValidationError
+import com.bc.core.utils.BookValidationField
 import com.bc.core.utils.BookValidator
 import com.bc.model.BookData
 import com.bc.model.BookGenre
@@ -109,25 +109,11 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             }
 
             is EditLibraryBookUIAction.OnTitleChanged -> {
-                updateBookItem {
-                    copy(title = action.value)
-                }
-                update {
-                    copy(
-                        validationErrors = validationErrors - BookValidationError.EmptyTitle
-                    )
-                }
+                updateTitleField(action.value)
             }
 
             is EditLibraryBookUIAction.OnAuthorChanged -> {
-                updateBookItem {
-                    copy(author = action.value)
-                }
-                update {
-                    copy(
-                        validationErrors = validationErrors - BookValidationError.EmptyAuthor
-                    )
-                }
+                updateAuthorField(action.value)
             }
 
             is EditLibraryBookUIAction.OnRatingChanged -> updateBookItem {
@@ -183,7 +169,7 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             val validation = BookValidator.validate(
                 title = item.title,
                 author = item.author,
-                totalPages = item.totalPages.toLongOrNull() ?: 0,
+                totalPages = item.totalPages,
             )
 
             if (!validation.isValid) {
@@ -252,19 +238,36 @@ class EditLibraryBookViewModel @AssistedInject constructor(
         }
     }
 
+    private fun updateAuthorField(value: String) {
+        updateBookItem {
+            copy(author = value)
+        }
+        updateFieldValidation(BookValidationField.AUTHOR, value)
+    }
+
+    private fun updateTitleField(value: String) {
+        updateBookItem {
+            copy(title = value)
+        }
+        updateFieldValidation(BookValidationField.TITLE, value)
+    }
+
     private fun updateTotalPagesField(value: String) {
         updateBookItem {
             copy(totalPages = value)
         }
+        updateFieldValidation(BookValidationField.TOTAL_PAGES, value)
+    }
+
+    private fun updateFieldValidation(
+        field: BookValidationField,
+        value: String
+    ) {
         update {
-           copy(
-                validationErrors = if (
-                    value.toLongOrNull()?.let { it > 0 } == true
-                ) {
-                    validationErrors - BookValidationError.InvalidTotalPages
-                } else {
-                    validationErrors
-                },
+            copy(
+                validationErrors = validationErrors
+                    .filterNot { it.field == field }
+                    .toSet() + BookValidator.validateField(field, value)
             )
         }
     }

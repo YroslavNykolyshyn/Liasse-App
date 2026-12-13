@@ -39,4 +39,15 @@
     <string name="genre_self_help">Self-Help</string>
     <string name="genre_psychology">Psychology</string>
     <string name="genre_philosophy">Philosophy</string>
+
+    <!-- Book validation -->
+    <string name="validation_title_required">Title is required</string>
+    <string name="validation_title_too_short">Title must contain at least 2 characters</string>
+    <string name="validation_title_too_long">Title cannot exceed 120 characters</string>
+
+    <string name="validation_author_required">Author is required</string>
+    <string name="validation_author_too_short">Author must contain at least 2 characters</string>
+    <string name="validation_author_too_long">Author cannot exceed 100 characters</string>
+
+    <string name="validation_invalid_total_pages">Total pages must be between 1 and 100,000</string>
 </resources>

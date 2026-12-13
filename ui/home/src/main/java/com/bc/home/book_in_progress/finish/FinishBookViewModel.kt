@@ -103,7 +103,7 @@ class FinishBookViewModel @AssistedInject constructor(
         val validation = BookValidator.validate(
             title = book.title,
             author = book.author,
-            totalPages = book.totalPages ?: 0,
+            totalPages = book.totalPages.toString(),
         )
 
         if (!validation.isValid) {

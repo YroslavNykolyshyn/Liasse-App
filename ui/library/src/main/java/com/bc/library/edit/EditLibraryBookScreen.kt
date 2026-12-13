@@ -28,7 +28,6 @@ import com.bc.core.widgets.BookContentLayout
 import com.bc.library.R
 import com.bc.model.BookGenre
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EditLibraryBookScreen(
     modifier: Modifier = Modifier,
@@ -131,7 +130,7 @@ fun EditLibraryBookScreen(
                 totalPages = state.bookItem.totalPages,
                 summary = state.bookItem.summary,
                 note = state.bookItem.note,
-                isPinned = state.bookItem.isFavorite,
+                isFavorite = state.bookItem.isFavorite,
                 onTitleChanged = { onAction(EditLibraryBookUIAction.OnTitleChanged(it)) },
                 onAuthorChanged = { onAction(EditLibraryBookUIAction.OnAuthorChanged(it)) },
                 onRatingChanged = { onAction(EditLibraryBookUIAction.OnRatingChanged(it)) },

@@ -440,7 +440,7 @@ private fun EmptyBooksContent(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Your library is empty",
+            text = "Your library is empty.",
             style = MaterialTheme.typography.titleLarge
         )
 
