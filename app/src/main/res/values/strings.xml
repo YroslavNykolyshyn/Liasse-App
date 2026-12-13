@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">Liasse</string>
+
+    // Session
+    <string name="session_channel_name">Reading session</string>
+    <string name="session_channel_description">Shows your current reading session with page controls</string>
+    <string name="session_notification_subtext">Reading session</string>
+    <string name="session_action_set_page">Set page</string>
+    <string name="session_input_hint">Page number</string>
 </resources>

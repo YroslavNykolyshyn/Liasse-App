@@ -2,6 +2,7 @@ package com.bc.bookcritic
 
 import android.app.Application
 import android.util.Log
+import com.bc.bookcritic.session.ReadingSessionNotificationController
 import com.bc.model.repository.IBookRepository
 import com.bc.model.di.ApplicationScope
 import dagger.hilt.android.HiltAndroidApp
@@ -19,8 +20,12 @@ class BookCriticApplication : Application() {
     @ApplicationScope
     lateinit var appScope: CoroutineScope
 
+    @Inject
+    lateinit var sessionNotifications: ReadingSessionNotificationController
+
     override fun onCreate() {
         super.onCreate()
+        sessionNotifications.start()
 
         appScope.launch {
             runCatching { bookRepository.seedPredefinedGenres() }

@@ -9,8 +9,9 @@ import com.bc.core.navigation.FinishBook
 import com.bc.core.navigation.INavigation
 import com.bc.core.navigation.ViewAllToReadBooks
 import com.bc.model.BookData
-import com.bc.model.repository.BookRepository
 import com.bc.model.ReadingStatus
+import com.bc.model.repository.IBookRepository
+import com.bc.model.repository.session.IReadingSessionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,8 @@ import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val bookRepository: BookRepository,
+    private val bookRepository: IBookRepository,
+    private val sessionRepository: IReadingSessionRepository,
     private val navigation: INavigation,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUIState())
@@ -31,6 +33,7 @@ class HomeViewModel @Inject constructor(
     init {
         observeBookInProgress()
         observeBookToRead()
+        observeActiveSession()
     }
 
     fun onAction(action: HomeUIAction) {
@@ -63,6 +66,12 @@ class HomeViewModel @Inject constructor(
             is HomeUIAction.OnMoveToShelf -> {
                 moveToShelfFromInProgress(action.book)
             }
+
+            HomeUIAction.OnEndSession -> viewModelScope.launch {
+                sessionRepository.finish()
+            }
+
+            is HomeUIAction.OnStartSession -> startReadingSession(action.id)
         }
     }
 
@@ -140,6 +149,33 @@ class HomeViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(isStartingBook = false, error = "Couldn't start this book. Please try again.")
                 }
+            }
+        }
+    }
+
+    private fun startReadingSession(bookId: String) {
+        val state = _uiState.value
+        if (state.activeSession != null || state.isStartingSession) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isStartingSession = true) }
+            try {
+                sessionRepository.start(bookId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("TAG", "Failed to start reading session for $bookId", e)
+                _uiState.update { it.copy(error = "Couldn't start a reading session. Please try again.") }
+            } finally {
+                _uiState.update { it.copy(isStartingSession = false) }
+            }
+        }
+    }
+
+    private fun observeActiveSession() {
+        viewModelScope.launch {
+            sessionRepository.activeSession.collect { session ->
+                _uiState.update { it.copy(activeSession = session) }
             }
         }
     }

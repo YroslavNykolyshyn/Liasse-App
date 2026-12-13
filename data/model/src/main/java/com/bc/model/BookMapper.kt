@@ -3,7 +3,9 @@ package com.bc.model
 import com.bc.database.BookEntity
 import com.bc.database.BookWithGenre
 import com.bc.database.genre.BookGenreEntity
+import com.bc.database.session.ActiveSessionWithBook
 import com.bc.model.BookGenres.searchTerm
+import com.bc.model.repository.session.ReadingSession
 
 fun BookWithGenre.toDomain() = book.toDomain(genre = genre?.toDomain())
 
@@ -62,6 +64,13 @@ fun RecommendedBook.toBookData(
     status = status,
     coverPath = null,
     totalPages = pageCount,
+)
+
+fun ActiveSessionWithBook.toDomain() = ReadingSession(
+    id = session.id,
+    book = book.toDomain(),
+    startedAt = session.startedAt,
+    startPage = session.startPage,
 )
 
 private fun RecommendedBook.pickGenre(selected: List<BookGenre>): BookGenre? {

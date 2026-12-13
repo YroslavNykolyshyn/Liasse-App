@@ -1,19 +1,17 @@
 package di
 
-import com.bc.database.BookDatabase
 import android.content.Context
 import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.sqlite.db.SupportSQLiteDatabase
 import com.bc.database.BookDao
+import com.bc.database.BookDatabase
 import com.bc.database.genre.BookGenreDao
+import com.bc.database.session.ReadingSessionDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import kotlin.jvm.java
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -40,4 +38,8 @@ object DatabaseModule {
     fun provideBookGenreDao(
         database: BookDatabase
     ): BookGenreDao = database.bookGenreDao()
+
+    @Provides
+    fun provideReadingSessionDao(database: BookDatabase): ReadingSessionDao =
+        database.readingSessionDao()
 }

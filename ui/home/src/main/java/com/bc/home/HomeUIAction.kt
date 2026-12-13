@@ -13,4 +13,6 @@ sealed interface HomeUIAction {
     data object OnDismissShelfPicker : HomeUIAction
     data class OnStartBookFromShelf(val bookId: String) : HomeUIAction
     data class OnMoveToShelf(val book: BookData) : HomeUIAction
+    data class OnStartSession(val id: String) : HomeUIAction
+    data object OnEndSession : HomeUIAction
 }

@@ -1,0 +1,62 @@
+package com.bc.model.repository.session
+
+import androidx.room.withTransaction
+import com.bc.database.BookDao
+import com.bc.database.BookDatabase
+import com.bc.database.session.ReadingSessionDao
+import com.bc.database.session.ReadingSessionEntity
+import com.bc.model.ReadingStatus
+import com.bc.model.toDomain
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import java.util.UUID
+import javax.inject.Inject
+
+class ReadingSessionRepository @Inject constructor(
+    private val db: BookDatabase,
+    private val sessionDao: ReadingSessionDao,
+    private val bookDao: BookDao,
+) : IReadingSessionRepository {
+    override val activeSession =
+        sessionDao.observeActive().map { it?.toDomain() }.distinctUntilChanged()
+
+    override suspend fun setPage(page: Long) {
+        val s = sessionDao.getActive() ?: return
+        bookDao.setCurrentPageClamped(s.bookId, page)
+    }
+
+    override suspend fun start(bookId: String) = db.withTransaction {
+        val book = bookDao.getBookById(bookId)?.book ?: return@withTransaction
+        require(book.status == ReadingStatus.READING.value)
+        sessionDao.finishActive(System.currentTimeMillis())
+        sessionDao.insert(
+            ReadingSessionEntity(
+                UUID.randomUUID().toString(), bookId,
+                System.currentTimeMillis(), startPage = book.currentPage ?: 0
+            )
+        )
+    }
+
+    override suspend fun changePage(delta: Long) {
+        val s = sessionDao.getActive() ?: return
+        bookDao.changeCurrentPage(s.bookId, delta)
+    }
+
+    override suspend fun finish(): ReadingSessionSummary? = db.withTransaction {
+        val session = sessionDao.getActive() ?: return@withTransaction null
+        val book = bookDao.getBookById(session.bookId)?.book
+        val now = System.currentTimeMillis()
+
+        sessionDao.finishActive(now)
+
+        val endPage = book?.currentPage ?: session.startPage
+        ReadingSessionSummary(
+            bookId = session.bookId,
+            bookTitle = book?.title.orEmpty(),
+            startPage = session.startPage,
+            endPage = endPage,
+            startedAt = session.startedAt,
+            endedAt = now,
+        )
+    }
+}

@@ -10,11 +10,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.bc.bookcritic.session.ReadingSessionNotificationController
 import com.bc.core.navigation.EntryProviderInstaller
 import com.bc.core.navigation.INavigation
 import com.bc.core.theme.MaterialAppTheme
 import com.bc.core.theme.isDark
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -26,6 +29,10 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var entryProviderInstallers:
             Set<@JvmSuppressWildcards EntryProviderInstaller>
+
+    @Inject
+    lateinit var sessionNotifications: ReadingSessionNotificationController
+
 
     private val viewModel: MainViewModel by viewModels()
 
@@ -66,6 +73,13 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            sessionNotifications.refresh()
         }
     }
 }

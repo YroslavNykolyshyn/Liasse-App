@@ -27,6 +27,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -41,6 +44,8 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,8 +69,11 @@ import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
 import com.bc.core.widgets.displayName
 import com.bc.model.BookData
+import com.bc.model.repository.session.ReadingSession
+import kotlinx.coroutines.delay
 import java.io.File
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @Composable
@@ -96,7 +104,8 @@ fun HomeScreen(
                 .fillMaxSize(),
             contentPadding = PaddingValues(
                 horizontal = AppTheme.dimensions.paddingBig,
-                vertical = AppTheme.dimensions.paddingBig).plusBottomBar(),
+                vertical = AppTheme.dimensions.paddingBig
+            ).plusBottomBar(),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             item {
@@ -135,12 +144,13 @@ fun HomeScreen(
                         BookInProgressItem(
                             modifier = itemModifier,
                             book = uiState.bookInProgress,
-                            onUpdateProgress = {
-                                onAction(HomeUIAction.OnCurrentPageChanged(it))
-                            },
-                            onFinishBook = {
-                                onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id))
-                            }
+                            activeSession = uiState.activeSession,
+                            isStartingSession = uiState.isStartingSession,
+                            isFinishEnable = uiState.isFinishEnable,
+                            onUpdateProgress = { onAction(HomeUIAction.OnCurrentPageChanged(it)) },
+                            onFinishBook = { onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id)) },
+                            onStartSession = { onAction(HomeUIAction.OnStartSession(uiState.bookInProgress.id)) },
+                            onEndSession = { onAction(HomeUIAction.OnEndSession) },
                         )
                     }
                 }
@@ -266,12 +276,18 @@ fun HomeScreen(
 @Composable
 private fun BookInProgressItem(
     book: BookData,
+    activeSession: ReadingSession?,
+    isStartingSession: Boolean,
+    isFinishEnable: Boolean,
     modifier: Modifier = Modifier,
     onUpdateProgress: (Long) -> Unit,
     onFinishBook: () -> Unit,
+    onStartSession: () -> Unit,
+    onEndSession: () -> Unit,
 ) {
     val currentPage = book.currentPage ?: 0L
     val totalPages = book.totalPages ?: 0L
+    val isSessionActive = activeSession != null && activeSession.book.id == book.id
 
     val sliderState = rememberSliderState(
         value = currentPage.toFloat(),
@@ -308,18 +324,14 @@ private fun BookInProgressItem(
         ) {
             if (book.coverPath.isNullOrEmpty()) {
                 Icon(
-                    modifier = Modifier.size(
-                        width = 116.dp,
-                        height = 164.dp,
-                    ), imageVector = Icons.Default.Book, contentDescription = null
+                    modifier = Modifier.size(width = 116.dp, height = 164.dp),
+                    imageVector = Icons.Default.Book,
+                    contentDescription = null,
                 )
             } else {
                 BookCover(
                     book = book,
-                    modifier = Modifier.size(
-                        width = 116.dp,
-                        height = 164.dp,
-                    ),
+                    modifier = Modifier.size(width = 116.dp, height = 164.dp),
                 )
             }
 
@@ -336,9 +348,7 @@ private fun BookInProgressItem(
 
                 Text(
                     text = book.title,
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = FontFamily.Serif,
-                    ),
+                    style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Serif),
                     color = colors.textPrimary,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
@@ -361,6 +371,10 @@ private fun BookInProgressItem(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+
+        if (isSessionActive) {
+            SessionStatusRow(session = activeSession)
         }
 
         Column(
@@ -391,9 +405,7 @@ private fun BookInProgressItem(
             Slider(
                 state = sliderState,
                 enabled = totalPages > 0,
-                onValueChange = { value ->
-                    sliderState.value = value
-                },
+                onValueChange = { value -> sliderState.value = value },
                 onValueChangeFinished = {
                     onUpdateProgress(sliderState.value.roundToInt().toLong())
                 },
@@ -409,17 +421,90 @@ private fun BookInProgressItem(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AppActionButton(
-                text = stringResource(R.string.finish_book),
-                icon = Icons.Default.Check,
-                onClick = { onFinishBook() },
-                modifier = Modifier.weight(1f),
-                style = ButtonStyle.Surface,
-            )
+            if (isFinishEnable && !isSessionActive) {
+                AppActionButton(
+                    text = stringResource(R.string.finish_book),
+                    icon = Icons.Default.Check,
+                    onClick = onFinishBook,
+                    modifier = Modifier.weight(1f),
+                    style = ButtonStyle.Surface,
+                )
+            } else {
+                if (isSessionActive) {
+                    AppActionButton(
+                        text = stringResource(R.string.end_session),
+                        icon = Icons.Default.Stop,
+                        onClick = onEndSession,
+                        modifier = Modifier.weight(1f),
+                        style = ButtonStyle.Primary,
+                    )
+                } else {
+                    AppActionButton(
+                        text = stringResource(R.string.start_session),
+                        icon = Icons.Default.PlayArrow,
+                        onClick = { if (!isStartingSession) onStartSession() },
+                        modifier = Modifier.weight(1f),
+                        style = ButtonStyle.Primary,
+                    )
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun SessionStatusRow(session: ReadingSession) {
+    // Ticks once a second while the row is on screen; stops automatically when it leaves.
+    val elapsedMillis by produceState(
+        initialValue = System.currentTimeMillis() - session.startedAt,
+        key1 = session.startedAt,
+    ) {
+        while (true) {
+            value = System.currentTimeMillis() - session.startedAt
+            delay(1_000.milliseconds)
+        }
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.surface)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Default.Timer,
+            contentDescription = null,
+            tint = colors.primary,
+        )
+
+        Text(
+            text = formatElapsed(elapsedMillis),
+            style = MaterialTheme.typography.titleLarge,
+            color = colors.textPrimary,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f),
+        )
+
+        Text(
+            text = stringResource(R.string.session_pages_read, session.pagesRead),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.primary,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+private fun formatElapsed(millis: Long): String {
+    val totalSeconds = (millis / 1000).coerceAtLeast(0)
+    val h = totalSeconds / 3600
+    val m = (totalSeconds % 3600) / 60
+    val s = totalSeconds % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
 }
 
 @Composable

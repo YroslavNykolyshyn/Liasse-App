@@ -116,7 +116,7 @@ fun LibraryScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
-                        .padding(horizontal = AppTheme.dimensions.paddingBig),
+                        .padding(AppTheme.dimensions.paddingBig),
                     contentAlignment = Alignment.Center,
                 ) {
                     AppAddBookCard(
