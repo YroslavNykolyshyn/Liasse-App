@@ -3,6 +3,8 @@ package com.bc.preferences
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bc.core.navigation.BookFlight
+import com.bc.core.navigation.INavigation
 import com.bc.model.repository.settings.AppSettings
 import com.bc.model.repository.settings.ISettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +20,7 @@ import kotlin.coroutines.cancellation.CancellationException
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val repository: ISettingsRepository,
+    private val navigation: INavigation,
 ) : ViewModel() {
 
     val uiState: StateFlow<PreferencesUiState> = repository.settings
@@ -33,6 +36,8 @@ class SettingsViewModel @Inject constructor(
             is PreferencesUIAction.OnThemeModeChanged -> save { repository.setThemeMode(action.mode) }
             is PreferencesUIAction.OnAccentColorChanged -> save { repository.setAccentColor(action.accent) }
             is PreferencesUIAction.OnFontScaleChanged -> save { repository.setFontScale(action.scale) }
+
+            PreferencesUIAction.OnEasterEggFound -> navigation.goTo(BookFlight)
 
             // Navigation is handled by SettingsRoute, not here.
             PreferencesUIAction.OnPrivacyPolicyClick,

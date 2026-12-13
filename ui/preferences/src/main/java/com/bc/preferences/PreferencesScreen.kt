@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +44,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -83,7 +89,9 @@ fun PreferencesScreen(
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SettingsHeader()
+        SettingsHeader(
+            onSecretTap = { onAction(PreferencesUIAction.OnEasterEggFound) },
+        )
 
         Spacer(Modifier.height(4.dp))
 
@@ -115,7 +123,10 @@ fun PreferencesScreen(
 }
 
 @Composable
-private fun SettingsHeader(modifier: Modifier = Modifier) {
+private fun SettingsHeader(
+    onSecretTap: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = AppTheme.colors
 
     Box(
@@ -151,9 +162,33 @@ private fun SettingsHeader(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.CenterEnd)
                 .height(98.dp)
-                .padding(end = 34.dp),
+                .padding(end = 34.dp)
+                .repeatedTaps(onSecretTap),
             contentScale = ContentScale.Fit,
         )
+    }
+}
+
+/**
+ * Calls [onTriggered] after several quick taps. A raw pointer handler keeps the
+ * hidden entry free of ripple and of click semantics.
+ */
+@Composable
+private fun Modifier.repeatedTaps(onTriggered: () -> Unit): Modifier {
+    val currentOnTriggered by rememberUpdatedState(onTriggered)
+    var taps by remember { mutableIntStateOf(0) }
+    var lastTapMillis by remember { mutableLongStateOf(0L) }
+
+    return pointerInput(Unit) {
+        detectTapGestures {
+            val now = System.currentTimeMillis()
+            taps = if (now - lastTapMillis <= EASTER_EGG_TAP_WINDOW_MILLIS) taps + 1 else 1
+            lastTapMillis = now
+            if (taps == EASTER_EGG_TAP_COUNT) {
+                taps = 0
+                currentOnTriggered()
+            }
+        }
     }
 }
 
@@ -516,3 +551,6 @@ private val AccentColor.label: String
     get() = name.lowercase().replaceFirstChar { it.uppercase() }
 
 private val FontScaleRange = 0.8f..1.2f
+
+private const val EASTER_EGG_TAP_COUNT = 5
+private const val EASTER_EGG_TAP_WINDOW_MILLIS = 800L

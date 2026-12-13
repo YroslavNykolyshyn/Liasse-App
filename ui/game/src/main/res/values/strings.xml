@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_flight_title">Book Flight</string>
+    <string name="book_flight_instruction">Tap to fly. Avoid the stacks!</string>
+    <string name="book_flight_best">Best: %1$d</string>
+    <string name="book_flight_start">Start</string>
+    <string name="book_flight_paused">Paused — tap to continue</string>
+    <string name="book_flight_game_over">The End?</string>
+    <string name="book_flight_new_record">New record!</string>
+    <string name="book_flight_message">Every page is another chance.</string>
+    <string name="book_flight_restart">Fly again</string>
+    <string name="book_flight_back">Go back</string>
+</resources>
