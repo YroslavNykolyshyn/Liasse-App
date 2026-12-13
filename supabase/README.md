@@ -1,7 +1,24 @@
 # BookCritic backend (Supabase)
 
-Foundation for cloud storage and sync. **The Android app does not use it yet**: it
-still reads and writes only Room and local files.
+Foundation for cloud storage and sync. The Android app can **sign in with Google**, but
+does not sync yet: books are still read from and written to Room and local files only.
+
+## Set up Google sign-in
+
+1. **Google Cloud console:** set up the OAuth consent screen, then create two OAuth
+   client IDs:
+   - **Web application**. The app requests ID tokens for this one.
+   - **Android**, package `com.bc.bookcritic`, with the SHA-1 from
+     `./gradlew signingReport`. Add another for your release or Play signing key.
+2. **Supabase dashboard**, Authentication > Providers > Google: enable it and enter both
+   client IDs, the web one first, plus the web client secret. Leave nonce checks on.
+3. **`local.properties`** in the repository root (git-ignored):
+
+       SUPABASE_URL=https://<ref>.supabase.co
+       SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+       GOOGLE_WEB_CLIENT_ID=<web client id>.apps.googleusercontent.com
+
+Without all three values the app builds normally and Preferences shows no account card.
 
 ## Layout
 
@@ -52,8 +69,8 @@ owner's genre, and deleting a genre leaves the book without one.
 
 ## Before writing the sync client
 
-1. **Sign-in.** Every row belongs to a Supabase Auth user; the app has no accounts.
-   Decide the sign-in method and what happens to existing local books.
+1. **First sign-in.** Decide what happens to existing local books, and what happens to
+   them when the user signs out or switches accounts.
 2. **Deletes.** The app hard-deletes rows. Sync needs to set `deleted_at` instead
    (locally too, or in an outbox), otherwise deletions cannot reach other devices.
    Tombstones do not cascade: the client must handle a deleted book's sessions and

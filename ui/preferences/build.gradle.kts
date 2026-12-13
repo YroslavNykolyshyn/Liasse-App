@@ -33,6 +33,7 @@ dependencies {
     implementation(project(":ui:core"))
     implementation(project(":data:model"))
     implementation(libs.bundles.feature.ui)
+    implementation(libs.bundles.google.sign.in)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

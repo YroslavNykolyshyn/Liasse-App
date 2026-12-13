@@ -1,2 +1,10 @@
 <resources>
+    <string name="account_title">Account</string>
+    <string name="account_signed_out">Sign in to get ready for cloud backup.</string>
+    <string name="account_signed_in">Signed in as %1$s. Your books stay on this device for now.</string>
+    <string name="account_signed_in_no_email">Signed in. Your books stay on this device for now.</string>
+    <string name="account_sign_in">Continue with Google</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_error_no_google_account">Add a Google account to this device, then try again.</string>
+    <string name="account_error_sign_in">Couldn\'t sign in. Check your connection and try again.</string>
 </resources>
