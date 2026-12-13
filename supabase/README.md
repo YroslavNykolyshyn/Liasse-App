@@ -1,0 +1,77 @@
+# BookCritic backend (Supabase)
+
+Foundation for cloud storage and sync. **The Android app does not use it yet**: it
+still reads and writes only Room and local files.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `config.jsonc` | Local CLI configuration |
+| `migrations/` | Tables, Row Level Security, `book-covers` storage bucket |
+| `tests/database/` | pgTAP tests for constraints and per-user isolation |
+
+## Run locally (needs Docker)
+
+    npx supabase start
+    npx supabase db reset     # apply migrations to a clean database
+    npx supabase test db
+
+## Deploy to a hosted project
+
+Create a project in the Supabase dashboard, then:
+
+    npx supabase login
+    npx supabase link --project-ref <ref>
+    npx supabase db push
+
+Check that `db.major_version` in `config.jsonc` matches the hosted database.
+
+The app may only ever contain the project URL and the **publishable** key. The
+secret (service role) key bypasses Row Level Security and must stay out of the app
+and the repository.
+
+## Schema
+
+| Room | Supabase |
+| --- | --- |
+| `book_genres` | `genres` |
+| `book` | `books` |
+| `reading_session` | `reading_sessions` |
+| `book.coverPath` (device file) | `books.cover_object_path` (Storage object) |
+
+Columns are the snake_case form of the Room fields. Every table also has `user_id`,
+`created_at`, `updated_at` and `deleted_at`.
+
+### Genres
+
+One row per genre per user, keyed by `(user_id, id)`, and referenced by
+`books.genre_id`. This matches the app, where predefined genres have slug ids
+(`fantasy`) and custom ones have generated ids. A book can only reference its
+owner's genre, and deleting a genre leaves the book without one.
+
+## Before writing the sync client
+
+1. **Sign-in.** Every row belongs to a Supabase Auth user; the app has no accounts.
+   Decide the sign-in method and what happens to existing local books.
+2. **Deletes.** The app hard-deletes rows. Sync needs to set `deleted_at` instead
+   (locally too, or in an outbox), otherwise deletions cannot reach other devices.
+   Tombstones do not cascade: the client must handle a deleted book's sessions and
+   a deleted genre's books.
+3. **Conflicts.** Nothing resolves them yet; the last write to arrive wins.
+   Two offline devices can each start a session, and the second upload is rejected
+   by the one-active-session index.
+4. **Pull cursor.** `updated_at` is the start time of the writing transaction, so
+   re-read a small overlap window when pulling changes.
+5. **Account deletion** removes table rows but not Storage files.
+
+## Existing app issues that affect genre sync
+
+Found while mapping the schema, and left unchanged:
+
+- `BookGenre.toEntity()` and `BookGenreEntity.toDomain()` drop `isCustom`, so genres
+  added by the user are stored with `isCustom = false`.
+- `seedPredefinedGenres()` inserts only three genres, with the id as the name
+  (`science_fiction`) and `isCustom = true`.
+
+Fix these, including existing local rows, before uploading genres.

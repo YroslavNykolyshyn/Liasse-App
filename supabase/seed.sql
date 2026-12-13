@@ -1,0 +1,1 @@
+-- No seed data: genres are per user and come from the app.
