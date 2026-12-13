@@ -5,6 +5,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.bc.model.repository.BookRepository
 import com.bc.model.repository.IBookRepository
+import com.bc.model.repository.game.GameRepository
+import com.bc.model.repository.game.IGameRepository
 import com.bc.model.repository.recommendation.IRecommendationRepository
 import com.bc.model.repository.recommendation.RecommendationRepository
 import com.bc.model.repository.session.IReadingSessionRepository
@@ -39,6 +41,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindReadingSessionRepository(implementation: ReadingSessionRepository): IReadingSessionRepository
+
+    @Binds
+    abstract fun bindGameRepository(implementation: GameRepository): IGameRepository
 
     @Binds
     abstract fun bindSettingsRepository(impl: SettingsRepository): ISettingsRepository
