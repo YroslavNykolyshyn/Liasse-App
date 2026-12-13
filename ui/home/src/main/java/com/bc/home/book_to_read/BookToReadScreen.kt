@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,7 +46,9 @@ import com.bc.core.R
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
 import com.bc.core.utils.BookValidationError
+import com.bc.core.utils.BookValidationField
 import com.bc.core.utils.CameraImageProvider.createImageUri
+import com.bc.core.utils.getErrorMessage
 import com.bc.core.widgets.AppBottomBarButton
 import com.bc.core.widgets.AppModalBottomSheet
 import com.bc.core.widgets.AppNumberInput
@@ -56,7 +57,6 @@ import com.bc.core.widgets.AppTopBar
 import com.bc.core.widgets.BookGenreDropdown
 import com.bc.model.BookGenre
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BookToReadScreen(
     state: BookToReadState,
@@ -92,6 +92,10 @@ fun BookToReadScreen(
     val isKeyBoardVisible = WindowInsets.isImeVisible
 
     val item = state.bookToReadItem
+
+    val titleError = state.validationErrors.getErrorMessage(BookValidationField.TITLE)
+    val authorError = state.validationErrors.getErrorMessage(BookValidationField.AUTHOR)
+    val totalPagesError = state.validationErrors.getErrorMessage(BookValidationField.TOTAL_PAGES)
 
     Scaffold(
         modifier = Modifier.imePadding(),
@@ -210,7 +214,8 @@ fun BookToReadScreen(
                     onAction = {
                         onAction(BookToReadUIAction.OnTitleChanged(it))
                     },
-                    isRequiredError = BookValidationError.EmptyTitle in state.validationErrors,
+                    isError = titleError != null,
+                    errorMessage = titleError,
                 )
 
                 // Author
@@ -221,7 +226,8 @@ fun BookToReadScreen(
                     onAction = {
                         onAction(BookToReadUIAction.OnAuthorChanged(it))
                     },
-                    isRequiredError = BookValidationError.EmptyAuthor in state.validationErrors,
+                    isError = authorError != null,
+                    errorMessage = authorError,
                 )
 
                 // Genre
@@ -242,7 +248,8 @@ fun BookToReadScreen(
                     onAction = {
                         onAction(BookToReadUIAction.OnPageChanged(it))
                     },
-                    isRequiredError = BookValidationError.InvalidTotalPages in state.validationErrors,
+                    isError = totalPagesError != null,
+                    errorMessage = totalPagesError,
                 )
             }
         }

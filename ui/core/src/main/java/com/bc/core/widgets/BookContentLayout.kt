@@ -35,6 +35,8 @@ import com.bc.core.R
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
 import com.bc.core.utils.BookValidationError
+import com.bc.core.utils.BookValidationField
+import com.bc.core.utils.getErrorMessage
 import com.bc.model.BookGenre
 import com.bc.core.R as CoreR
 
@@ -65,8 +67,12 @@ fun BookContentLayout(
     paddingValues: PaddingValues,
     selectedCoverUri: String?,
     validationErrors: Set<BookValidationError> = emptySet(),
-    isPinned: Boolean = false,
+    isFavorite: Boolean = false,
 ) {
+    val titleError = validationErrors.getErrorMessage(BookValidationField.TITLE)
+    val authorError = validationErrors.getErrorMessage(BookValidationField.AUTHOR)
+    val totalPagesError = validationErrors.getErrorMessage(BookValidationField.TOTAL_PAGES)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -164,7 +170,7 @@ fun BookContentLayout(
                             )
                         }
 
-                        if (isPinned) {
+                        if (isFavorite) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -195,7 +201,8 @@ fun BookContentLayout(
                     onTitleChanged(it)
                 },
                 readOnly = !isEditable,
-                isRequiredError = BookValidationError.EmptyTitle in validationErrors,
+                isError = titleError != null,
+                errorMessage = titleError,
             )
 
             // Author
@@ -207,7 +214,8 @@ fun BookContentLayout(
                     onAuthorChanged(it)
                 },
                 readOnly = !isEditable,
-                isRequiredError = BookValidationError.EmptyAuthor in validationErrors,
+                isError = authorError != null,
+                errorMessage = authorError,
             )
 
             // Genre
@@ -251,7 +259,8 @@ fun BookContentLayout(
                 onAction = {
                     onTotalPagesChanged(it)
                 },
-                isRequiredError = BookValidationError.InvalidTotalPages in validationErrors,
+                isError = totalPagesError != null,
+                errorMessage = totalPagesError,
             )
 
             // Summary

@@ -28,10 +28,10 @@ fun AppNumberInput(
     placeholder: String = "",
     height: Dp? = null,
     readOnly: Boolean = false,
-    isRequiredError: Boolean = false,
+    isError: Boolean = false,
+    errorMessage: String? = null,
 ) {
     val fieldShape = RoundedCornerShape(17.dp)
-    val errorMessage = if (isRequiredError) "Field is required" else null
 
     Column(
         modifier = modifier,
@@ -64,7 +64,7 @@ fun AppNumberInput(
             },
             singleLine = true,
             shape = fieldShape,
-            isError = isRequiredError,
+            isError = isError,
             supportingText = {
                 errorMessage?.let { Text(it) }
             },

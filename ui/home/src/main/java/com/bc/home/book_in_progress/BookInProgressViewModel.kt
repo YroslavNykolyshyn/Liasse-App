@@ -4,14 +4,14 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.INavigation
-import com.bc.core.utils.BookValidationError
+import com.bc.core.utils.BookValidationField
 import com.bc.core.utils.BookValidator
 import com.bc.home.book_in_progress.add.BookInProgressItem
 import com.bc.home.book_in_progress.add.BookInProgressState
 import com.bc.model.BookData
 import com.bc.model.BookGenre
-import com.bc.model.repository.IBookRepository
 import com.bc.model.ReadingStatus
+import com.bc.model.repository.IBookRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,24 +46,10 @@ class BookInProgressViewModel @Inject constructor(
                 saveBookInProgress()
             }
             is BookInProgressUIAction.OnTitleChanged -> {
-                updateBookItem {
-                    copy(name = action.value)
-                }
-                update {
-                    copy(
-                        validationErrors = validationErrors - BookValidationError.EmptyTitle
-                    )
-                }
+                updateTitleField(action.value)
             }
             is BookInProgressUIAction.OnAuthorChanged -> {
-                updateBookItem {
-                    copy(author = action.value)
-                }
-                update {
-                    copy(
-                        validationErrors = validationErrors - BookValidationError.EmptyAuthor
-                    )
-                }
+                updateAuthorField(action.value)
             }
 
             is BookInProgressUIAction.OnAddCustomGenre -> {
@@ -83,7 +69,7 @@ class BookInProgressViewModel @Inject constructor(
         val validation = BookValidator.validate(
             title = item.name,
             author = item.author,
-            totalPages = item.totalPages.toLongOrNull() ?: 0,
+            totalPages = item.totalPages,
         )
 
         if (!validation.isValid) {
@@ -126,19 +112,36 @@ class BookInProgressViewModel @Inject constructor(
         }
     }
 
+    private fun updateAuthorField(value: String) {
+        updateBookItem {
+            copy(author = value)
+        }
+        updateFieldValidation(BookValidationField.AUTHOR, value)
+    }
+
+    private fun updateTitleField(value: String) {
+        updateBookItem {
+            copy(name = value)
+        }
+        updateFieldValidation(BookValidationField.TITLE, value)
+    }
+
     private fun updateTotalPagesField(value: String) {
         updateBookItem {
             copy(totalPages = value)
         }
+        updateFieldValidation(BookValidationField.TOTAL_PAGES, value)
+    }
+
+    private fun updateFieldValidation(
+        field: BookValidationField,
+        value: String
+    ) {
         update {
             copy(
-                validationErrors = if (
-                    value.toLongOrNull()?.let { it > 0 } == true
-                ) {
-                    validationErrors - BookValidationError.InvalidTotalPages
-                } else {
-                    validationErrors
-                },
+                validationErrors = validationErrors
+                    .filterNot { it.field == field }
+                    .toSet() + BookValidator.validateField(field, value)
             )
         }
     }

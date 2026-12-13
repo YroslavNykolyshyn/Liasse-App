@@ -28,8 +28,6 @@ import com.bc.core.widgets.AppTopBar
 import com.bc.core.widgets.BookContentLayout
 import com.bc.model.BookGenre
 
-
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AddBookScreen(
     modifier: Modifier = Modifier,
