@@ -17,6 +17,7 @@
             <option value="$PROJECT_DIR$/sharedapp" />
             <option value="$PROJECT_DIR$/ui" />
             <option value="$PROJECT_DIR$/ui/core" />
+            <option value="$PROJECT_DIR$/ui/game" />
             <option value="$PROJECT_DIR$/ui/home" />
             <option value="$PROJECT_DIR$/ui/library" />
             <option value="$PROJECT_DIR$/ui/preferences" />

@@ -47,7 +47,7 @@ internal fun rememberBookFlightPalette(): BookFlightPalette {
                 colors.errorColor,
                 colors.darkPrimary,
             ),
-            cover = colors.favoriteBackground,
+            cover = colors.primary,
             bookmark = colors.darkPrimary,
             paper = if (darkTheme) colors.textPrimary else colors.surface,
             ink = if (darkTheme) colors.background else colors.textPrimary,
