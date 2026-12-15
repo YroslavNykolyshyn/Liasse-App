@@ -1,4 +1,9 @@
 # Add project specific R8 rules here.
+
+# Credential Manager loads its Play services provider by reflection (Sign in with Google).
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }
+
 # AGP will combine all keep rule files in src/main/keepRules to pass to R8
 #
 # For more details, see

@@ -5,14 +5,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.BookFlight
 import com.bc.core.navigation.INavigation
+import com.bc.model.repository.auth.IAuthRepository
 import com.bc.model.repository.settings.AppSettings
 import com.bc.model.repository.settings.ISettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
@@ -21,10 +24,17 @@ import kotlin.coroutines.cancellation.CancellationException
 class SettingsViewModel @Inject constructor(
     private val repository: ISettingsRepository,
     private val navigation: INavigation,
+    private val authRepository: IAuthRepository,
 ) : ViewModel() {
 
-    val uiState: StateFlow<PreferencesUiState> = repository.settings
-        .map { it.toUiState() }
+    private val accountProgress = MutableStateFlow(AccountUiState())
+
+    val googleWebClientId: String? get() = authRepository.googleWebClientId
+
+    val uiState: StateFlow<PreferencesUiState> =
+        combine(repository.settings, authRepository.authState, accountProgress) { settings, auth, progress ->
+            settings.toUiState().copy(account = progress.copy(auth = auth))
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -38,6 +48,17 @@ class SettingsViewModel @Inject constructor(
             is PreferencesUIAction.OnFontScaleChanged -> save { repository.setFontScale(action.scale) }
 
             PreferencesUIAction.OnEasterEggFound -> navigation.goTo(BookFlight)
+
+            PreferencesUIAction.OnGoogleSignInClick ->
+                accountProgress.update { it.copy(isBusy = true, errorMessage = null) }
+            is PreferencesUIAction.OnGoogleTokenReceived -> runAccountTask {
+                authRepository.signInWithGoogle(action.idToken, action.rawNonce)
+            }
+            PreferencesUIAction.OnGoogleSignInCancelled ->
+                accountProgress.update { it.copy(isBusy = false) }
+            is PreferencesUIAction.OnGoogleSignInFailed ->
+                accountProgress.update { it.copy(isBusy = false, errorMessage = action.message) }
+            PreferencesUIAction.OnSignOutClick -> runAccountTask { authRepository.signOut() }
 
             // Navigation is handled by SettingsRoute, not here.
             PreferencesUIAction.OnPrivacyPolicyClick,
@@ -55,6 +76,22 @@ class SettingsViewModel @Inject constructor(
             } catch (e: IOException) {
                 Log.e(TAG, "Failed to save setting", e)
             }
+        }
+    }
+
+    private fun runAccountTask(block: suspend () -> Unit) {
+        accountProgress.update { it.copy(isBusy = true, errorMessage = null) }
+        viewModelScope.launch {
+            var error: Int? = null
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Account request failed", e)
+                error = R.string.account_error_sign_in
+            }
+            accountProgress.update { it.copy(isBusy = false, errorMessage = error) }
         }
     }
 

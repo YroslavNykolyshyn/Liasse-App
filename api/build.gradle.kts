@@ -1,6 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.ksp)
+}
+
+// Cloud settings come from local.properties (git-ignored) or -P / gradle.properties.
+// Without them the app builds as usual and hides the account section.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun cloudSetting(name: String): String {
+    val value = localProperties.getProperty(name)
+        ?: providers.gradleProperty(name).orNull
+        ?: ""
+    return "\"${value.trim()}\""
 }
 
 android {
@@ -16,15 +32,24 @@ android {
             version = release(libs.versions.minSdk.get().toInt())
         }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        listOf("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "GOOGLE_WEB_CLIENT_ID").forEach {
+            buildConfigField("String", it, cloudSetting(it))
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 dependencies {
     implementation(libs.bundles.network)
+    api(libs.supabase.auth)
+    implementation(libs.ktor.client.okhttp)
     implementation(libs.kotlinx.coroutines.core)
 
     implementation(libs.hilt.android)

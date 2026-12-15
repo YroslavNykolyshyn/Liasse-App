@@ -31,10 +31,12 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +62,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -69,6 +72,9 @@ import androidx.compose.ui.unit.dp
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.DMSerifDisplay
 import com.bc.core.utils.bottomBarPadding
+import com.bc.core.widgets.AppActionButton
+import com.bc.core.widgets.ButtonStyle
+import com.bc.model.repository.auth.AuthState
 import com.bc.model.repository.settings.AccentColor
 import com.bc.model.repository.settings.ThemeMode
 import kotlin.math.roundToInt
@@ -101,6 +107,9 @@ fun PreferencesScreen(
             uiState = uiState,
             onAction = onAction,
         )
+        if (uiState.account.auth != AuthState.Unavailable) {
+            AccountCard(account = uiState.account, onAction = onAction)
+        }
         SettingsNavItem(
             icon = Icons.Outlined.ChatBubbleOutline,
             title = "Contact",
@@ -345,6 +354,79 @@ private fun AppearanceCard(
                     onFontScaleChanged = { onAction(PreferencesUIAction.OnFontScaleChanged(it)) },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AccountCard(
+    account: AccountUiState,
+    onAction: (PreferencesUIAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = AppTheme.colors
+    val auth = account.auth
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.surfaceVariant)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            SettingsIconBox(Icons.Outlined.AccountCircle)
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.account_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = when {
+                        auth !is AuthState.SignedIn -> stringResource(R.string.account_signed_out)
+                        auth.email == null -> stringResource(R.string.account_signed_in_no_email)
+                        else -> stringResource(R.string.account_signed_in, auth.email.orEmpty())
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary,
+                )
+            }
+        }
+
+        account.errorMessage?.let { message ->
+            Text(
+                text = stringResource(message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.errorColor,
+            )
+        }
+
+        when {
+            account.isBusy || auth == AuthState.Loading -> CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                color = colors.primary,
+            )
+            auth is AuthState.SignedIn -> AppActionButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.account_sign_out),
+                style = ButtonStyle.White,
+                onClick = { onAction(PreferencesUIAction.OnSignOutClick) },
+            )
+            else -> AppActionButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.account_sign_in),
+                onClick = { onAction(PreferencesUIAction.OnGoogleSignInClick) },
+            )
         }
     }
 }
