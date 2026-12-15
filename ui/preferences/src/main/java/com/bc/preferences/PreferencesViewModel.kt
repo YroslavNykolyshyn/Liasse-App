@@ -27,7 +27,6 @@ class SettingsViewModel @Inject constructor(
     private val authRepository: IAuthRepository,
 ) : ViewModel() {
 
-    /** Busy flag and error of the sign-in in progress; the signed-in state comes from the repository. */
     private val accountProgress = MutableStateFlow(AccountUiState())
 
     val googleWebClientId: String? get() = authRepository.googleWebClientId

@@ -108,7 +108,7 @@ feature-ui = [
 ]
 room = ["room-runtime", "room-ktx"]
 datastore = ["androidx-datastore-core", "androidx-datastore-preferences"]
-google-sign-in = ["androidx-credentials", "androidx-credentials-play-services", "googleid"]
+google-signin = ["androidx-credentials", "androidx-credentials-play-services", "googleid"]
 network = ["retrofit", "retrofit-converter-gson", "gson", "okhttp-logging-interceptor"]
 
 [plugins]

@@ -3,10 +3,6 @@ package com.bc.preferences.auth
 import java.security.MessageDigest
 import java.security.SecureRandom
 
-/**
- * Google receives the SHA-256 hash and Supabase the raw value, which lets Supabase check
- * that the ID token was issued for this request.
- */
 internal fun newRawNonce(random: SecureRandom = SecureRandom()): String =
     ByteArray(NONCE_BYTES).also(random::nextBytes).toHex()
 

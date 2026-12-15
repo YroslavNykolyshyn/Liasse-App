@@ -10,7 +10,6 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 
 internal data class GoogleSignInResult(val idToken: String, val rawNonce: String)
 
-/** Shows Google's account chooser. [context] must be an Activity. */
 internal suspend fun requestGoogleIdToken(context: Context, webClientId: String): GoogleSignInResult {
     val rawNonce = newRawNonce()
     val option = GetSignInWithGoogleOption.Builder(webClientId)
@@ -32,7 +31,6 @@ internal suspend fun requestGoogleIdToken(context: Context, webClientId: String)
     )
 }
 
-/** Lets the user pick a different account next time. */
 internal suspend fun clearGoogleCredentialState(context: Context) {
     CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
 }

@@ -37,7 +37,6 @@ class AuthRepository @Inject constructor(
         } else {
             flow { emitAll(auth.sessionStatus.map { it.toAuthState() }) }
                 .distinctUntilChanged()
-                // A broken configuration must not take the settings screen down with it.
                 .catch { e ->
                     Log.e(TAG, "Auth is unavailable", e)
                     emit(AuthState.Unavailable)
@@ -58,7 +57,6 @@ class AuthRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // Offline, for example. Still forget the session on this device.
             Log.w(TAG, "Remote sign-out failed", e)
             auth.clearSession()
         }
@@ -67,7 +65,6 @@ class AuthRepository @Inject constructor(
     private fun SessionStatus.toAuthState(): AuthState = when (this) {
         is SessionStatus.Initializing -> AuthState.Loading
         is SessionStatus.NotAuthenticated -> AuthState.SignedOut
-        // RefreshFailure keeps the stored session and retries, so the user stays signed in.
         is SessionStatus.Authenticated,
         is SessionStatus.RefreshFailure -> AuthState.SignedIn(auth.currentUserOrNull()?.email)
     }

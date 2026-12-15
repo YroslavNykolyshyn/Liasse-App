@@ -23,7 +23,6 @@ object SupabaseModule {
         googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
     )
 
-    /** Inject lazily, and only use it when [CloudConfig.isConfigured]. */
     @Provides
     @Singleton
     fun provideSupabaseClient(config: CloudConfig): SupabaseClient =
