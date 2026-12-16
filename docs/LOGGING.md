@@ -1,6 +1,6 @@
 # Logging
 
-Write logs through `ILogger` (`sharedapp`, package `com.bc.sharedapp.logger`). Don't call
+Write logs through `ILogger` (`sharedapp`, package `com.liasse.mobile.sharedapp.logger`). Don't call
 `android.util.Log` directly in new code.
 
 Today `LogcatLogger` is the only implementation and is bound in the app (`LoggerModule`).

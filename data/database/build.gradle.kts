@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.bc.database"
+    namespace = "com.liasse.mobile.database"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

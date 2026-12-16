@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.bc.sharedapp"
+    namespace = "com.liasse.mobile.sharedapp"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

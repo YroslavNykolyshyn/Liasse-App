@@ -2,11 +2,11 @@ package di
 
 import android.content.Context
 import androidx.room.Room
-import com.bc.database.BookDao
-import com.bc.database.BookDatabase
-import com.bc.database.genre.BookGenreDao
-import com.bc.database.session.ReadingSessionDao
-import com.bc.database.sync.SyncDao
+import com.liasse.mobile.database.BookDao
+import com.liasse.mobile.database.BookDatabase
+import com.liasse.mobile.database.genre.BookGenreDao
+import com.liasse.mobile.database.session.ReadingSessionDao
+import com.liasse.mobile.database.sync.SyncDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

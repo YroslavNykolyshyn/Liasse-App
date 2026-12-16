@@ -21,7 +21,7 @@ fun cloudSetting(name: String): String {
 }
 
 android {
-    namespace = "com.bc.api"
+    namespace = "com.liasse.mobile.api"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

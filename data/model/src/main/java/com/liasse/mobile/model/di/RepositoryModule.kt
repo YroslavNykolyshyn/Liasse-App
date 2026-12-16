@@ -1,0 +1,63 @@
+package com.liasse.mobile.model.di
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import com.liasse.mobile.model.repository.BookRepository
+import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.model.repository.auth.AuthRepository
+import com.liasse.mobile.model.repository.auth.IAuthRepository
+import com.liasse.mobile.model.repository.game.GameRepository
+import com.liasse.mobile.model.repository.game.IGameRepository
+import com.liasse.mobile.model.repository.recommendation.IRecommendationRepository
+import com.liasse.mobile.model.repository.recommendation.RecommendationRepository
+import com.liasse.mobile.model.repository.session.IReadingSessionRepository
+import com.liasse.mobile.model.repository.session.ReadingSessionRepository
+import com.liasse.mobile.model.repository.settings.ISettingsRepository
+import com.liasse.mobile.model.repository.settings.SettingsRepository
+import com.liasse.mobile.model.repository.settings.settingsDataStore
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindBookRepository(
+        implementation: BookRepository,
+    ): IBookRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRecommendationBookRepository(
+        implementation: RecommendationRepository,
+    ): IRecommendationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindReadingSessionRepository(implementation: ReadingSessionRepository): IReadingSessionRepository
+
+    @Binds
+    abstract fun bindGameRepository(implementation: GameRepository): IGameRepository
+
+    @Binds
+    abstract fun bindAuthRepository(implementation: AuthRepository): IAuthRepository
+
+    @Binds
+    abstract fun bindSettingsRepository(impl: SettingsRepository): ISettingsRepository
+
+    companion object {
+        @Provides
+        @Singleton
+        fun provideSettingsDataStore(
+            @ApplicationContext context: Context,
+        ): DataStore<Preferences> = context.settingsDataStore
+    }
+}

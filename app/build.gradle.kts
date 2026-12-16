@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.bc.bookcritic"
+    namespace = "com.liasse.mobile.bookcritic"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

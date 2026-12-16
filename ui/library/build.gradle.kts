@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.bc.library"
+    namespace = "com.liasse.mobile.library"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

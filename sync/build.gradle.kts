@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.bc.sync"
+    namespace = "com.liasse.mobile.sync"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()

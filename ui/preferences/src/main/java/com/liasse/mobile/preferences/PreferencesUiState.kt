@@ -1,0 +1,25 @@
+package com.liasse.mobile.preferences
+
+import androidx.annotation.StringRes
+import com.liasse.mobile.model.repository.auth.AuthState
+import com.liasse.mobile.model.repository.sync.SyncStatus
+import com.liasse.mobile.model.repository.settings.AccentColor
+import com.liasse.mobile.model.repository.settings.ThemeMode
+
+data class PreferencesUiState(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val accentColor: AccentColor = AccentColor.BROWN,
+    val fontScale: Float = 1f,
+    val profilePhotoPath: String? = null,
+    val account: AccountUiState = AccountUiState(),
+)
+
+data class AccountUiState(
+    val auth: AuthState = AuthState.Unavailable,
+    val isBusy: Boolean = false,
+    val sync: SyncStatus = SyncStatus(),
+    val unsyncedChanges: Int? = null,
+    val isSignOutDialogVisible: Boolean = false,
+    val isReplaceDialogVisible: Boolean = false,
+    @StringRes val errorMessage: Int? = null,
+)
