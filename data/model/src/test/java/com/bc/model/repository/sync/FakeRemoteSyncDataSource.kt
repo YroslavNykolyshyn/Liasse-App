@@ -1,0 +1,118 @@
+package com.bc.model.repository.sync
+
+import com.bc.api.cloud.sync.RemoteBook
+import com.bc.api.cloud.sync.RemoteGenre
+import com.bc.api.cloud.sync.RemoteReadingSession
+import com.bc.api.cloud.sync.RemoteRejectedException
+import com.bc.api.cloud.sync.RemoteSyncDataSource
+import com.bc.api.cloud.sync.SyncCursor
+import java.time.Instant
+
+class FakeRemoteSyncDataSource : RemoteSyncDataSource {
+    override var isAvailable = true
+    override var userId: String? = "user-a"
+
+    val genres = linkedMapOf<String, RemoteGenre>()
+    val books = linkedMapOf<String, RemoteBook>()
+    val sessions = linkedMapOf<String, RemoteReadingSession>()
+
+    val rejectedBookIds = mutableSetOf<String>()
+    var beforeBookUpsert: suspend () -> Unit = {}
+
+    private var clock = Instant.parse("2027-01-01T00:00:00Z")
+
+    fun advanceMinutes(minutes: Long) {
+        clock = clock.plusSeconds(minutes * 60)
+    }
+
+    fun nextTimestamp(): String {
+        clock = clock.plusMillis(1)
+        return clock.toString()
+    }
+
+    override suspend fun upsertGenres(rows: List<RemoteGenre>): Set<String> {
+        val stamp = nextTimestamp()
+        for (row in rows) {
+            val clash = genres.values.any {
+                it.id != row.id && it.name == row.name && it.deletedAt == null && row.deletedAt == null
+            }
+            if (clash) throw rejected("23505")
+        }
+        return write(genres, rows, RemoteGenre::id, RemoteGenre::clientUpdatedAt) { it.copy(updatedAt = stamp) }
+    }
+
+    override suspend fun upsertBooks(rows: List<RemoteBook>): Set<String> {
+        beforeBookUpsert()
+        if (rows.any { it.id in rejectedBookIds }) throw rejected("23514")
+        val stamp = nextTimestamp()
+        return write(books, rows, RemoteBook::id, RemoteBook::clientUpdatedAt) { it.copy(updatedAt = stamp) }
+    }
+
+    override suspend fun upsertSessions(rows: List<RemoteReadingSession>): Set<String> {
+        val after = sessions + rows.associateBy { it.id }
+        if (after.values.count { it.endedAt == null && it.deletedAt == null } > 1) throw rejected("23505")
+        val stamp = nextTimestamp()
+        return write(sessions, rows, RemoteReadingSession::id, RemoteReadingSession::clientUpdatedAt) {
+            it.copy(updatedAt = stamp)
+        }
+    }
+
+    override suspend fun genresChangedSince(cursor: SyncCursor?, limit: Int) =
+        changedSince(genres.values, cursor, limit, RemoteGenre::updatedAt, RemoteGenre::id)
+
+    override suspend fun booksChangedSince(cursor: SyncCursor?, limit: Int) =
+        changedSince(books.values, cursor, limit, RemoteBook::updatedAt, RemoteBook::id)
+
+    override suspend fun sessionsChangedSince(cursor: SyncCursor?, limit: Int) =
+        changedSince(sessions.values, cursor, limit, RemoteReadingSession::updatedAt, RemoteReadingSession::id)
+
+    override suspend fun genresByIds(ids: Collection<String>) = ids.mapNotNull { genres[it] }
+
+    override suspend fun booksByIds(ids: Collection<String>) = ids.mapNotNull { books[it] }
+
+    override suspend fun sessionsByIds(ids: Collection<String>) = ids.mapNotNull { sessions[it] }
+
+    override suspend fun findGenreByName(name: String) =
+        genres.values.firstOrNull { it.name == name && it.deletedAt == null }
+
+    override suspend fun uploadCover(objectPath: String, bytes: ByteArray) = Unit
+
+    override suspend fun downloadCover(objectPath: String) = ByteArray(0)
+
+    override suspend fun deleteCovers(objectPaths: List<String>) = Unit
+
+    private fun <T> write(
+        table: MutableMap<String, T>,
+        rows: List<T>,
+        id: (T) -> String,
+        clientTime: (T) -> Long,
+        stamp: (T) -> T,
+    ): Set<String> {
+        val written = mutableSetOf<String>()
+        for (row in rows) {
+            val stored = table[id(row)]
+            if (stored != null && clientTime(row) < clientTime(stored)) continue
+            table[id(row)] = stamp(row)
+            written += id(row)
+        }
+        return written
+    }
+
+    private fun <T> changedSince(
+        rows: Collection<T>,
+        cursor: SyncCursor?,
+        limit: Int,
+        updatedAt: (T) -> String?,
+        id: (T) -> String,
+    ): List<T> = rows
+        .sortedWith(compareBy<T>({ Instant.parse(updatedAt(it)) }, { id(it) }))
+        .filter { row ->
+            if (cursor == null) return@filter true
+            val time = Instant.parse(updatedAt(row))
+            val since = Instant.parse(cursor.updatedAt)
+            time > since || (time == since && id(row) > cursor.afterId)
+        }
+        .take(limit)
+
+    private fun rejected(code: String) = RemoteRejectedException(code, "rejected $code", RuntimeException())
+}

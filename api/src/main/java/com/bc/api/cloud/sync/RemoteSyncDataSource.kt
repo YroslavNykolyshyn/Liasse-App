@@ -1,21 +1,29 @@
 package com.bc.api.cloud.sync
 
+data class SyncCursor(val updatedAt: String, val afterId: String = "")
+
 interface RemoteSyncDataSource {
     val isAvailable: Boolean
 
     val userId: String?
 
-    suspend fun upsertGenres(rows: List<RemoteGenre>)
+    suspend fun upsertGenres(rows: List<RemoteGenre>): Set<String>
 
-    suspend fun upsertBooks(rows: List<RemoteBook>)
+    suspend fun upsertBooks(rows: List<RemoteBook>): Set<String>
 
-    suspend fun upsertSessions(rows: List<RemoteReadingSession>)
+    suspend fun upsertSessions(rows: List<RemoteReadingSession>): Set<String>
 
-    suspend fun genresChangedSince(since: String?, limit: Int): List<RemoteGenre>
+    suspend fun genresChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteGenre>
 
-    suspend fun booksChangedSince(since: String?, limit: Int): List<RemoteBook>
+    suspend fun booksChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteBook>
 
-    suspend fun sessionsChangedSince(since: String?, limit: Int): List<RemoteReadingSession>
+    suspend fun sessionsChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteReadingSession>
+
+    suspend fun genresByIds(ids: Collection<String>): List<RemoteGenre>
+
+    suspend fun booksByIds(ids: Collection<String>): List<RemoteBook>
+
+    suspend fun sessionsByIds(ids: Collection<String>): List<RemoteReadingSession>
 
     suspend fun findGenreByName(name: String): RemoteGenre?
 
