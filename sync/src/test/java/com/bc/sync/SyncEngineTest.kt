@@ -23,9 +23,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.File
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -317,6 +319,86 @@ class SyncEngineTest {
         assertEquals(7, (0 until 7).count { db.syncDao().getGenre("g$it") != null })
     }
 
+    @Test
+    fun push_uploadsLocalCoverAndSendsItsObjectPath() = runBlocking {
+        val file = coverFile("cover".toByteArray())
+        dao.saveBook(book("b1").copy(coverPath = file), now = 100)
+
+        engine.sync()
+
+        val objectPath = requireNotNull(remote.books.getValue("b1").coverObjectPath)
+        assertTrue(objectPath.startsWith("user-a/b1/"))
+        assertEquals("cover", String(remote.covers.getValue(objectPath)))
+        assertEquals(objectPath, localBook("b1").coverObjectPath)
+        assertFalse(localBook("b1").dirty)
+    }
+
+    @Test
+    fun push_coverAlreadyUploaded_isNotUploadedAgain() = runBlocking {
+        dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
+        engine.sync()
+        remote.covers.clear()
+
+        engine.sync()
+
+        assertTrue(remote.covers.isEmpty())
+    }
+
+    @Test
+    fun push_deletedBook_removesItsRemoteCover() = runBlocking {
+        dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
+        engine.sync()
+
+        dao.deleteBook("b1", now = 200)
+        engine.sync()
+
+        assertTrue(remote.covers.isEmpty())
+    }
+
+    @Test
+    fun pull_downloadsCoverOfRemoteBook() = runBlocking {
+        remote.covers["user-a/b1/c.jpg"] = "cover".toByteArray()
+        remote.books["b1"] = remoteBook("b1", coverObjectPath = "user-a/b1/c.jpg")
+
+        engine.sync()
+
+        val coverPath = requireNotNull(localBook("b1").coverPath)
+        assertEquals("cover", File(coverPath).readText())
+        assertFalse(localBook("b1").dirty)
+    }
+
+    @Test
+    fun pull_coverReplacedRemotely_swapsLocalFile() = runBlocking {
+        remote.covers["user-a/b1/old.jpg"] = "old".toByteArray()
+        remote.books["b1"] = remoteBook("b1", coverObjectPath = "user-a/b1/old.jpg")
+        engine.sync()
+        val oldPath = requireNotNull(localBook("b1").coverPath)
+
+        remote.covers["user-a/b1/new.jpg"] = "new".toByteArray()
+        remote.books["b1"] = remoteBook("b1", clientUpdatedAt = 20, coverObjectPath = "user-a/b1/new.jpg")
+        engine.sync()
+
+        assertFalse(File(oldPath).exists())
+        assertEquals("new", File(requireNotNull(localBook("b1").coverPath)).readText())
+    }
+
+    @Test
+    fun pull_coverDownloadFails_isRetriedOnNextSync() = runBlocking {
+        remote.books["b1"] = remoteBook("b1", coverObjectPath = "user-a/b1/c.jpg")
+        engine.sync()
+        assertNull(localBook("b1").coverPath)
+
+        remote.covers["user-a/b1/c.jpg"] = "cover".toByteArray()
+        engine.sync()
+
+        assertNotNull(localBook("b1").coverPath)
+    }
+
+    private fun coverFile(bytes: ByteArray): String {
+        val dir = File(RuntimeEnvironment.getApplication().filesDir, "covers").apply { mkdirs() }
+        return File(dir, "${UUID.randomUUID()}.jpg").apply { writeBytes(bytes) }.absolutePath
+    }
+
     private suspend fun localBook(id: String): BookEntity = requireNotNull(dao.getBookEntity(id))
 
     private fun book(id: String, title: String = "Dune", currentPage: Long? = null) = BookEntity(
@@ -341,10 +423,11 @@ class SyncEngineTest {
         favorite: Boolean = false,
         clientUpdatedAt: Long = 10,
         deletedAt: String? = null,
+        coverObjectPath: String? = null,
     ) = RemoteBook(
         id = id, title = title, author = "Frank Herbert", genreId = genreId, status = "reading",
         rating = null, startedDate = null, finishedDate = null, summary = null, note = null,
-        coverObjectPath = null, favorite = favorite, totalPages = null, currentPage = null,
+        coverObjectPath = coverObjectPath, favorite = favorite, totalPages = null, currentPage = null,
         clientUpdatedAt = clientUpdatedAt, deletedAt = deletedAt, updatedAt = remote.nextTimestamp(),
     )
 

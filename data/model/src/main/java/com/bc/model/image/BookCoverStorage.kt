@@ -30,6 +30,20 @@ class BookCoverStorage @Inject constructor(
         file.absolutePath
     }
 
+    suspend fun saveBytes(bytes: ByteArray): String = withContext(Dispatchers.IO) {
+        val coversDir = File(context.filesDir, COVERS_DIR).apply {
+            mkdirs()
+        }
+
+        val file = File(coversDir, "${UUID.randomUUID()}.jpg")
+        file.writeBytes(bytes)
+        file.absolutePath
+    }
+
+    suspend fun read(path: String): ByteArray? = withContext(Dispatchers.IO) {
+        File(path).takeIf { it.isFile }?.readBytes()
+    }
+
     suspend fun delete(path: String) = withContext(Dispatchers.IO) {
         val file = File(path)
 

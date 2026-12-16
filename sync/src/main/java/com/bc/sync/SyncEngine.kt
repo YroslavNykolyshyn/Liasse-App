@@ -17,6 +17,7 @@ import com.bc.database.sync.SyncMetaEntity
 import com.bc.model.BookGenres
 import com.bc.model.image.BookCoverStorage
 import com.bc.model.toEntity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +29,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.OffsetDateTime
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -69,8 +71,9 @@ class SyncEngine @Inject constructor(
 
         _isSyncing.value = true
         try {
-            val rejected = push()
+            val rejected = push(userId)
             pull()
+            downloadCovers()
             syncDao.putMeta(SyncMetaEntity(SyncMetaKeys.LAST_SYNCED_AT, clock.millis().toString()))
             SyncResult.Synced(rejected)
         } finally {
@@ -91,8 +94,10 @@ class SyncEngine @Inject constructor(
         _otherAccountData.value = false
     }
 
-    private suspend fun push(): Int {
+    private suspend fun push(userId: String): Int {
         val coversToDelete = mutableListOf<String>()
+        uploadCovers(userId)
+        val deletedBooks = syncDao.dirtyBooks().filter { it.deletedAt != null && it.coverObjectPath != null }
         val rejected = pushTable(
             rows = syncDao.dirtyGenres(),
             id = BookGenreEntity::id,
@@ -119,7 +124,53 @@ class SyncEngine @Inject constructor(
         )
         syncDao.purgeSyncedTombstones()
         deleteLocalCovers(coversToDelete)
+        deleteRemoteCovers(deletedBooks.filter { syncDao.getBook(it.id) == null }.mapNotNull { it.coverObjectPath })
         return rejected
+    }
+
+    private suspend fun uploadCovers(userId: String) {
+        for (book in syncDao.booksWithCoverToUpload()) {
+            val coverPath = book.coverPath ?: continue
+            val bytes = coverStorage.read(coverPath) ?: continue
+            val objectPath = "$userId/${book.id}/${UUID.randomUUID()}.jpg"
+            try {
+                remote.uploadCover(objectPath, bytes)
+            } catch (e: RemoteRejectedException) {
+                Log.w(TAG, "Server rejected a cover, keeping the book without it", e)
+                continue
+            }
+            if (syncDao.setCoverObjectPath(book.id, coverPath, objectPath) == 0) {
+                deleteRemoteCovers(listOf(objectPath))
+            }
+        }
+    }
+
+    private suspend fun downloadCovers() {
+        for (book in syncDao.booksWithCoverToDownload()) {
+            val objectPath = book.coverObjectPath ?: continue
+            val localPath = try {
+                coverStorage.saveBytes(remote.downloadCover(objectPath))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to download a cover, will retry on the next sync", e)
+                continue
+            }
+            if (syncDao.setCoverPath(book.id, objectPath, localPath) == 0) {
+                deleteLocalCovers(listOf(localPath))
+            }
+        }
+    }
+
+    private suspend fun deleteRemoteCovers(objectPaths: List<String>) {
+        if (objectPaths.isEmpty()) return
+        try {
+            remote.deleteCovers(objectPaths)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to delete remote covers", e)
+        }
     }
 
     private suspend fun <T> pushTable(
@@ -273,8 +324,12 @@ class SyncEngine @Inject constructor(
         val genreId = row.genreId?.takeIf { id ->
             syncDao.getGenre(id)?.let { it.deletedAt == null } == true
         }
-        syncDao.upsertBook(row.copy(genreId = genreId).toEntity(localCoverPath = local?.coverPath))
-        return null
+        val coverChanged = local?.coverPath != null && local.coverObjectPath != row.coverObjectPath
+        syncDao.upsertBook(
+            row.copy(genreId = genreId)
+                .toEntity(localCoverPath = local?.coverPath.takeUnless { coverChanged })
+        )
+        return local?.coverPath.takeIf { coverChanged }
     }
 
     private suspend fun applySession(row: RemoteReadingSession) {

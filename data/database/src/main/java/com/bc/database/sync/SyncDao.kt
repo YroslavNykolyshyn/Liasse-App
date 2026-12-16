@@ -36,6 +36,28 @@ interface SyncDao {
     @Query("SELECT * FROM book_genres WHERE name = :name COLLATE NOCASE AND id != :exceptId LIMIT 1")
     suspend fun getOtherGenreByName(name: String, exceptId: String): BookGenreEntity?
 
+    @Query("SELECT * FROM book WHERE coverPath IS NOT NULL AND coverObjectPath IS NULL AND deletedAt IS NULL")
+    suspend fun booksWithCoverToUpload(): List<BookEntity>
+
+    @Query("SELECT * FROM book WHERE coverObjectPath IS NOT NULL AND coverPath IS NULL AND deletedAt IS NULL")
+    suspend fun booksWithCoverToDownload(): List<BookEntity>
+
+    @Query(
+        """
+        UPDATE book SET coverObjectPath = :objectPath, dirty = 1
+        WHERE id = :id AND coverPath = :coverPath AND coverObjectPath IS NULL AND deletedAt IS NULL
+        """
+    )
+    suspend fun setCoverObjectPath(id: String, coverPath: String, objectPath: String): Int
+
+    @Query(
+        """
+        UPDATE book SET coverPath = :coverPath
+        WHERE id = :id AND coverObjectPath = :objectPath AND coverPath IS NULL AND deletedAt IS NULL
+        """
+    )
+    suspend fun setCoverPath(id: String, objectPath: String, coverPath: String): Int
+
     @Query("SELECT * FROM book WHERE id = :id")
     suspend fun getBook(id: String): BookEntity?
 
