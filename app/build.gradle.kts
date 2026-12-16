@@ -47,7 +47,7 @@ android {
 dependencies {
     implementation(project(":sharedapp"))
     implementation(project(":data:model"))
-    implementation(project(":data:sync"))
+    implementation(project(":sync"))
     implementation(project(":ui:core"))
     implementation(project(":ui:home"))
     implementation(project(":ui:library"))

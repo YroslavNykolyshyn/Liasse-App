@@ -116,7 +116,7 @@ drop the local duplicate. This is the same merge that `syncBuiltInGenres` alread
 
 ### 2.3 Sync engine
 
-Put the sync code in a `:data:sync` module. Put the network code in `api/.../cloud/`.
+Put the sync code in a `:sync` module. Put the network code in `api/.../cloud/`.
 
 - `RemoteSyncDataSource` (api): `@Serializable` DTOs that mirror the Supabase columns
   (snake_case), plus `upsert(table, rows)` (`onConflict = "user_id,id"`, `user_id` left to
