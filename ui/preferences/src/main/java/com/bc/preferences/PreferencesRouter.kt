@@ -8,6 +8,9 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -20,6 +23,7 @@ import androidx.credentials.exceptions.NoCredentialException
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.net.toUri
+import com.bc.model.repository.auth.AuthState
 import com.bc.preferences.auth.clearGoogleCredentialState
 import com.bc.preferences.auth.requestGoogleIdToken
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
@@ -64,16 +68,19 @@ fun PreferencesRouter(
         }
     }
 
-    fun signOut() {
-        viewModel.onAction(PreferencesUIAction.OnSignOutClick)
-        val host = activity ?: return
-        scope.launch {
-            try {
-                clearGoogleCredentialState(host)
-            } catch (e: ClearCredentialException) {
-                Log.w(TAG, "Failed to clear credential state", e)
+    var wasSignedIn by remember { mutableStateOf(false) }
+    LaunchedEffect(state.account.auth) {
+        val auth = state.account.auth
+        if (wasSignedIn && auth is AuthState.SignedOut) {
+            activity?.let { host ->
+                try {
+                    clearGoogleCredentialState(host)
+                } catch (e: ClearCredentialException) {
+                    Log.w(TAG, "Failed to clear credential state", e)
+                }
             }
         }
+        if (auth !is AuthState.Loading) wasSignedIn = auth is AuthState.SignedIn
     }
 
     PreferencesScreen(
@@ -92,7 +99,6 @@ fun PreferencesRouter(
                     }
                 }
                 PreferencesUIAction.OnGoogleSignInClick -> signInWithGoogle()
-                PreferencesUIAction.OnSignOutClick -> signOut()
                 else -> viewModel.onAction(action)
             }
         },

@@ -114,15 +114,20 @@ interface SyncDao {
     @Query("SELECT value FROM sync_meta WHERE `key` = :key")
     fun observeMeta(key: String): Flow<String?>
 
-    @Query(
-        """
+    @Query(DIRTY_COUNT)
+    fun observeDirtyCount(): Flow<Int>
+
+    @Query(DIRTY_COUNT)
+    suspend fun dirtyCount(): Int
+
+    @Upsert
+    suspend fun putMeta(meta: SyncMetaEntity)
+
+    private companion object {
+        const val DIRTY_COUNT = """
     SELECT (SELECT COUNT(*) FROM book_genres WHERE dirty = 1)
          + (SELECT COUNT(*) FROM book WHERE dirty = 1)
          + (SELECT COUNT(*) FROM reading_session WHERE dirty = 1)
     """
-    )
-    fun observeDirtyCount(): Flow<Int>
-
-    @Upsert
-    suspend fun putMeta(meta: SyncMetaEntity)
+    }
 }

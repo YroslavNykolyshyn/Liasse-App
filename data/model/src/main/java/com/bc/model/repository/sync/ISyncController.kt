@@ -12,4 +12,10 @@ interface ISyncController {
     val status: Flow<SyncStatus>
 
     fun syncNow()
+
+    suspend fun syncBeforeSignOut(): Int
+
+    suspend fun clearLocalData()
+
+    suspend fun replaceLocalData()
 }

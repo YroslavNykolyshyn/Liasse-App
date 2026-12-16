@@ -37,6 +37,8 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -63,6 +65,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -413,6 +416,21 @@ private fun AccountCard(
             )
         }
 
+        account.unsyncedChanges?.let { count ->
+            SignOutWithUnsyncedChangesDialog(
+                count = count,
+                onConfirm = { onAction(PreferencesUIAction.OnSignOutConfirmed) },
+                onDismiss = { onAction(PreferencesUIAction.OnSignOutDismissed) },
+            )
+        }
+
+        if (account.isReplaceDialogVisible) {
+            ReplaceLocalDataDialog(
+                onConfirm = { onAction(PreferencesUIAction.OnReplaceLocalDataConfirmed) },
+                onDismiss = { onAction(PreferencesUIAction.OnReplaceLocalDataDismissed) },
+            )
+        }
+
         account.errorMessage?.let { message ->
             Text(
                 text = stringResource(message),
@@ -427,7 +445,13 @@ private fun AccountCard(
                 color = colors.primary,
             )
             auth is AuthState.SignedIn -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!account.sync.otherAccountData && !account.sync.isSyncing) {
+                if (account.sync.otherAccountData) {
+                    AppActionButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.account_replace_local_data),
+                        onClick = { onAction(PreferencesUIAction.OnReplaceLocalDataClick) },
+                    )
+                } else if (!account.sync.isSyncing) {
                     AppActionButton(
                         modifier = Modifier.fillMaxWidth(),
                         text = stringResource(R.string.account_sync_now),
@@ -448,6 +472,55 @@ private fun AccountCard(
             )
         }
     }
+}
+
+@Composable
+private fun SignOutWithUnsyncedChangesDialog(
+    count: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_sign_out_unsynced_title)) },
+        text = {
+            Text(pluralStringResource(R.plurals.account_sign_out_unsynced_message, count, count))
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.account_sign_out_unsynced_confirm),
+                    color = AppTheme.colors.errorColor,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun ReplaceLocalDataDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_replace_local_data_title)) },
+        text = { Text(stringResource(R.string.account_replace_local_data_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.account_replace_local_data_confirm),
+                    color = AppTheme.colors.errorColor,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_cancel)) }
+        },
+    )
 }
 
 @Composable
