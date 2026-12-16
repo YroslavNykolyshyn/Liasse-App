@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.bundles.network)
     api(libs.supabase.auth)
     api(libs.supabase.postgrest)
+    api(libs.supabase.functions)
     api(libs.supabase.storage)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.kotlinx.coroutines.core)

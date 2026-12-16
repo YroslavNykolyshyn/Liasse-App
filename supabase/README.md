@@ -84,7 +84,10 @@ owner's genre, and deleting a genre leaves the book without one.
    by the one-active-session index.
 4. **Pull cursor.** `updated_at` is the start time of the writing transaction, so
    re-read a small overlap window when pulling changes.
-5. **Account deletion** removes table rows but not Storage files.
+5. **Account deletion** goes through the `delete-account` Edge Function, which removes the
+   user's covers from Storage and then the auth user; the tables cascade. Deploy it with
+   `npx supabase functions deploy delete-account`. It uses the service-role key that
+   Supabase injects into the function, so the key never reaches the app.
 
 ## Existing app issues that affect genre sync
 

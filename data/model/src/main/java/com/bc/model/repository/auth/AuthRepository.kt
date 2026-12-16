@@ -9,6 +9,7 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
+import io.github.jan.supabase.functions.functions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -62,6 +63,11 @@ class AuthRepository @Inject constructor(
         }
     }
 
+    override suspend fun deleteAccount() {
+        client.get().functions.invoke(DELETE_ACCOUNT_FUNCTION)
+        auth.clearSession()
+    }
+
     private fun SessionStatus.toAuthState(): AuthState = when (this) {
         is SessionStatus.Initializing -> AuthState.Loading
         is SessionStatus.NotAuthenticated -> AuthState.SignedOut
@@ -71,5 +77,6 @@ class AuthRepository @Inject constructor(
 
     private companion object {
         const val TAG = "AuthRepository"
+        const val DELETE_ACCOUNT_FUNCTION = "delete-account"
     }
 }

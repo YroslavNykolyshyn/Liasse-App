@@ -19,5 +19,6 @@ data class AccountUiState(
     val sync: SyncStatus = SyncStatus(),
     val unsyncedChanges: Int? = null,
     val isReplaceDialogVisible: Boolean = false,
+    val isDeleteDialogVisible: Boolean = false,
     @StringRes val errorMessage: Int? = null,
 )
