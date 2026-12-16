@@ -4,6 +4,8 @@ import com.bc.database.sync.SyncDao
 import com.bc.model.repository.auth.AuthState
 import com.bc.model.repository.auth.IAuthRepository
 import com.bc.sharedapp.network.INetworkMonitor
+import com.bc.sync.SyncFlow
+import com.bc.sync.SyncLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -34,9 +36,11 @@ class SyncCoordinator @Inject constructor(
             .distinctUntilChanged()
             .collectLatest { signedIn ->
                 if (!signedIn) {
+                    SyncLog.info(SyncFlow.Trigger, "signed out, cancelling all sync work")
                     scheduler.cancelAll()
                     return@collectLatest
                 }
+                SyncLog.info(SyncFlow.Trigger, "signed in, scheduling periodic sync and syncing now")
                 scheduler.schedulePeriodic()
                 scheduler.syncNow()
                 coroutineScope {
@@ -51,7 +55,10 @@ class SyncCoordinator @Inject constructor(
             .distinctUntilChanged()
             .drop(1)
             .filter { it }
-            .collect { scheduler.syncNow() }
+            .collect {
+                SyncLog.info(SyncFlow.Trigger, "back online, refreshing")
+                scheduler.syncNow()
+            }
     }
 
     @OptIn(FlowPreview::class)
@@ -59,11 +66,17 @@ class SyncCoordinator @Inject constructor(
         network.isOnlineFlow
             .distinctUntilChanged()
             .collectLatest { online ->
-                if (!online) return@collectLatest
+                if (!online) {
+                    SyncLog.info(SyncFlow.Trigger, "offline, pending changes wait")
+                    return@collectLatest
+                }
                 syncDao.observeDirtyCount()
                     .filter { it > 0 }
                     .debounce(changeDebounceMillis)
-                    .collect { scheduler.requestSync() }
+                    .collect { pending ->
+                        SyncLog.info(SyncFlow.Trigger, "pending=$pending changes, requesting upload")
+                        scheduler.requestSync()
+                    }
             }
     }
 

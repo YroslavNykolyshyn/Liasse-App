@@ -1,6 +1,5 @@
 package com.bc.sync
 
-import android.util.Log
 import com.bc.database.sync.SyncDao
 import com.bc.model.repository.sync.ISyncController
 import com.bc.model.repository.sync.SyncStatus
@@ -31,14 +30,19 @@ class SyncController @Inject constructor(
     override fun syncNow() = scheduler.syncNow()
 
     override suspend fun syncBeforeSignOut(): Int {
+        SyncLog.start(SyncFlow.Trigger, "final sync before sign-out")
         try {
-            withTimeoutOrNull(FINAL_SYNC_TIMEOUT_MILLIS.milliseconds) { engine.sync() }
+            if (withTimeoutOrNull(FINAL_SYNC_TIMEOUT_MILLIS.milliseconds) { engine.sync() } == null) {
+                SyncLog.warn(SyncFlow.Trigger, "final sync before sign-out timed out")
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Final sync before sign-out failed", e)
+            SyncLog.warn(SyncFlow.Trigger, "final sync before sign-out failed", e)
         }
-        return engine.unsyncedChanges()
+        val unsynced = engine.unsyncedChanges()
+        SyncLog.end(SyncFlow.Trigger, "final sync before sign-out, unsynced=$unsynced")
+        return unsynced
     }
 
     override suspend fun clearLocalData() = engine.clearLocalData()
@@ -49,7 +53,6 @@ class SyncController @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "SyncController"
         const val FINAL_SYNC_TIMEOUT_MILLIS = 30_000L
     }
 }
