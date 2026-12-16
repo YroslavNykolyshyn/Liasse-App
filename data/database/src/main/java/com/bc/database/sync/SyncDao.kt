@@ -7,6 +7,7 @@ import androidx.room.Upsert
 import com.bc.database.BookEntity
 import com.bc.database.genre.BookGenreEntity
 import com.bc.database.session.ReadingSessionEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SyncDao {
@@ -109,6 +110,18 @@ interface SyncDao {
 
     @Query("SELECT value FROM sync_meta WHERE `key` = :key")
     suspend fun getMeta(key: String): String?
+
+    @Query("SELECT value FROM sync_meta WHERE `key` = :key")
+    fun observeMeta(key: String): Flow<String?>
+
+    @Query(
+        """
+    SELECT (SELECT COUNT(*) FROM book_genres WHERE dirty = 1)
+         + (SELECT COUNT(*) FROM book WHERE dirty = 1)
+         + (SELECT COUNT(*) FROM reading_session WHERE dirty = 1)
+    """
+    )
+    fun observeDirtyCount(): Flow<Int>
 
     @Upsert
     suspend fun putMeta(meta: SyncMetaEntity)

@@ -2,6 +2,7 @@ package com.bc.preferences
 
 import androidx.annotation.StringRes
 import com.bc.model.repository.auth.AuthState
+import com.bc.model.repository.sync.SyncStatus
 import com.bc.model.repository.settings.AccentColor
 import com.bc.model.repository.settings.ThemeMode
 
@@ -15,5 +16,6 @@ data class PreferencesUiState(
 data class AccountUiState(
     val auth: AuthState = AuthState.Unavailable,
     val isBusy: Boolean = false,
+    val sync: SyncStatus = SyncStatus(),
     @StringRes val errorMessage: Int? = null,
 )

@@ -15,6 +15,9 @@ import com.bc.database.session.ReadingSessionEntity
 import com.bc.database.sync.SyncDao
 import com.bc.database.sync.SyncMetaEntity
 import com.bc.model.image.BookCoverStorage
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
@@ -26,6 +29,7 @@ import javax.inject.Singleton
 
 sealed interface SyncResult {
     data object NotSignedIn : SyncResult
+    data object OtherAccountData : SyncResult
     data class Synced(val rejectedRows: Int) : SyncResult
 }
 
@@ -39,14 +43,35 @@ class SyncEngine @Inject constructor(
 ) {
     private val mutex = Mutex()
 
+    private val _isSyncing = MutableStateFlow(false)
+    val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
+
+    private val _otherAccountData = MutableStateFlow(false)
+    val otherAccountData: StateFlow<Boolean> = _otherAccountData.asStateFlow()
+
     internal var pageSize = PAGE_SIZE
 
     suspend fun sync(): SyncResult = mutex.withLock {
-        if (!remote.isAvailable || remote.userId == null) return SyncResult.NotSignedIn
+        val userId = remote.userId
+        if (!remote.isAvailable || userId == null) return SyncResult.NotSignedIn
 
-        val rejected = push()
-        pull()
-        SyncResult.Synced(rejected)
+        val owner = syncDao.getMeta(SyncMetaKeys.OWNER)
+        if (owner != null && owner != userId) {
+            _otherAccountData.value = true
+            return SyncResult.OtherAccountData
+        }
+        _otherAccountData.value = false
+        if (owner == null) syncDao.putMeta(SyncMetaEntity(SyncMetaKeys.OWNER, userId))
+
+        _isSyncing.value = true
+        try {
+            val rejected = push()
+            pull()
+            syncDao.putMeta(SyncMetaEntity(SyncMetaKeys.LAST_SYNCED_AT, clock.millis().toString()))
+            SyncResult.Synced(rejected)
+        } finally {
+            _isSyncing.value = false
+        }
     }
 
     private suspend fun push(): Int {

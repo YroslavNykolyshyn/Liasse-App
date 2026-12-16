@@ -66,6 +66,41 @@ class SyncEngineTest {
     }
 
     @Test
+    fun firstSync_claimsTheDeviceForTheSignedInAccount() = runBlocking {
+        engine.sync()
+
+        assertEquals("user-a", db.syncDao().getMeta("owner_user_id"))
+        assertEquals(NOW.toString(), db.syncDao().getMeta("last_synced_at"))
+    }
+
+    @Test
+    fun otherAccountSignedIn_doesNotUploadOrDownload() = runBlocking {
+        dao.saveBook(book("b1"), now = 100)
+        engine.sync()
+        dao.saveBook(book("b2"), now = 200)
+        remote.userId = "user-b"
+        remote.books["b3"] = remoteBook("b3")
+
+        assertEquals(SyncResult.OtherAccountData, engine.sync())
+
+        assertTrue(engine.otherAccountData.value)
+        assertNull(remote.books["b2"])
+        assertNull(dao.getBookEntity("b3"))
+        assertTrue(localBook("b2").dirty)
+    }
+
+    @Test
+    fun ownerSignsBackIn_syncsAgain() = runBlocking {
+        engine.sync()
+        remote.userId = "user-b"
+        engine.sync()
+        remote.userId = "user-a"
+
+        assertEquals(SyncResult.Synced(rejectedRows = 0), engine.sync())
+        assertFalse(engine.otherAccountData.value)
+    }
+
+    @Test
     fun push_uploadsEveryTableAndMarksRowsClean() = runBlocking {
         dao.insertBookEnsuringGenre(book("b1"), genre("poetry", "Poetry"), now = 100)
         db.readingSessionDao().insert(session("s1", "b1"))
