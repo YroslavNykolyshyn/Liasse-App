@@ -1,0 +1,115 @@
+package com.bc.database.sync
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
+import com.bc.database.BookEntity
+import com.bc.database.genre.BookGenreEntity
+import com.bc.database.session.ReadingSessionEntity
+
+@Dao
+interface SyncDao {
+
+    @Query("SELECT * FROM book_genres WHERE dirty = 1")
+    suspend fun dirtyGenres(): List<BookGenreEntity>
+
+    @Query("SELECT * FROM book WHERE dirty = 1")
+    suspend fun dirtyBooks(): List<BookEntity>
+
+    @Query("SELECT * FROM reading_session WHERE dirty = 1")
+    suspend fun dirtySessions(): List<ReadingSessionEntity>
+
+    @Query("UPDATE book_genres SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun markGenreClean(id: String, updatedAt: Long)
+
+    @Query("UPDATE book SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun markBookClean(id: String, updatedAt: Long)
+
+    @Query("UPDATE reading_session SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun markSessionClean(id: String, updatedAt: Long)
+
+    @Query("SELECT * FROM book_genres WHERE id = :id")
+    suspend fun getGenre(id: String): BookGenreEntity?
+
+    @Query("SELECT * FROM book_genres WHERE name = :name COLLATE NOCASE AND id != :exceptId LIMIT 1")
+    suspend fun getOtherGenreByName(name: String, exceptId: String): BookGenreEntity?
+
+    @Query("SELECT * FROM book WHERE id = :id")
+    suspend fun getBook(id: String): BookEntity?
+
+    @Query("SELECT * FROM reading_session WHERE id = :id")
+    suspend fun getSession(id: String): ReadingSessionEntity?
+
+    @Upsert
+    suspend fun upsertGenre(genre: BookGenreEntity)
+
+    @Upsert
+    suspend fun upsertBook(book: BookEntity)
+
+    @Upsert
+    suspend fun upsertSession(session: ReadingSessionEntity)
+
+    @Query("DELETE FROM book_genres WHERE id = :id")
+    suspend fun deleteGenre(id: String)
+
+    @Query("DELETE FROM book WHERE id = :id")
+    suspend fun deleteBook(id: String)
+
+    @Query("DELETE FROM reading_session WHERE id = :id")
+    suspend fun deleteSession(id: String)
+
+    @Query("UPDATE book_genres SET name = :name WHERE id = :id")
+    suspend fun renameGenre(id: String, name: String)
+
+    @Query("UPDATE book SET genreId = :toId, updatedAt = :now, dirty = 1 WHERE genreId = :fromId")
+    suspend fun moveBooksToGenre(fromId: String, toId: String, now: Long)
+
+    @Query(
+        """
+    UPDATE reading_session
+    SET endedAt = :now,
+        endPage = (SELECT COALESCE(currentPage, 0) FROM book WHERE book.id = reading_session.bookId),
+        updatedAt = :now,
+        dirty = 1
+    WHERE id = :id AND endedAt IS NULL
+    """
+    )
+    suspend fun endSession(id: String, now: Long)
+
+    @Transaction
+    suspend fun mergeGenreInto(localId: String, target: BookGenreEntity, now: Long) {
+        getGenre(localId)?.let { renameGenre(it.id, "${it.name}\u0000${it.id}") }
+        upsertGenre(target)
+        moveBooksToGenre(fromId = localId, toId = target.id, now = now)
+        deleteGenre(localId)
+    }
+
+    @Query("DELETE FROM reading_session WHERE deletedAt IS NOT NULL AND dirty = 0")
+    suspend fun purgeDeletedSessions()
+
+    @Query(
+        """
+    DELETE FROM book
+    WHERE deletedAt IS NOT NULL AND dirty = 0
+      AND id NOT IN (SELECT bookId FROM reading_session WHERE dirty = 1)
+    """
+    )
+    suspend fun purgeDeletedBooks()
+
+    @Query("DELETE FROM book_genres WHERE deletedAt IS NOT NULL AND dirty = 0")
+    suspend fun purgeDeletedGenres()
+
+    @Transaction
+    suspend fun purgeSyncedTombstones() {
+        purgeDeletedSessions()
+        purgeDeletedBooks()
+        purgeDeletedGenres()
+    }
+
+    @Query("SELECT value FROM sync_meta WHERE `key` = :key")
+    suspend fun getMeta(key: String): String?
+
+    @Upsert
+    suspend fun putMeta(meta: SyncMetaEntity)
+}

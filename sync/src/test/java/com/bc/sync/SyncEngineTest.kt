@@ -1,0 +1,283 @@
+package com.bc.sync
+
+import androidx.room.Room
+import com.bc.api.cloud.sync.RemoteBook
+import com.bc.api.cloud.sync.RemoteGenre
+import com.bc.api.cloud.sync.RemoteReadingSession
+import com.bc.database.BookDao
+import com.bc.database.BookDatabase
+import com.bc.database.BookEntity
+import com.bc.database.genre.BookGenreEntity
+import com.bc.database.session.ReadingSessionEntity
+import com.bc.model.image.BookCoverStorage
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class SyncEngineTest {
+
+    private lateinit var db: BookDatabase
+    private lateinit var dao: BookDao
+    private lateinit var remote: FakeRemoteSyncDataSource
+    private lateinit var engine: SyncEngine
+
+    @Before
+    fun setUp() {
+        val context = RuntimeEnvironment.getApplication()
+        db = Room.inMemoryDatabaseBuilder(context, BookDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        dao = db.bookDao()
+        remote = FakeRemoteSyncDataSource()
+        engine = SyncEngine(
+            db = db,
+            syncDao = db.syncDao(),
+            remote = remote,
+            coverStorage = BookCoverStorage(context),
+            clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC),
+        )
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    @Test
+    fun notSignedIn_doesNothing() = runBlocking {
+        remote.userId = null
+        dao.saveBook(book("b1"), now = 100)
+
+        assertEquals(SyncResult.NotSignedIn, engine.sync())
+        assertTrue(remote.books.isEmpty())
+    }
+
+    @Test
+    fun push_uploadsEveryTableAndMarksRowsClean() = runBlocking {
+        dao.insertBookEnsuringGenre(book("b1"), genre("poetry", "Poetry"), now = 100)
+        db.readingSessionDao().insert(session("s1", "b1"))
+
+        assertEquals(SyncResult.Synced(rejectedRows = 0), engine.sync())
+
+        assertEquals("Poetry", remote.genres["poetry"]?.name)
+        assertEquals("poetry", remote.books["b1"]?.genreId)
+        assertEquals(100L, remote.books["b1"]?.clientUpdatedAt)
+        assertEquals("b1", remote.sessions["s1"]?.bookId)
+        assertFalse(localBook("b1").dirty)
+        assertFalse(requireNotNull(db.syncDao().getGenre("poetry")).dirty)
+        assertFalse(requireNotNull(db.syncDao().getSession("s1")).dirty)
+    }
+
+    @Test
+    fun push_keepsRowDirtyWhenItChangesDuringUpload() = runBlocking {
+        dao.saveBook(book("b1"), now = 100)
+        remote.beforeBookUpsert = { dao.toggleFavorite("b1", now = 200) }
+
+        engine.sync()
+
+        assertTrue(localBook("b1").dirty)
+        assertEquals(200L, localBook("b1").updatedAt)
+    }
+
+    @Test
+    fun push_removesTombstonesOnceTheDeleteIsUploaded() = runBlocking {
+        dao.saveBook(book("b1"), now = 100)
+        db.readingSessionDao().insert(session("s1", "b1"))
+        engine.sync()
+
+        dao.deleteBook("b1", now = 200)
+        engine.sync()
+
+        assertNull(dao.getBookEntity("b1"))
+        assertNull(db.syncDao().getSession("s1"))
+        assertNotNull(remote.books["b1"]?.deletedAt)
+        assertNotNull(remote.sessions["s1"]?.deletedAt)
+    }
+
+    @Test
+    fun push_changeOlderThanServerRow_isReplacedByServerRow() = runBlocking {
+        remote.books["b1"] = remoteBook("b1", title = "Newer title", clientUpdatedAt = 500)
+        engine.sync()
+        remote.advanceMinutes(10)
+        remote.books["b2"] = remoteBook("b2")
+        engine.sync()
+        dao.saveBook(book("b1", title = "Stale title"), now = 300)
+
+        engine.sync()
+
+        assertEquals("Newer title", localBook("b1").title)
+        assertFalse(localBook("b1").dirty)
+        assertEquals("Newer title", remote.books["b1"]?.title)
+    }
+
+    @Test
+    fun push_newerLocalChangeOverwritesServer() = runBlocking {
+        remote.books["b1"] = remoteBook("b1", title = "Old title", clientUpdatedAt = 100)
+        dao.saveBook(book("b1", title = "New title"), now = 300)
+
+        engine.sync()
+
+        assertEquals("New title", remote.books["b1"]?.title)
+        assertEquals("New title", localBook("b1").title)
+    }
+
+    @Test
+    fun push_rejectedRowStaysDirtyAndOthersAreUploaded() = runBlocking {
+        dao.saveBook(book("bad"), now = 100)
+        dao.saveBook(book("good"), now = 100)
+        remote.rejectedBookIds += "bad"
+
+        val result = engine.sync()
+
+        assertEquals(SyncResult.Synced(rejectedRows = 1), result)
+        assertTrue(localBook("bad").dirty)
+        assertFalse(localBook("good").dirty)
+        assertNotNull(remote.books["good"])
+    }
+
+    @Test
+    fun push_genreNameTakenOnServer_isMergedIntoServerGenre() = runBlocking {
+        remote.genres["remote-poetry"] = remoteGenre("remote-poetry", "Poetry")
+        dao.insertBookEnsuringGenre(book("b1"), genre("local-poetry", "Poetry"), now = 100)
+
+        engine.sync()
+
+        assertNull(db.syncDao().getGenre("local-poetry"))
+        assertEquals("remote-poetry", localBook("b1").genreId)
+        assertEquals("remote-poetry", remote.books["b1"]?.genreId)
+        assertNull(remote.genres["local-poetry"])
+    }
+
+    @Test
+    fun push_secondActiveSession_isEndedLocally() = runBlocking {
+        remote.books["b2"] = remoteBook("b2")
+        remote.sessions["s-remote"] = remoteSession("s-remote", "b2")
+        dao.saveBook(book("b1", currentPage = 40), now = 100)
+        db.readingSessionDao().insert(session("s-local", "b1"))
+
+        engine.sync()
+
+        val local = requireNotNull(db.syncDao().getSession("s-local"))
+        assertEquals(NOW, local.endedAt)
+        assertEquals(40L, local.endPage)
+        assertFalse(local.dirty)
+        assertEquals(NOW, remote.sessions["s-local"]?.endedAt)
+        assertEquals("s-remote", db.readingSessionDao().getActive()?.id)
+    }
+
+    @Test
+    fun pull_addsRemoteRowsAndRemembersCursor() = runBlocking {
+        remote.genres["fantasy"] = remoteGenre("fantasy", "Fantasy", isCustom = false)
+        remote.books["b1"] = remoteBook("b1", genreId = "fantasy", favorite = true)
+        remote.sessions["s1"] = remoteSession("s1", "b1", endedAt = 5)
+
+        engine.sync()
+
+        val book = requireNotNull(dao.getBookById("b1"))
+        assertEquals("fantasy", book.genre?.id)
+        assertEquals(true, book.book.favorite)
+        assertFalse(book.book.dirty)
+        assertEquals("b1", db.syncDao().getSession("s1")?.bookId)
+        assertNotNull(db.syncDao().getMeta("pull_cursor_books"))
+    }
+
+    @Test
+    fun pull_remoteDelete_removesLocalBookAndSessions() = runBlocking {
+        remote.books["b1"] = remoteBook("b1")
+        remote.sessions["s1"] = remoteSession("s1", "b1", endedAt = 5)
+        engine.sync()
+
+        remote.books["b1"] = remoteBook("b1", clientUpdatedAt = 200, deletedAt = "2027-01-01T00:00:01Z")
+        engine.sync()
+
+        assertNull(dao.getBookEntity("b1"))
+        assertNull(db.syncDao().getSession("s1"))
+    }
+
+    @Test
+    fun pull_bookWithUnknownGenre_isKeptWithoutGenre() = runBlocking {
+        remote.books["b1"] = remoteBook("b1", genreId = "missing")
+
+        engine.sync()
+
+        assertNull(localBook("b1").genreId)
+    }
+
+    @Test
+    fun pull_remoteGenreWithLocalName_takesOverLocalGenre() = runBlocking {
+        dao.insertBookEnsuringGenre(book("b1"), genre("local-poetry", "Poetry"), now = 100)
+        engine.sync()
+        db.openHelper.writableDatabase.execSQL("UPDATE book_genres SET dirty = 0")
+        remote.genres.remove("local-poetry")
+        remote.genres["remote-poetry"] = remoteGenre("remote-poetry", "Poetry")
+
+        engine.sync()
+
+        assertNull(db.syncDao().getGenre("local-poetry"))
+        assertEquals("remote-poetry", localBook("b1").genreId)
+    }
+
+    @Test
+    fun pull_pagesThroughManyRowsWithTheSameTimestamp() = runBlocking {
+        engine.pageSize = 3
+        val stamp = remote.nextTimestamp()
+        repeat(7) { i -> remote.genres["g$i"] = remoteGenre("g$i", "Genre $i").copy(updatedAt = stamp) }
+
+        engine.sync()
+
+        assertEquals(7, (0 until 7).count { db.syncDao().getGenre("g$it") != null })
+    }
+
+    private suspend fun localBook(id: String): BookEntity = requireNotNull(dao.getBookEntity(id))
+
+    private fun book(id: String, title: String = "Dune", currentPage: Long? = null) = BookEntity(
+        id = id, title = title, author = "Frank Herbert", status = "reading", currentPage = currentPage,
+    )
+
+    private fun genre(id: String, name: String) = BookGenreEntity(id = id, name = name, isCustom = true)
+
+    private fun session(id: String, bookId: String) = ReadingSessionEntity(
+        id = id, bookId = bookId, startedAt = 50, startPage = 0, updatedAt = 50,
+    )
+
+    private fun remoteGenre(id: String, name: String, isCustom: Boolean = true) = RemoteGenre(
+        id = id, name = name, isCustom = isCustom, clientUpdatedAt = 10,
+        deletedAt = null, updatedAt = remote.nextTimestamp(),
+    )
+
+    private fun remoteBook(
+        id: String,
+        title: String = "Dune",
+        genreId: String? = null,
+        favorite: Boolean = false,
+        clientUpdatedAt: Long = 10,
+        deletedAt: String? = null,
+    ) = RemoteBook(
+        id = id, title = title, author = "Frank Herbert", genreId = genreId, status = "reading",
+        rating = null, startedDate = null, finishedDate = null, summary = null, note = null,
+        coverObjectPath = null, favorite = favorite, totalPages = null, currentPage = null,
+        clientUpdatedAt = clientUpdatedAt, deletedAt = deletedAt, updatedAt = remote.nextTimestamp(),
+    )
+
+    private fun remoteSession(id: String, bookId: String, endedAt: Long? = null) = RemoteReadingSession(
+        id = id, bookId = bookId, startedAt = 1, endedAt = endedAt, startPage = 0, endPage = null,
+        clientUpdatedAt = 10, deletedAt = null, updatedAt = remote.nextTimestamp(),
+    )
+
+    private companion object {
+        const val NOW = 10_000L
+    }
+}

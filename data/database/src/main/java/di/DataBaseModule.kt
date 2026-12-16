@@ -6,6 +6,7 @@ import com.bc.database.BookDao
 import com.bc.database.BookDatabase
 import com.bc.database.genre.BookGenreDao
 import com.bc.database.session.ReadingSessionDao
+import com.bc.database.sync.SyncDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -42,4 +43,7 @@ object DatabaseModule {
     @Provides
     fun provideReadingSessionDao(database: BookDatabase): ReadingSessionDao =
         database.readingSessionDao()
+
+    @Provides
+    fun provideSyncDao(database: BookDatabase): SyncDao = database.syncDao()
 }
