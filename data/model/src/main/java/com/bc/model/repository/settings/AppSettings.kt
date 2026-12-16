@@ -6,6 +6,7 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val accentColor: AccentColor = AccentColor.BROWN,
     val fontScale: Float = 1f,
+    val profilePhotoPath: String? = null,
 )
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }

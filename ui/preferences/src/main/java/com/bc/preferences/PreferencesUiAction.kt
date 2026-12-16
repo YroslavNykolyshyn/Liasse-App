@@ -1,5 +1,6 @@
 package com.bc.preferences
 
+import android.net.Uri
 import androidx.annotation.StringRes
 import com.bc.model.repository.settings.AccentColor
 import com.bc.model.repository.settings.ThemeMode
@@ -15,13 +16,13 @@ sealed interface PreferencesUIAction {
     data class OnGoogleTokenReceived(val idToken: String, val rawNonce: String) : PreferencesUIAction
     data object OnGoogleSignInCancelled : PreferencesUIAction
     data class OnGoogleSignInFailed(@StringRes val message: Int) : PreferencesUIAction
+    data object OnEditAvatarClick : PreferencesUIAction
+    data class OnProfilePhotoPicked(val uri: Uri) : PreferencesUIAction
     data object OnSignOutClick : PreferencesUIAction
-    data object OnDeleteAccountClick : PreferencesUIAction
-    data object OnDeleteAccountConfirmed : PreferencesUIAction
-    data object OnDeleteAccountDismissed : PreferencesUIAction
-    data object OnSyncNowClick : PreferencesUIAction
     data object OnSignOutConfirmed : PreferencesUIAction
     data object OnSignOutDismissed : PreferencesUIAction
+    data object OnUnsyncedSignOutConfirmed : PreferencesUIAction
+    data object OnUnsyncedSignOutDismissed : PreferencesUIAction
     data object OnReplaceLocalDataClick : PreferencesUIAction
     data object OnReplaceLocalDataConfirmed : PreferencesUIAction
     data object OnReplaceLocalDataDismissed : PreferencesUIAction

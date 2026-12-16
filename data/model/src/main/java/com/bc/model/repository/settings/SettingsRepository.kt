@@ -27,6 +27,7 @@ class SettingsRepository @Inject constructor(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
         val FONT_SCALE = floatPreferencesKey("font_scale")
+        val PROFILE_PHOTO = stringPreferencesKey("profile_photo_path")
     }
 
     override val settings: Flow<AppSettings> = dataStore.data
@@ -38,6 +39,7 @@ class SettingsRepository @Inject constructor(
                 themeMode = prefs[Keys.THEME_MODE].toEnumOrDefault(ThemeMode.SYSTEM),
                 accentColor = prefs[Keys.ACCENT_COLOR].toEnumOrDefault(AccentColor.BROWN),
                 fontScale = (prefs[Keys.FONT_SCALE] ?: 1f).coerceIn(FontScaleRange),
+                profilePhotoPath = prefs[Keys.PROFILE_PHOTO],
             )
         }
         .distinctUntilChanged()
@@ -52,6 +54,12 @@ class SettingsRepository @Inject constructor(
 
     override suspend fun setFontScale(scale: Float) {
         dataStore.edit { it[Keys.FONT_SCALE] = scale.coerceIn(FontScaleRange) }
+    }
+
+    override suspend fun setProfilePhotoPath(path: String?) {
+        dataStore.edit {
+            if (path == null) it.remove(Keys.PROFILE_PHOTO) else it[Keys.PROFILE_PHOTO] = path
+        }
     }
 }
 

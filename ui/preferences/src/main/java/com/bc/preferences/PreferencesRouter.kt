@@ -7,6 +7,9 @@ import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +71,12 @@ fun PreferencesRouter(
         }
     }
 
+    val photoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        uri?.let { viewModel.onAction(PreferencesUIAction.OnProfilePhotoPicked(it)) }
+    }
+
     var wasSignedIn by remember { mutableStateOf(false) }
     LaunchedEffect(state.account.auth) {
         val auth = state.account.auth
@@ -99,6 +108,9 @@ fun PreferencesRouter(
                     }
                 }
                 PreferencesUIAction.OnGoogleSignInClick -> signInWithGoogle()
+                PreferencesUIAction.OnEditAvatarClick -> photoPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
                 else -> viewModel.onAction(action)
             }
         },
