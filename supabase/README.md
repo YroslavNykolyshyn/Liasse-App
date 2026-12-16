@@ -58,7 +58,7 @@ and the repository.
 | `book.coverPath` (device file) | `books.cover_object_path` (Storage object) |
 
 Columns are the snake_case form of the Room fields. Every table also has `user_id`,
-`created_at`, `updated_at` and `deleted_at`.
+`created_at`, `updated_at`, `deleted_at` and `client_updated_at` (Room's `updatedAt`).
 
 ### Genres
 
@@ -75,7 +75,11 @@ owner's genre, and deleting a genre leaves the book without one.
    (locally too, or in an outbox), otherwise deletions cannot reach other devices.
    Tombstones do not cascade: the client must handle a deleted book's sessions and
    a deleted genre's books.
-3. **Conflicts.** Nothing resolves them yet; the last write to arrive wins.
+3. **Conflicts.** The last writer wins, by the time of the edit on the device: send
+   `client_updated_at` (epoch ms) with every upsert. An update with an older
+   `client_updated_at` than the stored row is skipped without an error (the row is not
+   returned and `updated_at` does not move); an equal one is applied, so retries are safe.
+   Client times more than five minutes in the future are capped.
    Two offline devices can each start a session, and the second upload is rejected
    by the one-active-session index.
 4. **Pull cursor.** `updated_at` is the start time of the writing transaction, so
