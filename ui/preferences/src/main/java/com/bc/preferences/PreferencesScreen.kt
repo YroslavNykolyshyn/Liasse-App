@@ -431,6 +431,13 @@ private fun AccountCard(
             )
         }
 
+        if (account.isDeleteDialogVisible) {
+            DeleteAccountDialog(
+                onConfirm = { onAction(PreferencesUIAction.OnDeleteAccountConfirmed) },
+                onDismiss = { onAction(PreferencesUIAction.OnDeleteAccountDismissed) },
+            )
+        }
+
         account.errorMessage?.let { message ->
             Text(
                 text = stringResource(message),
@@ -464,6 +471,15 @@ private fun AccountCard(
                     style = ButtonStyle.White,
                     onClick = { onAction(PreferencesUIAction.OnSignOutClick) },
                 )
+                TextButton(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    onClick = { onAction(PreferencesUIAction.OnDeleteAccountClick) },
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_delete),
+                        color = colors.errorColor,
+                    )
+                }
             }
             else -> AppActionButton(
                 modifier = Modifier.fillMaxWidth(),
@@ -490,6 +506,29 @@ private fun SignOutWithUnsyncedChangesDialog(
             TextButton(onClick = onConfirm) {
                 Text(
                     text = stringResource(R.string.account_sign_out_unsynced_confirm),
+                    color = AppTheme.colors.errorColor,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun DeleteAccountDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_delete_title)) },
+        text = { Text(stringResource(R.string.account_delete_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.account_delete_confirm),
                     color = AppTheme.colors.errorColor,
                 )
             }

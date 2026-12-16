@@ -1,6 +1,7 @@
 package com.bc.preferences
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.BookFlight
@@ -79,6 +80,17 @@ class SettingsViewModel @Inject constructor(
             }
             PreferencesUIAction.OnSignOutDismissed ->
                 accountProgress.update { it.copy(unsyncedChanges = null) }
+            PreferencesUIAction.OnDeleteAccountClick ->
+                accountProgress.update { it.copy(isDeleteDialogVisible = true) }
+            PreferencesUIAction.OnDeleteAccountDismissed ->
+                accountProgress.update { it.copy(isDeleteDialogVisible = false) }
+            PreferencesUIAction.OnDeleteAccountConfirmed -> {
+                accountProgress.update { it.copy(isDeleteDialogVisible = false) }
+                runAccountTask(R.string.account_error_delete) {
+                    authRepository.deleteAccount()
+                    syncController.clearLocalData()
+                }
+            }
             PreferencesUIAction.OnReplaceLocalDataClick ->
                 accountProgress.update { it.copy(isReplaceDialogVisible = true) }
             PreferencesUIAction.OnReplaceLocalDataDismissed ->
@@ -113,7 +125,7 @@ class SettingsViewModel @Inject constructor(
         syncController.clearLocalData()
     }
 
-    private fun runAccountTask(block: suspend () -> Unit) {
+    private fun runAccountTask(@StringRes errorMessage: Int = R.string.account_error_sign_in, block: suspend () -> Unit) {
         accountProgress.update { it.copy(isBusy = true, errorMessage = null) }
         viewModelScope.launch {
             var error: Int? = null
@@ -123,7 +135,7 @@ class SettingsViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Account request failed", e)
-                error = R.string.account_error_sign_in
+                error = errorMessage
             }
             accountProgress.update { it.copy(isBusy = false, errorMessage = error) }
         }

@@ -21,6 +21,11 @@
     <string name="account_replace_local_data_confirm">Replace</string>
     <string name="account_sign_in">Continue with Google</string>
     <string name="account_sign_out">Sign out</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_message">Your account, your books and your covers will be permanently deleted from the cloud and from this device. This can\'t be undone.</string>
+    <string name="account_delete_confirm">Delete</string>
+    <string name="account_error_delete">Couldn\'t delete the account. Check your connection and try again.</string>
     <string name="account_error_no_google_account">Add a Google account to this device, then try again.</string>
     <string name="account_error_sign_in">Couldn\'t sign in. Check your connection and try again.</string>
 </resources>

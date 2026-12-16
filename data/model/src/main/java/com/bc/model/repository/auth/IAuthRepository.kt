@@ -17,4 +17,6 @@ interface IAuthRepository {
     suspend fun signInWithGoogle(googleIdToken: String, rawNonce: String)
 
     suspend fun signOut()
+
+    suspend fun deleteAccount()
 }

@@ -140,6 +140,7 @@ class SyncCoordinatorTest {
         override val googleWebClientId: String? = null
         override suspend fun signInWithGoogle(googleIdToken: String, rawNonce: String) = Unit
         override suspend fun signOut() = Unit
+        override suspend fun deleteAccount() = Unit
     }
 
     private companion object {
