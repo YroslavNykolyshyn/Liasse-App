@@ -8,7 +8,7 @@ import java.time.Clock
 
 @Module
 @InstallIn(SingletonComponent::class)
-object ClockModule {
+object SyncModule {
 
     @Provides
     fun provideClock(): Clock = Clock.systemUTC()
