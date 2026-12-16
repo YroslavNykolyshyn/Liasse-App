@@ -7,7 +7,7 @@
 -->
 <full-backup-content>
     <!-- Sign-in session tokens -->
-    <exclude domain="sharedpref" path="com.bc.bookcritic_preferences.xml" />
+    <exclude domain="sharedpref" path="com.liasse.mobile_preferences.xml" />
     <!--
    <include domain="sharedpref" path="."/>
    <exclude domain="sharedpref" path="device.xml"/>

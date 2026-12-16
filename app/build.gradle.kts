@@ -14,7 +14,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bc.bookcritic"
+        applicationId = "com.liasse.mobile"
         minSdk {
             version = release(libs.versions.minSdk.get().toInt())
         }
