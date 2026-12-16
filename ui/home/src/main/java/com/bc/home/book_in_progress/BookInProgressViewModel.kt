@@ -121,6 +121,9 @@ class BookInProgressViewModel @Inject constructor(
     fun deleteCustomGenre(genreId: String) {
         viewModelScope.launch {
             bookRepository.deleteGenreById(genreId)
+            updateBookItem {
+                if (genre?.id == genreId) copy(genre = null) else this
+            }
         }
     }
 

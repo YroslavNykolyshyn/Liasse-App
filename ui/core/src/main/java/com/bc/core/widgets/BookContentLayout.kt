@@ -235,6 +235,13 @@ fun BookContentLayout(
                     placeholder = stringResource(R.string.book_genre_placeholder),
                     onClick = onShowGenreSheet,
                 )
+            } else if (genre.isNotEmpty()) {
+                AppTextInput(
+                    label = stringResource(R.string.book_genre_label),
+                    value = genre,
+                    onAction = {},
+                    readOnly = true,
+                )
             }
 
             // Personal Rating

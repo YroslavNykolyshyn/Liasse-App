@@ -84,11 +84,8 @@ class AddBookViewModel @Inject constructor(
                 copy(note = action.value)
             }
 
-            is AddBookUIAction.OnGenreChanged -> {
-                Log.d("GenreDebug", "Selected genre: ${action.genre}")
-                updateBookItem {
-                    copy(genre = action.genre)
-                }
+            is AddBookUIAction.OnGenreChanged -> updateBookItem {
+                copy(genre = action.genre)
             }
 
             is AddBookUIAction.OnCustomGenreAdded -> {
@@ -195,6 +192,9 @@ class AddBookViewModel @Inject constructor(
     fun deleteCustomGenre(genreId: String) {
         viewModelScope.launch {
             bookRepository.deleteGenreById(genreId)
+            updateBookItem {
+                if (genre?.id == genreId) copy(genre = null) else this
+            }
         }
     }
 
