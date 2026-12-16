@@ -8,6 +8,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -28,17 +29,18 @@ class WorkManagerSyncScheduler @Inject constructor(
         workManager.enqueueUniqueWork(
             CHANGES_WORK,
             ExistingWorkPolicy.APPEND_OR_REPLACE,
-            oneTimeRequest(),
+            oneTimeRequest("local-changes"),
         )
     }
 
     override fun syncNow() {
-        workManager.enqueueUniqueWork(NOW_WORK, ExistingWorkPolicy.KEEP, oneTimeRequest())
+        workManager.enqueueUniqueWork(NOW_WORK, ExistingWorkPolicy.KEEP, oneTimeRequest("sync-now"))
     }
 
     override fun schedulePeriodic() {
         val request = PeriodicWorkRequestBuilder<SyncWorker>(PERIOD_HOURS, TimeUnit.HOURS)
             .setConstraints(needsNetwork)
+            .setInputData(reason("periodic"))
             .build()
         workManager.enqueueUniquePeriodicWork(PERIODIC_WORK, ExistingPeriodicWorkPolicy.KEEP, request)
     }
@@ -47,9 +49,12 @@ class WorkManagerSyncScheduler @Inject constructor(
         listOf(CHANGES_WORK, NOW_WORK, PERIODIC_WORK).forEach(workManager::cancelUniqueWork)
     }
 
-    private fun oneTimeRequest() = OneTimeWorkRequestBuilder<SyncWorker>()
+    private fun oneTimeRequest(reason: String) = OneTimeWorkRequestBuilder<SyncWorker>()
         .setConstraints(needsNetwork)
+        .setInputData(reason(reason))
         .build()
+
+    private fun reason(reason: String) = workDataOf(SyncWorker.KEY_REASON to reason)
 
     private companion object {
         const val CHANGES_WORK = "sync-changes"
