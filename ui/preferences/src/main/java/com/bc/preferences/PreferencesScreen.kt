@@ -107,15 +107,15 @@ fun PreferencesScreen(
 
         Spacer(Modifier.height(4.dp))
 
+        if (uiState.account.auth != AuthState.Unavailable) {
+            AccountCard(account = uiState.account, onAction = onAction)
+        }
         AppearanceCard(
             expanded = appearanceExpanded,
             onToggle = { appearanceExpanded = !appearanceExpanded },
             uiState = uiState,
             onAction = onAction,
         )
-        if (uiState.account.auth != AuthState.Unavailable) {
-            AccountCard(account = uiState.account, onAction = onAction)
-        }
         SettingsNavItem(
             icon = Icons.Outlined.ChatBubbleOutline,
             title = "Contact",
@@ -369,7 +369,7 @@ private fun AccountAvatar(initial: Char?) {
     val colors = AppTheme.colors
     Box(
         modifier = Modifier
-            .size(56.dp)
+            .size(80.dp)
             .clip(CircleShape)
             .background(colors.primary),
         contentAlignment = Alignment.Center,
@@ -377,7 +377,7 @@ private fun AccountAvatar(initial: Char?) {
         if (initial != null) {
             Text(
                 text = initial.toString(),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 color = colors.onPrimary,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -386,7 +386,7 @@ private fun AccountAvatar(initial: Char?) {
                 imageVector = Icons.Outlined.AccountCircle,
                 contentDescription = null,
                 tint = colors.onPrimary,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(40.dp),
             )
         }
     }
@@ -430,35 +430,45 @@ private fun AccountCard(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (auth is AuthState.SignedIn) {
-                AccountAvatar(initial = auth.email?.firstOrNull()?.uppercaseChar())
-            } else {
-                SettingsIconBox(Icons.Outlined.AccountCircle)
-            }
-
+        if (auth is AuthState.SignedIn) {
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                AccountAvatar(initial = auth.email?.firstOrNull()?.uppercaseChar())
                 Text(
-                    text = if (auth is AuthState.SignedIn) {
-                        auth.email ?: stringResource(R.string.account_signed_in_title)
-                    } else {
-                        stringResource(R.string.account_title)
-                    },
+                    text = auth.email ?: stringResource(R.string.account_signed_in_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (auth is AuthState.SignedIn) {
-                    ConnectedStatus(paused = account.sync.otherAccountData)
-                } else {
+                ConnectedStatus(paused = account.sync.otherAccountData)
+                Text(
+                    text = syncStatusText(account.sync),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+            }
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                SettingsIconBox(Icons.Outlined.AccountCircle)
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.account_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                     Text(
                         text = stringResource(R.string.account_signed_out),
                         style = MaterialTheme.typography.bodyMedium,
@@ -468,24 +478,18 @@ private fun AccountCard(
             }
         }
 
-        if (auth is AuthState.SignedIn) {
-            Text(
-                text = syncStatusText(account.sync),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary,
-            )
-            Text(
-                text = stringResource(R.string.account_sign_out_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
+        if (account.isSignOutDialogVisible) {
+            SignOutDialog(
+                onConfirm = { onAction(PreferencesUIAction.OnSignOutConfirmed) },
+                onDismiss = { onAction(PreferencesUIAction.OnSignOutDismissed) },
             )
         }
 
         account.unsyncedChanges?.let { count ->
             SignOutWithUnsyncedChangesDialog(
                 count = count,
-                onConfirm = { onAction(PreferencesUIAction.OnSignOutConfirmed) },
-                onDismiss = { onAction(PreferencesUIAction.OnSignOutDismissed) },
+                onConfirm = { onAction(PreferencesUIAction.OnUnsyncedSignOutConfirmed) },
+                onDismiss = { onAction(PreferencesUIAction.OnUnsyncedSignOutDismissed) },
             )
         }
 
@@ -553,6 +557,29 @@ private fun AccountCard(
             )
         }
     }
+}
+
+@Composable
+private fun SignOutDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_sign_out_title)) },
+        text = { Text(stringResource(R.string.account_sign_out_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.account_sign_out),
+                    color = AppTheme.colors.errorColor,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_cancel)) }
+        },
+    )
 }
 
 @Composable

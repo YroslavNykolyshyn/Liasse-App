@@ -4,7 +4,8 @@
     <string name="account_signed_in_title">Signed in</string>
     <string name="account_connected">Connected</string>
     <string name="account_paused">Sync paused</string>
-    <string name="account_sign_out_hint">Signing out removes your books from this device.</string>
+    <string name="account_sign_out_title">Sign out?</string>
+    <string name="account_sign_out_message">You will lose your current books on this device. Books that are already synced stay in your account.</string>
     <string name="account_sync_syncing">Syncing…</string>
     <string name="account_sync_never">Not synced yet.</string>
     <string name="account_sync_last">Last synced %1$s.</string>

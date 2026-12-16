@@ -18,6 +18,7 @@ data class AccountUiState(
     val isBusy: Boolean = false,
     val sync: SyncStatus = SyncStatus(),
     val unsyncedChanges: Int? = null,
+    val isSignOutDialogVisible: Boolean = false,
     val isReplaceDialogVisible: Boolean = false,
     val isDeleteDialogVisible: Boolean = false,
     @StringRes val errorMessage: Int? = null,

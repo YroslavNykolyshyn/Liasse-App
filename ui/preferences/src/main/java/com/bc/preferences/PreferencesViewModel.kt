@@ -66,19 +66,26 @@ class SettingsViewModel @Inject constructor(
                 accountProgress.update { it.copy(isBusy = false) }
             is PreferencesUIAction.OnGoogleSignInFailed ->
                 accountProgress.update { it.copy(isBusy = false, errorMessage = action.message) }
-            PreferencesUIAction.OnSignOutClick -> runAccountTask {
-                val unsynced = syncController.syncBeforeSignOut()
-                if (unsynced > 0) {
-                    accountProgress.update { it.copy(unsyncedChanges = unsynced) }
-                } else {
-                    signOutAndClear()
+            PreferencesUIAction.OnSignOutClick ->
+                accountProgress.update { it.copy(isSignOutDialogVisible = true) }
+            PreferencesUIAction.OnSignOutConfirmed -> {
+                accountProgress.update { it.copy(isSignOutDialogVisible = false) }
+                runAccountTask {
+                    val unsynced = syncController.syncBeforeSignOut()
+                    if (unsynced > 0) {
+                        accountProgress.update { it.copy(unsyncedChanges = unsynced) }
+                    } else {
+                        signOutAndClear()
+                    }
                 }
             }
-            PreferencesUIAction.OnSignOutConfirmed -> {
+            PreferencesUIAction.OnSignOutDismissed ->
+                accountProgress.update { it.copy(isSignOutDialogVisible = false) }
+            PreferencesUIAction.OnUnsyncedSignOutConfirmed -> {
                 accountProgress.update { it.copy(unsyncedChanges = null) }
                 runAccountTask { signOutAndClear() }
             }
-            PreferencesUIAction.OnSignOutDismissed ->
+            PreferencesUIAction.OnUnsyncedSignOutDismissed ->
                 accountProgress.update { it.copy(unsyncedChanges = null) }
             PreferencesUIAction.OnDeleteAccountClick ->
                 accountProgress.update { it.copy(isDeleteDialogVisible = true) }
