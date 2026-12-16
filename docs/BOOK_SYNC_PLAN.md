@@ -31,7 +31,7 @@ sessions and covers on every device, and the app keeps working offline.
 | 5 | The Supabase client installs only `Auth`. There's no Postgrest, Storage or serialization | `SupabaseModule`, `libs.versions.toml` |
 | 6 | No conflict policy. Server rows are "last write to arrive wins" | schema |
 | 7 | Nothing records which account the local data belongs to | none |
-| 8 | Room is at `version = 1` with no migrations. A schema change needs a real `Migration`, not a destructive fallback | `BookDatabase`, `DatabaseModule` |
+| 8 | The app isn't released yet, so the Room schema changes in place at `version = 1`, with no migration. Development installs need a reinstall or cleared data. Write real migrations from the first release on | `BookDatabase` |
 | 9 | Two DAOs delete genres (`BookDao.deleteGenreById`, `BookGenreDao.deleteGenre`) | DAOs |
 | 10 | No WorkManager dependency | Gradle |
 
@@ -49,7 +49,7 @@ UI → Repositories → Room (rows marked dirty)
                  Supabase Postgrest + Storage
 ```
 
-### 2.1 Local change tracking (Room v1 → v2)
+### 2.1 Local change tracking (Room schema)
 
 Add these columns to `book`, `book_genres` and `reading_session`:
 
@@ -81,9 +81,9 @@ Rules every DAO write has to follow:
 - After a successful push, hard-delete tombstones that are no longer dirty.
 - Merge the two genre-delete methods into one.
 
-The migration fills existing rows with `updatedAt = now`, `dirty = 1` and
-`deletedAt = NULL`, so the first sync uploads everything. Commit the exported schema JSON
-and add a `MigrationTestHelper` test.
+There's no migration because the app isn't released: the columns are added to the version 1
+schema. New rows start dirty, so the first sync uploads everything on the device. Commit the
+regenerated `schemas/.../1.json`.
 
 ### 2.2 Conflict policy: last writer wins by client edit time
 
@@ -193,9 +193,9 @@ These are product decisions. Recommendations:
 
 ## 3. Implementation steps (one ticket or PR each)
 
-1. **BC-39 Local change tracking.** Room v2 migration, the `updatedAt`, `deletedAt` and
-   `dirty` columns, soft deletes, read filters and the unified genre delete. No network.
-   The app should behave exactly as before, which a migration test and DAO tests show.
+1. **BC-39 Local change tracking.** The `updatedAt`, `deletedAt` and `dirty` columns (no
+   migration, app unreleased), soft deletes, read filters and the unified genre delete. No
+   network. The app should behave exactly as before, which the DAO tests show.
 2. **BC-40 Server LWW.** The `client_updated_at` migration, the trigger and pgTAP tests.
    Apply with `npx supabase db push`.
 3. **BC-41 Remote data source.** Add `postgrest-kt`, `storage-kt` and the kotlinx

@@ -61,7 +61,7 @@ class BookRepository @Inject constructor(
                 coverPath = savedCoverPath ?: oldCoverPath,
             )
 
-            dao.insertBookEnsuringGenre(bookToSave.toEntity(), bookToSave.genre?.toEntity())
+            dao.insertBookEnsuringGenre(bookToSave.toEntity(), bookToSave.genre?.toEntity(), now())
 
             if (savedCoverPath != null && oldCoverPath != null) {
                 runCatching {
@@ -92,7 +92,7 @@ class BookRepository @Inject constructor(
     }
 
     override suspend fun deleteBook(book: BookData) {
-        dao.deleteBook(book.id)
+        dao.deleteBook(book.id, now())
         book.coverPath?.let { path ->
             coverStorage.delete(path)
         }
@@ -101,7 +101,7 @@ class BookRepository @Inject constructor(
     override suspend fun deleteBookById(bookId: String) {
         val coverPath = dao.getCoverPath(bookId)
 
-        dao.deleteBook(bookId)
+        dao.deleteBook(bookId, now())
 
         coverPath?.let { path ->
             runCatching { coverStorage.delete(path) }
@@ -110,11 +110,11 @@ class BookRepository @Inject constructor(
     }
 
     override suspend fun updateBook(book: BookData) {
-        dao.updateBook(book.toEntity())
+        dao.updateBook(book.toEntity(), now())
     }
 
     override suspend fun toggleFavorite(bookId: String) {
-        dao.toggleFavorite(bookId)
+        dao.toggleFavorite(bookId, now())
     }
 
     private val genreOrder = BookGenres.ordered.withIndex().associate { it.value to it.index }
@@ -138,9 +138,8 @@ class BookRepository @Inject constructor(
             isCustom = true,
         )
 
-        bookGenreDao.insertGenre(genre.toEntity())
-
-        return genre
+        // Returns the existing genre when one already has this name.
+        return dao.addCustomGenre(genre.toEntity(), now()).toDomain()
     }
 
     override suspend fun seedPredefinedGenres() {
@@ -149,11 +148,12 @@ class BookRepository @Inject constructor(
         dao.syncBuiltInGenres(
             catalog = BookGenres.predefined.map { it.toEntity() },
             seedIds = BookGenres.ordered.toSet(),
+            now = now(),
         )
     }
 
     override suspend fun deleteGenreById(genreId: String) {
-        bookGenreDao.deleteGenre(genreId)
+        dao.deleteGenre(genreId, now())
     }
 
     override suspend fun addRecommendedBook(
@@ -173,16 +173,19 @@ class BookRepository @Inject constructor(
         dao.markAsReading(
             id = bookId,
             status = ReadingStatus.READING.value,
-            startedDate = System.currentTimeMillis(),
+            now = now(),
         )
     }
 
     override suspend fun moveToShelf(bookId: String) {
         dao.moveToShelf(
             id = bookId,
-            status = ReadingStatus.TO_READ.value
+            status = ReadingStatus.TO_READ.value,
+            now = now(),
         )
     }
+
+    private fun now() = System.currentTimeMillis()
 
     companion object {
         private const val TAG = "BookRepository"

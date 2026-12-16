@@ -34,4 +34,12 @@ data class BookEntity(
     val favorite: Boolean? = null,
     val totalPages: Long? = null,
     val currentPage: Long? = null,
+    /** Object name in the Supabase `book-covers` bucket. [coverPath] is only the local copy. */
+    val coverObjectPath: String? = null,
+    /** Client time of the last local change, epoch milliseconds. */
+    val updatedAt: Long = 0,
+    /** Set when the book is deleted. The row is kept until the delete is synced. */
+    val deletedAt: Long? = null,
+    /** True while the row has local changes that are not synced yet. */
+    val dirty: Boolean = true,
 )

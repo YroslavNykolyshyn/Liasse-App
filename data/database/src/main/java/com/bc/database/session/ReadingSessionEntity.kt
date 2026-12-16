@@ -24,6 +24,12 @@ data class ReadingSessionEntity(
     val endedAt: Long? = null,
     val startPage: Long,
     val endPage: Long? = null,
+    /** Client time of the last local change, epoch milliseconds. */
+    val updatedAt: Long = 0,
+    /** Set when the session's book is deleted. The row is kept until the delete is synced. */
+    val deletedAt: Long? = null,
+    /** True while the row has local changes that are not synced yet. */
+    val dirty: Boolean = true,
 )
 
 data class ActiveSessionWithBook(
