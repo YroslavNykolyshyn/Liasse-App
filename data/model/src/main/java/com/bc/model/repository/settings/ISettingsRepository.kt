@@ -7,4 +7,5 @@ interface ISettingsRepository {
     suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setAccentColor(accent: AccentColor)
     suspend fun setFontScale(scale: Float)
+    suspend fun setProfilePhotoPath(path: String?)
 }

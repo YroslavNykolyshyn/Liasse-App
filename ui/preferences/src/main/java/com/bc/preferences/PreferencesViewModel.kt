@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bc.core.navigation.BookFlight
 import com.bc.core.navigation.INavigation
+import com.bc.model.image.ProfilePhotoStorage
 import com.bc.model.repository.auth.IAuthRepository
 import com.bc.model.repository.settings.AppSettings
 import com.bc.model.repository.settings.ISettingsRepository
@@ -28,6 +29,7 @@ class SettingsViewModel @Inject constructor(
     private val navigation: INavigation,
     private val authRepository: IAuthRepository,
     private val syncController: ISyncController,
+    private val profilePhotoStorage: ProfilePhotoStorage,
 ) : ViewModel() {
 
     private val accountProgress = MutableStateFlow(AccountUiState())
@@ -87,17 +89,6 @@ class SettingsViewModel @Inject constructor(
             }
             PreferencesUIAction.OnUnsyncedSignOutDismissed ->
                 accountProgress.update { it.copy(unsyncedChanges = null) }
-            PreferencesUIAction.OnDeleteAccountClick ->
-                accountProgress.update { it.copy(isDeleteDialogVisible = true) }
-            PreferencesUIAction.OnDeleteAccountDismissed ->
-                accountProgress.update { it.copy(isDeleteDialogVisible = false) }
-            PreferencesUIAction.OnDeleteAccountConfirmed -> {
-                accountProgress.update { it.copy(isDeleteDialogVisible = false) }
-                runAccountTask(R.string.account_error_delete) {
-                    authRepository.deleteAccount()
-                    syncController.clearLocalData()
-                }
-            }
             PreferencesUIAction.OnReplaceLocalDataClick ->
                 accountProgress.update { it.copy(isReplaceDialogVisible = true) }
             PreferencesUIAction.OnReplaceLocalDataDismissed ->
@@ -106,7 +97,11 @@ class SettingsViewModel @Inject constructor(
                 accountProgress.update { it.copy(isReplaceDialogVisible = false) }
                 runAccountTask { syncController.replaceLocalData() }
             }
-            PreferencesUIAction.OnSyncNowClick -> syncController.syncNow()
+            PreferencesUIAction.OnEditAvatarClick -> Unit
+            is PreferencesUIAction.OnProfilePhotoPicked -> save {
+                val path = profilePhotoStorage.save(action.uri)
+                repository.setProfilePhotoPath(path)
+            }
 
             // Navigation is handled by SettingsRoute, not here.
             PreferencesUIAction.OnPrivacyPolicyClick,
@@ -130,6 +125,8 @@ class SettingsViewModel @Inject constructor(
     private suspend fun signOutAndClear() {
         authRepository.signOut()
         syncController.clearLocalData()
+        repository.setProfilePhotoPath(null)
+        profilePhotoStorage.deleteAll()
     }
 
     private fun runAccountTask(@StringRes errorMessage: Int = R.string.account_error_sign_in, block: suspend () -> Unit) {
@@ -152,6 +149,7 @@ class SettingsViewModel @Inject constructor(
         themeMode = themeMode,
         accentColor = accentColor,
         fontScale = fontScale,
+        profilePhotoPath = profilePhotoPath,
     )
 
     private companion object {

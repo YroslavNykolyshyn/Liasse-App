@@ -10,6 +10,7 @@ data class PreferencesUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val accentColor: AccentColor = AccentColor.BROWN,
     val fontScale: Float = 1f,
+    val profilePhotoPath: String? = null,
     val account: AccountUiState = AccountUiState(),
 )
 
@@ -20,6 +21,5 @@ data class AccountUiState(
     val unsyncedChanges: Int? = null,
     val isSignOutDialogVisible: Boolean = false,
     val isReplaceDialogVisible: Boolean = false,
-    val isDeleteDialogVisible: Boolean = false,
     @StringRes val errorMessage: Int? = null,
 )

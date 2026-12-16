@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -72,8 +75,21 @@ class AuthRepository @Inject constructor(
         is SessionStatus.Initializing -> AuthState.Loading
         is SessionStatus.NotAuthenticated -> AuthState.SignedOut
         is SessionStatus.Authenticated,
-        is SessionStatus.RefreshFailure -> AuthState.SignedIn(auth.currentUserOrNull()?.email)
+        is SessionStatus.RefreshFailure -> signedIn()
     }
+
+    private fun signedIn(): AuthState.SignedIn {
+        val user = auth.currentUserOrNull()
+        val metadata = user?.userMetadata
+        return AuthState.SignedIn(
+            email = user?.email,
+            name = metadata.text("full_name") ?: metadata.text("name"),
+            avatarUrl = metadata.text("avatar_url") ?: metadata.text("picture"),
+        )
+    }
+
+    private fun JsonObject?.text(key: String): String? =
+        (this?.get(key) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
     private companion object {
         const val TAG = "AuthRepository"
