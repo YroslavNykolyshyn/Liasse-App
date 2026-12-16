@@ -169,6 +169,15 @@ Add `androidx.work:work-runtime-ktx` and `hilt-work`.
 | Background | Periodic work every 12 h |
 | User | "Sync now" in Preferences plus a "Last synced ..." line |
 
+**Queue.** The queue of items waiting to upload is the `dirty = 1` rows in Room. It survives
+restarts, so no separate queue table is needed. `SyncCoordinator` watches the dirty count
+and, only while the device is online (`INetworkMonitor`), asks for a sync 5 s after the last
+change. Changes made offline wait, and are sent as soon as the device is online again.
+
+**Refresh (pull).** A sync always pushes and then pulls, so these triggers also refresh:
+sign-in, coming back online, the 12 h periodic work and "Sync now". Planned next: refresh
+when the app returns to the foreground, at most once every 5 minutes.
+
 Supabase Realtime for live updates can come later. It isn't needed for correctness.
 
 ### 2.6 Account lifecycle

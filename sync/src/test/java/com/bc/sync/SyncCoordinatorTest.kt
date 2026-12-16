@@ -5,6 +5,7 @@ import com.bc.database.BookDatabase
 import com.bc.database.BookEntity
 import com.bc.model.repository.auth.AuthState
 import com.bc.model.repository.auth.IAuthRepository
+import com.bc.sharedapp.network.INetworkMonitor
 import com.bc.sync.schedule.SyncCoordinator
 import com.bc.sync.schedule.SyncScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -12,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -32,6 +34,7 @@ class SyncCoordinatorTest {
     private lateinit var scope: CoroutineScope
     private val authState = MutableStateFlow<AuthState>(AuthState.Loading)
     private val scheduler = RecordingScheduler()
+    private val online = MutableStateFlow(true)
     private lateinit var coordinator: SyncCoordinator
 
     @Before
@@ -40,7 +43,7 @@ class SyncCoordinatorTest {
             .allowMainThreadQueries()
             .build()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        coordinator = SyncCoordinator(FakeAuth(authState), db.syncDao(), scheduler).apply {
+        coordinator = SyncCoordinator(FakeAuth(authState), db.syncDao(), FakeNetwork(online), scheduler).apply {
             changeDebounceMillis = DEBOUNCE
         }
     }
@@ -103,6 +106,50 @@ class SyncCoordinatorTest {
     }
 
     @Test
+    fun changesWhileOffline_waitUntilTheDeviceIsOnline() = runBlocking {
+        online.value = false
+        coordinator.start(scope)
+        authState.value = AuthState.SignedIn("a@b.c")
+        eventually { assertEquals(2, scheduler.calls.size) }
+
+        saveBook("b1")
+        delay(SETTLE)
+        assertEquals(0, scheduler.calls.count { it == "requestSync" })
+
+        online.value = true
+
+        eventually {
+            assertEquals(1, scheduler.calls.count { it == "requestSync" })
+            assertEquals(2, scheduler.calls.count { it == "syncNow" })
+        }
+    }
+
+    @Test
+    fun comingBackOnline_withNothingPending_refreshesOnce() = runBlocking {
+        coordinator.start(scope)
+        authState.value = AuthState.SignedIn("a@b.c")
+        eventually { assertEquals(2, scheduler.calls.size) }
+
+        online.value = false
+        delay(DEBOUNCE / 4)
+        online.value = true
+
+        eventually { assertEquals(2, scheduler.calls.count { it == "syncNow" }) }
+        delay(SETTLE)
+        assertEquals(0, scheduler.calls.count { it == "requestSync" })
+    }
+
+    @Test
+    fun signingInOnline_syncsOnlyOnce() = runBlocking {
+        coordinator.start(scope)
+        authState.value = AuthState.SignedIn("a@b.c")
+
+        eventually { assertEquals(2, scheduler.calls.size) }
+        delay(SETTLE)
+        assertEquals(1, scheduler.calls.count { it == "syncNow" })
+    }
+
+    @Test
     fun changesWhileSignedOut_requestNothing() = runBlocking {
         authState.value = AuthState.SignedOut
         coordinator.start(scope)
@@ -113,6 +160,11 @@ class SyncCoordinatorTest {
 
         assertEquals(listOf("cancelAll"), scheduler.calls)
     }
+
+    private suspend fun saveBook(id: String) = db.bookDao().saveBook(
+        BookEntity(id = id, title = "Dune", author = "FH", status = "reading"),
+        now = 1,
+    )
 
     private suspend fun eventually(check: () -> Unit) {
         var last: Throwable? = null
@@ -134,6 +186,11 @@ class SyncCoordinatorTest {
         override fun syncNow() { calls += "syncNow" }
         override fun schedulePeriodic() { calls += "schedulePeriodic" }
         override fun cancelAll() { calls += "cancelAll" }
+    }
+
+    private class FakeNetwork(private val state: MutableStateFlow<Boolean>) : INetworkMonitor {
+        override val isOnlineFlow: Flow<Boolean> = state
+        override suspend fun isOnline() = state.value
     }
 
     private class FakeAuth(override val authState: MutableStateFlow<AuthState>) : IAuthRepository {

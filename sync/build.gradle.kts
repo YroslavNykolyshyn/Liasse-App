@@ -29,6 +29,7 @@ android {
 dependencies {
     implementation(project(":data:database"))
     implementation(project(":api"))
+    implementation(project(":sharedapp"))
     implementation(project(":data:model"))
 
     implementation(libs.hilt.android)
