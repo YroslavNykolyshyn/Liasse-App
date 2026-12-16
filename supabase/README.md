@@ -8,7 +8,7 @@ does not sync yet: books are still read from and written to Room and local files
 1. **Google Cloud console:** set up the OAuth consent screen, then create two OAuth
    client IDs:
    - **Web application**. The app requests ID tokens for this one.
-   - **Android**, package `com.bc.bookcritic`, with the SHA-1 from
+   - **Android**, package `com.liasse.mobile`, with the SHA-1 from
      `./gradlew signingReport`. Add another for your release or Play signing key.
 2. **Supabase dashboard**, Authentication > Providers > Google: enable it and enter both
    client IDs, the web one first, plus the web client secret. Leave nonce checks on.
