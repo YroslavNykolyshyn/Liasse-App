@@ -22,24 +22,29 @@ class ReadingSessionRepository @Inject constructor(
 
     override suspend fun setPage(page: Long) {
         val s = sessionDao.getActive() ?: return
-        bookDao.setCurrentPageClamped(s.bookId, page)
+        bookDao.setCurrentPageClamped(s.bookId, page, System.currentTimeMillis())
     }
 
     override suspend fun start(bookId: String) = db.withTransaction {
         val book = bookDao.getBookById(bookId)?.book ?: return@withTransaction
         require(book.status == ReadingStatus.READING.value)
-        sessionDao.finishActive(System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        sessionDao.finishActive(now)
         sessionDao.insert(
             ReadingSessionEntity(
-                UUID.randomUUID().toString(), bookId,
-                System.currentTimeMillis(), startPage = book.currentPage ?: 0
+                id = UUID.randomUUID().toString(),
+                bookId = bookId,
+                startedAt = now,
+                startPage = book.currentPage ?: 0,
+                updatedAt = now,
+                dirty = true,
             )
         )
     }
 
     override suspend fun changePage(delta: Long) {
         val s = sessionDao.getActive() ?: return
-        bookDao.changeCurrentPage(s.bookId, delta)
+        bookDao.changeCurrentPage(s.bookId, delta, System.currentTimeMillis())
     }
 
     override suspend fun finish(): ReadingSessionSummary? = db.withTransaction {

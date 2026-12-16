@@ -12,4 +12,7 @@ data class BookGenreEntity(
     @PrimaryKey val id: String,
     val name: String,
     val isCustom: Boolean = false,
+    val updatedAt: Long = 0,
+    val deletedAt: Long? = null,
+    val dirty: Boolean = true,
 )

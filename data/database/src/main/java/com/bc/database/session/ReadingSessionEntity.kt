@@ -24,6 +24,9 @@ data class ReadingSessionEntity(
     val endedAt: Long? = null,
     val startPage: Long,
     val endPage: Long? = null,
+    val updatedAt: Long = 0,
+    val deletedAt: Long? = null,
+    val dirty: Boolean = true,
 )
 
 data class ActiveSessionWithBook(
