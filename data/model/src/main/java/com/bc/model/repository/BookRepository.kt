@@ -5,7 +5,6 @@ import android.util.Log
 import com.bc.api.utils.CoverDownloader
 import com.bc.database.BookDao
 import com.bc.database.genre.BookGenreDao
-import com.bc.database.genre.BookGenreEntity
 import com.bc.model.BookData
 import com.bc.model.BookGenre
 import com.bc.model.BookGenres
@@ -145,8 +144,11 @@ class BookRepository @Inject constructor(
     }
 
     override suspend fun seedPredefinedGenres() {
-        bookGenreDao.insertGenres(
-            BookGenres.ordered.map { BookGenreEntity(id = it, name = it, isCustom = true) }
+        // Same three genres as before, now with their real names. Rows written by older
+        // versions (name = id, flagged custom) are repaired too.
+        dao.syncBuiltInGenres(
+            catalog = BookGenres.predefined.map { it.toEntity() },
+            seedIds = BookGenres.ordered.toSet(),
         )
     }
 
