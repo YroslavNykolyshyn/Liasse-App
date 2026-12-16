@@ -23,6 +23,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +49,7 @@ fun BookContentLayout(
     isEditable: Boolean = true,
     title: String,
     author: String,
+    genre: String,
     rating: Float,
     startedDate: Long?,
     finishedDate: Long?,
@@ -62,12 +67,16 @@ fun BookContentLayout(
     onSummaryChanged: (String) -> Unit,
     onNoteChanged: (String) -> Unit,
     onCoverChange: () -> Unit,
+    onShowGenreSheet: () -> Unit,
+    onHideGenreSheet: () -> Unit,
     onGenreSelected: (BookGenre?) -> Unit,
     onAddCustomGenre: (String) -> Unit,
+    onDeleteCustomGenre: (String) -> Unit,
     paddingValues: PaddingValues,
     selectedCoverUri: String?,
     validationErrors: Set<BookValidationError> = emptySet(),
     isFavorite: Boolean = false,
+    isGenreSheetVisible: Boolean = false,
 ) {
     val titleError = validationErrors.getErrorMessage(BookValidationField.TITLE)
     val authorError = validationErrors.getErrorMessage(BookValidationField.AUTHOR)
@@ -219,15 +228,19 @@ fun BookContentLayout(
             )
 
             // Genre
-            if (isEditable || selectedGenreId != null) {
-                BookGenreDropdown(
-                    genres = genres,
-                    selectedGenreId = selectedGenreId,
-                    onGenreSelected = { genreId ->
-                        onGenreSelected(genres.firstOrNull { it.id == genreId })
-                    },
-                    onAddCustomGenre = onAddCustomGenre,
-                    modifier = Modifier.fillMaxWidth(),
+            if (isEditable) {
+                AppGenreInput(
+                    label = stringResource(R.string.book_genre_label),
+                    value = genre,
+                    placeholder = stringResource(R.string.book_genre_placeholder),
+                    onClick = onShowGenreSheet,
+                )
+            } else if (genre.isNotEmpty()) {
+                AppTextInput(
+                    label = stringResource(R.string.book_genre_label),
+                    value = genre,
+                    onAction = {},
+                    readOnly = true,
                 )
             }
 
@@ -292,6 +305,21 @@ fun BookContentLayout(
                         onNoteChanged(it)
                     },
                     readOnly = !isEditable,
+                )
+            }
+
+            if (isGenreSheetVisible) {
+                BookGenreBottomSheet(
+                    genres = genres,
+                    selectedGenreId = selectedGenreId,
+                    onGenreSelected = { genreId ->
+                        onGenreSelected(genres.firstOrNull { it.id == genreId })
+                    },
+                    onAddCustomGenre = { onAddCustomGenre(it) },
+                    onDeleteCustomGenre = { onDeleteCustomGenre(it) },
+                    onDismiss = onHideGenreSheet,
+                    isSaving = false,
+                    isDeleting = false,
                 )
             }
         }

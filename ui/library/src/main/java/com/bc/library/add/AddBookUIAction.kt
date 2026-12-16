@@ -20,6 +20,11 @@ sealed interface AddBookUIAction {
     data class OnTotalPagesChanged(val value: String) : AddBookUIAction
     data class OnSummaryChanged(val value: String) : AddBookUIAction
     data class OnNoteChanged(val value: String) : AddBookUIAction
+    data object OnShowGenreSheet : AddBookUIAction
+
+    data object OnHideGenreSheet : AddBookUIAction
     data class OnGenreChanged(val genre: BookGenre?) : AddBookUIAction
     data class OnCustomGenreAdded(val name: String) : AddBookUIAction
+
+    data class OnDeleteCustomGenre(val value: String) : AddBookUIAction
 }

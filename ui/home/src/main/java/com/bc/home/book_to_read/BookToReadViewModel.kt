@@ -63,6 +63,16 @@ class BookToReadViewModel @Inject constructor(
                     copy(genre = action.value)
                 }
             }
+
+            is BookToReadUIAction.OnDeleteCustomGenre -> {
+                deleteCustomGenre(action.value)
+            }
+            BookToReadUIAction.OnShowGenreSheet -> update {
+                copy(isGenreSheetVisible = true)
+            }
+            BookToReadUIAction.OnHideGenreSheet -> update {
+                copy(isGenreSheetVisible = false)
+            }
         }
     }
 
@@ -104,6 +114,15 @@ class BookToReadViewModel @Inject constructor(
             updateBookItem {
                 copy(genre = newGenre)
             }
+        }
+    }
+
+    fun deleteCustomGenre(genreId: String) {
+        viewModelScope.launch {
+           bookRepository.deleteGenreById(genreId)
+           updateBookItem {
+               if (genre?.id == genreId) copy(genre = null) else this
+           }
         }
     }
 

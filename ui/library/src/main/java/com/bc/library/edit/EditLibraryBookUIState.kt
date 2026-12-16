@@ -8,6 +8,7 @@ data class EditLibraryBookUIState(
     val bookItem: EditLibraryBookItem = EditLibraryBookItem(),
     val isEditing: Boolean = false,
     val validationErrors: Set<BookValidationError> = emptySet(),
+    val isGenreSheetVisible: Boolean = false,
     )
 
 data class EditLibraryBookItem(

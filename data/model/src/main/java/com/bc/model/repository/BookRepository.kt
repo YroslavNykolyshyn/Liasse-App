@@ -152,6 +152,10 @@ class BookRepository @Inject constructor(
         )
     }
 
+    override suspend fun deleteGenreById(genreId: String) {
+        bookGenreDao.deleteGenre(genreId)
+    }
+
     override suspend fun addRecommendedBook(
         book: BookData,
         remoteCoverUrl: String?

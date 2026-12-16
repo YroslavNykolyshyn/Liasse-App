@@ -19,5 +19,9 @@ sealed interface EditLibraryBookUIAction {
     data class OnNoteChanged(val value: String) : EditLibraryBookUIAction
     data class OnGenreChanged(val genre: BookGenre?) : EditLibraryBookUIAction
     data class OnCustomGenreAdded(val name: String) : EditLibraryBookUIAction
+    data object OnShowGenreSheet : EditLibraryBookUIAction
+
+    data object OnHideGenreSheet : EditLibraryBookUIAction
+    data class OnDeleteCustomGenre(val value: String) : EditLibraryBookUIAction
     data class OnTotalPagesChanged(val value: String) : EditLibraryBookUIAction
 }

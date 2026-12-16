@@ -60,6 +60,18 @@ class BookInProgressViewModel @Inject constructor(
                    copy(genre = action.value)
                }
             }
+
+            is BookInProgressUIAction.OnDeleteCustomGenre -> {
+                deleteCustomGenre(action.value)
+            }
+
+            BookInProgressUIAction.OnShowGenreSheet -> update {
+                copy(isGenreSheetVisible = true)
+            }
+
+            BookInProgressUIAction.OnHideGenreSheet -> update {
+                copy(isGenreSheetVisible = false)
+            }
         }
     }
 
@@ -102,6 +114,15 @@ class BookInProgressViewModel @Inject constructor(
             val newGenre = bookRepository.addCustomGenre(name)
             updateBookItem {
                 copy(genre = newGenre)
+            }
+        }
+    }
+
+    fun deleteCustomGenre(genreId: String) {
+        viewModelScope.launch {
+            bookRepository.deleteGenreById(genreId)
+            updateBookItem {
+                if (genre?.id == genreId) copy(genre = null) else this
             }
         }
     }

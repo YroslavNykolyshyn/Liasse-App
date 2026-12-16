@@ -144,6 +144,15 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             }
 
             is EditLibraryBookUIAction.OnTotalPagesChanged -> updateTotalPagesField(action.value)
+            is EditLibraryBookUIAction.OnDeleteCustomGenre -> {
+                deleteCustomGenre(action.value)
+            }
+            EditLibraryBookUIAction.OnShowGenreSheet -> update {
+                copy(isGenreSheetVisible = true)
+            }
+            EditLibraryBookUIAction.OnHideGenreSheet -> update {
+                copy(isGenreSheetVisible = false)
+            }
         }
     }
 
@@ -234,6 +243,15 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             val newGenre = bookRepository.addCustomGenre(name)
             updateBookItem {
                 copy(genre = newGenre)
+            }
+        }
+    }
+
+    fun deleteCustomGenre(genreId: String) {
+        viewModelScope.launch {
+            bookRepository.deleteGenreById(genreId)
+            updateBookItem {
+                if (genre?.id == genreId) copy(genre = null) else this
             }
         }
     }

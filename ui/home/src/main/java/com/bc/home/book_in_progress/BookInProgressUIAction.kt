@@ -12,6 +12,12 @@ sealed interface BookInProgressUIAction {
     data class OnTitleChanged(val value: String) : BookInProgressUIAction
     data class OnAuthorChanged(val value: String) : BookInProgressUIAction
     data class OnPageChanged(val value: String) : BookInProgressUIAction
+
+    data object OnShowGenreSheet : BookInProgressUIAction
+
+    data object OnHideGenreSheet : BookInProgressUIAction
     data class OnGenreSelected(val value: BookGenre?) : BookInProgressUIAction
     data class OnAddCustomGenre(val value: String) : BookInProgressUIAction
+
+    data class OnDeleteCustomGenre(val value: String) : BookInProgressUIAction
 }

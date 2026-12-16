@@ -111,6 +111,7 @@ fun AddBookScreen(
             paddingValues = paddingValues,
             title = state.bookItem.title,
             author = state.bookItem.author,
+            genre = state.bookItem.genre?.name ?: "",
             genres = genres,
             selectedGenreId = state.bookItem.genre?.id,
             rating = state.bookItem.rating,
@@ -136,8 +137,18 @@ fun AddBookScreen(
             onAddCustomGenre = {
                 onAction(AddBookUIAction.OnCustomGenreAdded(it))
             },
+            onDeleteCustomGenre = {
+                onAction(AddBookUIAction.OnDeleteCustomGenre(it))
+            },
+            onShowGenreSheet = {
+                onAction(AddBookUIAction.OnShowGenreSheet)
+            },
+            onHideGenreSheet = {
+                onAction(AddBookUIAction.OnHideGenreSheet)
+            },
             selectedCoverUri = state.bookItem.selectedCoverUri,
             validationErrors = state.validationErrors,
+            isGenreSheetVisible = state.isGenreSheetVisible,
             )
 
         if (state.isSaving) {

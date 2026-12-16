@@ -122,6 +122,7 @@ fun EditLibraryBookScreen(
                 paddingValues = paddingValues,
                 title = state.bookItem.title,
                 author = state.bookItem.author,
+                genre = state.bookItem.genre?.name ?: "",
                 genres = genres,
                 selectedGenreId = state.bookItem.genre?.id,
                 rating = state.bookItem.rating,
@@ -144,9 +145,17 @@ fun EditLibraryBookScreen(
                 },
                 onGenreSelected = { onAction(EditLibraryBookUIAction.OnGenreChanged(it)) },
                 onAddCustomGenre = { onAction(EditLibraryBookUIAction.OnCustomGenreAdded(it)) },
+                onDeleteCustomGenre = { onAction(EditLibraryBookUIAction.OnDeleteCustomGenre(it)) },
+                onShowGenreSheet = {
+                    onAction(EditLibraryBookUIAction.OnShowGenreSheet)
+                },
+                onHideGenreSheet = {
+                    onAction(EditLibraryBookUIAction.OnHideGenreSheet)
+                },
                 selectedCoverUri = state.bookItem.selectedCoverUri
                     ?: state.bookItem.bookCover,
                 validationErrors = state.validationErrors,
+                isGenreSheetVisible = state.isGenreSheetVisible
             )
         }
     }
