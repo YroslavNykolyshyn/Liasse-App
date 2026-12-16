@@ -88,11 +88,22 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     override suspend fun findGenreByName(name: String) =
         genres.values.firstOrNull { it.name == name && it.deletedAt == null }
 
-    override suspend fun uploadCover(objectPath: String, bytes: ByteArray) = Unit
+    val covers = mutableMapOf<String, ByteArray>()
 
-    override suspend fun downloadCover(objectPath: String) = ByteArray(0)
+    override suspend fun uploadCover(objectPath: String, bytes: ByteArray) {
+        failIfOffline()
+        covers[objectPath] = bytes
+    }
 
-    override suspend fun deleteCovers(objectPaths: List<String>) = Unit
+    override suspend fun downloadCover(objectPath: String): ByteArray {
+        failIfOffline()
+        return covers.getValue(objectPath)
+    }
+
+    override suspend fun deleteCovers(objectPaths: List<String>) {
+        failIfOffline()
+        objectPaths.forEach(covers::remove)
+    }
 
     private fun <T> write(
         table: MutableMap<String, T>,
