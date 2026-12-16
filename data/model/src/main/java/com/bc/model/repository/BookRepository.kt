@@ -138,7 +138,6 @@ class BookRepository @Inject constructor(
             isCustom = true,
         )
 
-        // Returns the existing genre when one already has this name.
         return dao.addCustomGenre(genre.toEntity(), now()).toDomain()
     }
 

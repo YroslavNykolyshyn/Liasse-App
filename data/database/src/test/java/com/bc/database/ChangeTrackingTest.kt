@@ -19,7 +19,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ChangeTrackingTest {
-
     private lateinit var db: BookDatabase
     private lateinit var dao: BookDao
 
@@ -33,8 +32,6 @@ class ChangeTrackingTest {
 
     @After
     fun tearDown() = db.close()
-
-    // region Books
 
     @Test
     fun saveBook_marksDirtyAndStampsTime() = runBlocking {
@@ -120,10 +117,6 @@ class ChangeTrackingTest {
         assertNull(dao.getBookEntity("b1")?.coverObjectPath)
     }
 
-    // endregion
-
-    // region Genres
-
     @Test
     fun deleteGenre_tombstonesGenreAndClearsItFromBooks() = runBlocking {
         dao.insertBookEnsuringGenre(book(), genre("poetry", "Poetry", isCustom = true), now = 100)
@@ -198,10 +191,6 @@ class ChangeTrackingTest {
         assertEquals(listOf("fantasy"), db.bookGenreDao().observeGenres().first().map { it.id })
     }
 
-    // endregion
-
-    // region Sessions
-
     @Test
     fun finishActive_marksSessionDirty() = runBlocking {
         dao.saveBook(book(), now = 100)
@@ -215,8 +204,6 @@ class ChangeTrackingTest {
         }
         assertEquals(Triple(500L, 500L, 1), row)
     }
-
-    // endregion
 
     private fun book(
         title: String = "Dune",
@@ -238,7 +225,6 @@ class ChangeTrackingTest {
         id = "s1", bookId = "b1", startedAt = 100, startPage = 0, updatedAt = 100,
     )
 
-    /** Stands in for a finished sync. */
     private fun markAllClean() {
         for (table in listOf("book", "book_genres", "reading_session")) {
             db.openHelper.writableDatabase.execSQL("UPDATE $table SET dirty = 0")

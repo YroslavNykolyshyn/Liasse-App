@@ -6,10 +6,8 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
-/** Writes are local changes for sync: they set `updatedAt` and `dirty`. See [com.bc.database.BookDao]. */
 @Dao
 interface ReadingSessionDao {
-    /** [session] should carry `updatedAt` and `dirty = true`; see [ReadingSessionEntity]. */
     @Insert
     suspend fun insert(session: ReadingSessionEntity)
 
