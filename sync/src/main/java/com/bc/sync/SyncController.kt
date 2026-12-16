@@ -11,6 +11,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
 
 @Singleton
 class SyncController @Inject constructor(
@@ -31,7 +32,7 @@ class SyncController @Inject constructor(
 
     override suspend fun syncBeforeSignOut(): Int {
         try {
-            withTimeoutOrNull(FINAL_SYNC_TIMEOUT_MILLIS) { engine.sync() }
+            withTimeoutOrNull(FINAL_SYNC_TIMEOUT_MILLIS.milliseconds) { engine.sync() }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
