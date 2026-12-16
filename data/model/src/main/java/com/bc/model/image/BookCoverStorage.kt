@@ -46,6 +46,10 @@ class BookCoverStorage @Inject constructor(
         }
     }
 
+    suspend fun deleteAll() = withContext(Dispatchers.IO) {
+        File(context.filesDir, COVERS_DIR).deleteRecursively()
+    }
+
     companion object {
         private const val COVERS_DIR = "covers"
     }

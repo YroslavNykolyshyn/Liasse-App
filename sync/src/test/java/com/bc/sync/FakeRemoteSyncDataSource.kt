@@ -17,6 +17,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     val sessions = linkedMapOf<String, RemoteReadingSession>()
 
     val rejectedBookIds = mutableSetOf<String>()
+    var offline = false
     var beforeBookUpsert: suspend () -> Unit = {}
 
     private var clock = Instant.parse("2027-01-01T00:00:00Z")
@@ -31,6 +32,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     }
 
     override suspend fun upsertGenres(rows: List<RemoteGenre>): Set<String> {
+        failIfOffline()
         val stamp = nextTimestamp()
         for (row in rows) {
             val clash = genres.values.any {
@@ -42,6 +44,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     }
 
     override suspend fun upsertBooks(rows: List<RemoteBook>): Set<String> {
+        failIfOffline()
         beforeBookUpsert()
         if (rows.any { it.id in rejectedBookIds }) throw rejected("23514")
         val stamp = nextTimestamp()
@@ -49,6 +52,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     }
 
     override suspend fun upsertSessions(rows: List<RemoteReadingSession>): Set<String> {
+        failIfOffline()
         val after = sessions + rows.associateBy { it.id }
         if (after.values.count { it.endedAt == null && it.deletedAt == null } > 1) throw rejected("23505")
         val stamp = nextTimestamp()
@@ -57,14 +61,23 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
         }
     }
 
-    override suspend fun genresChangedSince(cursor: SyncCursor?, limit: Int) =
-        changedSince(genres.values, cursor, limit, RemoteGenre::updatedAt, RemoteGenre::id)
+    override suspend fun genresChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteGenre> {
+        failIfOffline()
+        return changedSince(genres.values, cursor, limit, RemoteGenre::updatedAt, RemoteGenre::id)
+    }
 
-    override suspend fun booksChangedSince(cursor: SyncCursor?, limit: Int) =
-        changedSince(books.values, cursor, limit, RemoteBook::updatedAt, RemoteBook::id)
+    override suspend fun booksChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteBook> {
+        failIfOffline()
+        return changedSince(books.values, cursor, limit, RemoteBook::updatedAt, RemoteBook::id)
+    }
 
-    override suspend fun sessionsChangedSince(cursor: SyncCursor?, limit: Int) =
-        changedSince(sessions.values, cursor, limit, RemoteReadingSession::updatedAt, RemoteReadingSession::id)
+    override suspend fun sessionsChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteReadingSession> {
+        failIfOffline()
+        return changedSince(
+            sessions.values, cursor, limit,
+            RemoteReadingSession::updatedAt, RemoteReadingSession::id,
+        )
+    }
 
     override suspend fun genresByIds(ids: Collection<String>) = ids.mapNotNull { genres[it] }
 
@@ -113,6 +126,10 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
             time > since || (time == since && id(row) > cursor.afterId)
         }
         .take(limit)
+
+    private fun failIfOffline() {
+        if (offline) throw java.io.IOException("offline")
+    }
 
     private fun rejected(code: String) = RemoteRejectedException(code, "rejected $code", RuntimeException())
 }

@@ -65,7 +65,28 @@ class SettingsViewModel @Inject constructor(
                 accountProgress.update { it.copy(isBusy = false) }
             is PreferencesUIAction.OnGoogleSignInFailed ->
                 accountProgress.update { it.copy(isBusy = false, errorMessage = action.message) }
-            PreferencesUIAction.OnSignOutClick -> runAccountTask { authRepository.signOut() }
+            PreferencesUIAction.OnSignOutClick -> runAccountTask {
+                val unsynced = syncController.syncBeforeSignOut()
+                if (unsynced > 0) {
+                    accountProgress.update { it.copy(unsyncedChanges = unsynced) }
+                } else {
+                    signOutAndClear()
+                }
+            }
+            PreferencesUIAction.OnSignOutConfirmed -> {
+                accountProgress.update { it.copy(unsyncedChanges = null) }
+                runAccountTask { signOutAndClear() }
+            }
+            PreferencesUIAction.OnSignOutDismissed ->
+                accountProgress.update { it.copy(unsyncedChanges = null) }
+            PreferencesUIAction.OnReplaceLocalDataClick ->
+                accountProgress.update { it.copy(isReplaceDialogVisible = true) }
+            PreferencesUIAction.OnReplaceLocalDataDismissed ->
+                accountProgress.update { it.copy(isReplaceDialogVisible = false) }
+            PreferencesUIAction.OnReplaceLocalDataConfirmed -> {
+                accountProgress.update { it.copy(isReplaceDialogVisible = false) }
+                runAccountTask { syncController.replaceLocalData() }
+            }
             PreferencesUIAction.OnSyncNowClick -> syncController.syncNow()
 
             // Navigation is handled by SettingsRoute, not here.
@@ -85,6 +106,11 @@ class SettingsViewModel @Inject constructor(
                 Log.e(TAG, "Failed to save setting", e)
             }
         }
+    }
+
+    private suspend fun signOutAndClear() {
+        authRepository.signOut()
+        syncController.clearLocalData()
     }
 
     private fun runAccountTask(block: suspend () -> Unit) {

@@ -14,12 +14,16 @@ import com.bc.database.genre.BookGenreEntity
 import com.bc.database.session.ReadingSessionEntity
 import com.bc.database.sync.SyncDao
 import com.bc.database.sync.SyncMetaEntity
+import com.bc.model.BookGenres
 import com.bc.model.image.BookCoverStorage
+import com.bc.model.toEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -72,6 +76,19 @@ class SyncEngine @Inject constructor(
         } finally {
             _isSyncing.value = false
         }
+    }
+
+    suspend fun unsyncedChanges(): Int = syncDao.dirtyCount()
+
+    suspend fun clearLocalData() = mutex.withLock {
+        withContext(Dispatchers.IO) { db.clearAllTables() }
+        coverStorage.deleteAll()
+        db.bookDao().syncBuiltInGenres(
+            catalog = BookGenres.predefined.map { it.toEntity() },
+            seedIds = BookGenres.ordered.toSet(),
+            now = clock.millis(),
+        )
+        _otherAccountData.value = false
     }
 
     private suspend fun push(): Int {

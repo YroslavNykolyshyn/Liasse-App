@@ -101,6 +101,47 @@ class SyncEngineTest {
     }
 
     @Test
+    fun clearLocalData_removesEverythingAndKeepsOnlyBuiltInGenres() = runBlocking {
+        dao.insertBookEnsuringGenre(book("b1"), genre("poetry", "Poetry"), now = 100)
+        db.readingSessionDao().insert(session("s1", "b1"))
+        engine.sync()
+        val covers = java.io.File(RuntimeEnvironment.getApplication().filesDir, "covers")
+        covers.mkdirs()
+        java.io.File(covers, "a.jpg").writeText("x")
+
+        engine.clearLocalData()
+
+        assertNull(dao.getBookEntity("b1"))
+        assertNull(db.syncDao().getSession("s1"))
+        assertNull(db.syncDao().getGenre("poetry"))
+        assertNull(db.syncDao().getMeta("owner_user_id"))
+        assertNull(db.syncDao().getMeta("pull_cursor_books"))
+        assertFalse(covers.exists())
+        assertEquals(
+            com.bc.model.BookGenres.ordered.toSet(),
+            db.syncDao().dirtyGenres().map { it.id }.toSet(),
+        )
+    }
+
+    @Test
+    fun clearLocalData_letsAnotherAccountSyncAndTakeOver() = runBlocking {
+        dao.saveBook(book("b1"), now = 100)
+        engine.sync()
+        remote.userId = "user-b"
+        assertEquals(SyncResult.OtherAccountData, engine.sync())
+        remote.books.clear()
+        remote.books["b9"] = remoteBook("b9")
+
+        engine.clearLocalData()
+
+        assertFalse(engine.otherAccountData.value)
+        assertEquals(SyncResult.Synced(rejectedRows = 0), engine.sync())
+        assertEquals("user-b", db.syncDao().getMeta("owner_user_id"))
+        assertNull(dao.getBookEntity("b1"))
+        assertNotNull(dao.getBookEntity("b9"))
+    }
+
+    @Test
     fun push_uploadsEveryTableAndMarksRowsClean() = runBlocking {
         dao.insertBookEnsuringGenre(book("b1"), genre("poetry", "Poetry"), now = 100)
         db.readingSessionDao().insert(session("s1", "b1"))

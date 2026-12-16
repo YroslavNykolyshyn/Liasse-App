@@ -17,5 +17,7 @@ data class AccountUiState(
     val auth: AuthState = AuthState.Unavailable,
     val isBusy: Boolean = false,
     val sync: SyncStatus = SyncStatus(),
+    val unsyncedChanges: Int? = null,
+    val isReplaceDialogVisible: Boolean = false,
     @StringRes val errorMessage: Int? = null,
 )
