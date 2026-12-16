@@ -65,6 +65,18 @@ class FinishBookViewModel @AssistedInject constructor(
                     copy(totalPages = action.value)
                 }
             }
+
+            is FinishBookUIAction.OnDeleteCustomGenre -> {
+                deleteCustomGenre(action.value)
+            }
+
+            FinishBookUIAction.OnShowGenreSheet -> update {
+                copy(isGenreSheetVisible = true)
+            }
+
+            FinishBookUIAction.OnHideGenreSheet -> update {
+                copy(isGenreSheetVisible = false)
+            }
         }
     }
 
@@ -144,6 +156,12 @@ class FinishBookViewModel @AssistedInject constructor(
             update {
                 copy(genre = newGenre)
             }
+        }
+    }
+
+    fun deleteCustomGenre(genreId: String) {
+        viewModelScope.launch {
+            bookRepository.deleteGenreById(genreId)
         }
     }
 }

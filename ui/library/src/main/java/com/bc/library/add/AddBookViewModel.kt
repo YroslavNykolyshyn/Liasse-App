@@ -84,8 +84,11 @@ class AddBookViewModel @Inject constructor(
                 copy(note = action.value)
             }
 
-            is AddBookUIAction.OnGenreChanged -> updateBookItem {
-                copy(genre = action.genre)
+            is AddBookUIAction.OnGenreChanged -> {
+                Log.d("GenreDebug", "Selected genre: ${action.genre}")
+                updateBookItem {
+                    copy(genre = action.genre)
+                }
             }
 
             is AddBookUIAction.OnCustomGenreAdded -> {
@@ -93,6 +96,15 @@ class AddBookViewModel @Inject constructor(
             }
 
             is AddBookUIAction.OnTotalPagesChanged -> updateTotalPagesField(action.value)
+            is AddBookUIAction.OnDeleteCustomGenre -> {
+                deleteCustomGenre(action.value)
+            }
+            AddBookUIAction.OnShowGenreSheet -> update {
+                copy(isGenreSheetVisible = true)
+            }
+            AddBookUIAction.OnHideGenreSheet -> update {
+                copy(isGenreSheetVisible = false)
+            }
         }
     }
 
@@ -177,6 +189,12 @@ class AddBookViewModel @Inject constructor(
             updateBookItem {
                 copy(genre = newGenre)
             }
+        }
+    }
+
+    fun deleteCustomGenre(genreId: String) {
+        viewModelScope.launch {
+            bookRepository.deleteGenreById(genreId)
         }
     }
 

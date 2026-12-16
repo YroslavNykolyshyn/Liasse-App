@@ -48,6 +48,7 @@ fun FinishBookScreen(
             paddingValues = paddingValues,
             title = state.book?.title ?: "",
             author = state.book?.author ?: "",
+            genre = state.book?.genre?.name ?: "",
             rating = state.rating,
             startedDate = state.book?.startedDate,
             finishedDate = System.currentTimeMillis(),
@@ -84,7 +85,17 @@ fun FinishBookScreen(
             onAddCustomGenre = {
                 onAction(FinishBookUIAction.OnCustomGenreAdded(it))
             },
+            onDeleteCustomGenre = {
+                onAction(FinishBookUIAction.OnDeleteCustomGenre(it))
+            },
             validationErrors = state.validationErrors,
+            onShowGenreSheet = {
+                onAction(FinishBookUIAction.OnShowGenreSheet)
+            },
+            onHideGenreSheet = {
+                onAction(FinishBookUIAction.OnHideGenreSheet)
+            },
+            isGenreSheetVisible = state.isGenreSheetVisible,
         )
     }
 }

@@ -14,4 +14,5 @@ data class FinishBookUIState(
     val genre: BookGenre? = null,
     val totalPages: String = "",
     val validationErrors: Set<BookValidationError> = emptySet(),
+    val isGenreSheetVisible: Boolean = false,
 )

@@ -9,6 +9,7 @@ data class AddBookUiState(
     val bookItem: AddBookItem = AddBookItem(),
     val readBookCount: Int = 0,
     val validationErrors: Set<BookValidationError> = emptySet(),
+    val isGenreSheetVisible: Boolean = false,
     )
 
 data class AddBookItem(

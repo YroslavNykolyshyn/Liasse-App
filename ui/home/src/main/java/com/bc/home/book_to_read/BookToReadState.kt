@@ -8,6 +8,7 @@ data class BookToReadState(
     val bookToReadItem: BookToReadItem = BookToReadItem(),
     val isSaving: Boolean = false,
     val validationErrors: Set<BookValidationError> = emptySet(),
+    val isGenreSheetVisible: Boolean = false,
     )
 
 data class BookToReadItem(

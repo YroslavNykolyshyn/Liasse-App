@@ -8,6 +8,7 @@ data class BookInProgressState(
     val bookInProgressItem: BookInProgressItem = BookInProgressItem(),
     val isSaving: Boolean = false,
     val validationErrors: Set<BookValidationError> = emptySet(),
+    val isGenreSheetVisible: Boolean = false,
     )
 
 data class BookInProgressItem(

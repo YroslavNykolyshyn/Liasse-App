@@ -144,6 +144,15 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             }
 
             is EditLibraryBookUIAction.OnTotalPagesChanged -> updateTotalPagesField(action.value)
+            is EditLibraryBookUIAction.OnDeleteCustomGenre -> {
+                deleteCustomGenre(action.value)
+            }
+            EditLibraryBookUIAction.OnShowGenreSheet -> update {
+                copy(isGenreSheetVisible = true)
+            }
+            EditLibraryBookUIAction.OnHideGenreSheet -> update {
+                copy(isGenreSheetVisible = false)
+            }
         }
     }
 
@@ -235,6 +244,12 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             updateBookItem {
                 copy(genre = newGenre)
             }
+        }
+    }
+
+    fun deleteCustomGenre(genreId: String) {
+        viewModelScope.launch {
+            bookRepository.deleteGenreById(genreId)
         }
     }
 

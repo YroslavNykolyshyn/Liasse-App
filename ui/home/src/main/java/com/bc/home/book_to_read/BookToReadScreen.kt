@@ -45,16 +45,16 @@ import coil3.compose.AsyncImage
 import com.bc.core.R
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
-import com.bc.core.utils.BookValidationError
 import com.bc.core.utils.BookValidationField
 import com.bc.core.utils.CameraImageProvider.createImageUri
 import com.bc.core.utils.getErrorMessage
 import com.bc.core.widgets.AppBottomBarButton
+import com.bc.core.widgets.AppGenreInput
 import com.bc.core.widgets.AppModalBottomSheet
 import com.bc.core.widgets.AppNumberInput
 import com.bc.core.widgets.AppTextInput
 import com.bc.core.widgets.AppTopBar
-import com.bc.core.widgets.BookGenreDropdown
+import com.bc.core.widgets.BookGenreBottomSheet
 import com.bc.model.BookGenre
 
 @Composable
@@ -231,13 +231,11 @@ fun BookToReadScreen(
                 )
 
                 // Genre
-                BookGenreDropdown(
-                    genres = genres,
-                    selectedGenreId = state.bookToReadItem.genre?.id,
-                    onGenreSelected = { genreId ->
-                        onAction(BookToReadUIAction.OnGenreSelected(genres.firstOrNull { it.id == genreId }))
-                    },
-                    onAddCustomGenre = { onAction(BookToReadUIAction.OnAddCustomGenre(it)) },
+                AppGenreInput(
+                    label = stringResource(R.string.book_genre_label),
+                    value = state.bookToReadItem.genre?.name ?: "",
+                    placeholder = stringResource(R.string.book_genre_placeholder),
+                    onClick = { onAction(BookToReadUIAction.OnShowGenreSheet) },
                 )
 
                 // Page Count
@@ -251,6 +249,21 @@ fun BookToReadScreen(
                     isError = totalPagesError != null,
                     errorMessage = totalPagesError,
                 )
+
+                if (state.isGenreSheetVisible) {
+                    BookGenreBottomSheet(
+                        genres = genres,
+                        selectedGenreId = state.bookToReadItem.genre?.id,
+                        onGenreSelected = { genreId ->
+                            onAction(BookToReadUIAction.OnGenreSelected(genres.firstOrNull { it.id == genreId }))
+                        },
+                        onAddCustomGenre = { onAction(BookToReadUIAction.OnAddCustomGenre(it)) },
+                        onDeleteCustomGenre = { onAction(BookToReadUIAction.OnDeleteCustomGenre(it)) },
+                        onDismiss = { onAction(BookToReadUIAction.OnHideGenreSheet)},
+                        isSaving = false,
+                        isDeleting = false,
+                    )
+                }
             }
         }
     }

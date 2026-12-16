@@ -71,7 +71,6 @@ import com.bc.core.widgets.AppAddBookCard
 import com.bc.core.widgets.AppCircularLoadingIndicator
 import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
-import com.bc.core.widgets.displayName
 import com.bc.model.BookGenre
 
 @Composable
@@ -262,7 +261,7 @@ private fun LibraryBookItem(
 
             if (book.genre != null) {
                 Text(
-                    text = book.genre.displayName(),
+                    text = book.genre.name,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     maxLines = 1,

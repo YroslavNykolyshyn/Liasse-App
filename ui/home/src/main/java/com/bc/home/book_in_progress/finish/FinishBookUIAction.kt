@@ -9,7 +9,13 @@ sealed interface FinishBookUIAction {
     data object OnConfirm : FinishBookUIAction
     data object OnBackPressed: FinishBookUIAction
 
+    data object OnShowGenreSheet : FinishBookUIAction
+
+    data object OnHideGenreSheet : FinishBookUIAction
+
     data class OnGenreChanged(val genre: BookGenre?) : FinishBookUIAction
     data class OnCustomGenreAdded(val name: String) : FinishBookUIAction
+
+    data class OnDeleteCustomGenre(val value: String) : FinishBookUIAction
     data class OnTotalPagesChanged(val value: String) : FinishBookUIAction
 }

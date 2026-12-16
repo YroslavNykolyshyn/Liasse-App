@@ -45,16 +45,16 @@ import coil3.compose.AsyncImage
 import com.bc.core.R
 import com.bc.core.theme.AppTheme
 import com.bc.core.theme.AppTheme.colors
-import com.bc.core.utils.BookValidationError
 import com.bc.core.utils.BookValidationField
 import com.bc.core.utils.CameraImageProvider.createImageUri
 import com.bc.core.utils.getErrorMessage
 import com.bc.core.widgets.AppBottomBarButton
+import com.bc.core.widgets.AppGenreInput
 import com.bc.core.widgets.AppModalBottomSheet
 import com.bc.core.widgets.AppNumberInput
 import com.bc.core.widgets.AppTextInput
 import com.bc.core.widgets.AppTopBar
-import com.bc.core.widgets.BookGenreDropdown
+import com.bc.core.widgets.BookGenreBottomSheet
 import com.bc.home.book_in_progress.BookInProgressUIAction
 import com.bc.model.BookGenre
 
@@ -159,8 +159,6 @@ fun BookInProgressScreen(
                     AppTheme.dimensions.paddingBig,
                 ),
             ) {
-                //TODO() Add future book observer
-
                 // Cover
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(22.dp),
@@ -234,13 +232,13 @@ fun BookInProgressScreen(
                 )
 
                 // Genre
-                BookGenreDropdown(
-                    genres = genres,
-                    selectedGenreId = state.bookInProgressItem.genre?.id,
-                    onGenreSelected = { genreId ->
-                        onAction(BookInProgressUIAction.OnGenreSelected(genres.firstOrNull { it.id == genreId }))
+                AppGenreInput(
+                    label = stringResource(R.string.book_genre_label),
+                    value = item.genre?.name.orEmpty(),
+                    placeholder = stringResource(R.string.book_genre_placeholder),
+                    onClick = {
+                        onAction(BookInProgressUIAction.OnShowGenreSheet)
                     },
-                    onAddCustomGenre = { onAction(BookInProgressUIAction.OnAddCustomGenre(it)) },
                 )
 
                 // Page Count
@@ -253,6 +251,20 @@ fun BookInProgressScreen(
                     },
                     isError = totalPagesError != null,
                     errorMessage = totalPagesError,
+                )
+            }
+            if (state.isGenreSheetVisible) {
+                BookGenreBottomSheet(
+                    genres = genres,
+                    selectedGenreId = state.bookInProgressItem.genre?.id,
+                    onGenreSelected = { genreId ->
+                        onAction(BookInProgressUIAction.OnGenreSelected(genres.firstOrNull { it.id == genreId }))
+                    },
+                    onAddCustomGenre = { onAction(BookInProgressUIAction.OnAddCustomGenre(it)) },
+                    onDeleteCustomGenre = { onAction(BookInProgressUIAction.OnDeleteCustomGenre(it)) },
+                    onDismiss = { onAction(BookInProgressUIAction.OnHideGenreSheet) },
+                    isSaving = false,
+                    isDeleting = false,
                 )
             }
         }

@@ -23,14 +23,16 @@ interface IBookRepository {
 
     suspend fun toggleFavorite(bookId: String)
 
+    suspend fun addRecommendedBook(book: BookData, remoteCoverUrl: String?)
+    suspend fun startReading(bookId: String)
+
+    suspend fun moveToShelf(bookId: String)
+
     // Genre
     val genres: StateFlow<List<BookGenre>>
     suspend fun addCustomGenre(name: String): BookGenre
 
     suspend fun seedPredefinedGenres()
 
-    suspend fun addRecommendedBook(book: BookData, remoteCoverUrl: String?)
-    suspend fun startReading(bookId: String)
-
-    suspend fun moveToShelf(bookId: String)
+    suspend fun deleteGenreById(genreId: String)
 }

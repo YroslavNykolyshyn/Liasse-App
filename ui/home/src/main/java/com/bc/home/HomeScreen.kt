@@ -67,7 +67,6 @@ import com.bc.core.widgets.AppCircularLoadingIndicator
 import com.bc.core.widgets.ButtonStyle
 import com.bc.core.widgets.SwipeItemType
 import com.bc.core.widgets.SwipeableBookItem
-import com.bc.core.widgets.displayName
 import com.bc.model.BookData
 import com.bc.model.repository.session.ReadingSession
 import kotlinx.coroutines.delay
@@ -364,7 +363,7 @@ private fun BookInProgressItem(
                 )
 
                 Text(
-                    text = book.genre?.displayName() ?: "",
+                    text = book.genre?.name ?: "",
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textSecondary,
                     maxLines = 1,
@@ -562,7 +561,7 @@ fun BookToReadUIItem(
 
             if (book.genre != null) {
                 Text(
-                    text = book.genre?.displayName() ?: "",
+                    text = book.genre?.name ?: "",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     maxLines = 1,
