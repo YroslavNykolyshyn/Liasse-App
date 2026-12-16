@@ -29,6 +29,8 @@ work truly depends on it.
 
 ## Commits and pull request
 
-- Start commit messages with the ticket, for example `BC-37 Add book upload`.
+- One pull request per step of work, on its own branch from `develop`.
+- Start every commit message with that pull request's number, for example
+  `BC-37 Add book upload`.
 - Open the pull request against `develop`, titled with the same `BC-<number>`.
 - Follow-up fixes after review use the same branch.
