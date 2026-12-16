@@ -67,6 +67,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -364,6 +365,55 @@ private fun AppearanceCard(
 }
 
 @Composable
+private fun AccountAvatar(initial: Char?) {
+    val colors = AppTheme.colors
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .background(colors.primary),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (initial != null) {
+            Text(
+                text = initial.toString(),
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.onPrimary,
+                fontWeight = FontWeight.SemiBold,
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Outlined.AccountCircle,
+                contentDescription = null,
+                tint = colors.onPrimary,
+                modifier = Modifier.size(28.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ConnectedStatus(paused: Boolean) {
+    val colors = AppTheme.colors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(if (paused) colors.errorColor else colors.primary),
+        )
+        Text(
+            text = stringResource(if (paused) R.string.account_paused else R.string.account_connected),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary,
+        )
+    }
+}
+
+@Composable
 private fun AccountCard(
     account: AccountUiState,
     onAction: (PreferencesUIAction) -> Unit,
@@ -384,27 +434,37 @@ private fun AccountCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SettingsIconBox(Icons.Outlined.AccountCircle)
+            if (auth is AuthState.SignedIn) {
+                AccountAvatar(initial = auth.email?.firstOrNull()?.uppercaseChar())
+            } else {
+                SettingsIconBox(Icons.Outlined.AccountCircle)
+            }
 
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.account_title),
+                    text = if (auth is AuthState.SignedIn) {
+                        auth.email ?: stringResource(R.string.account_signed_in_title)
+                    } else {
+                        stringResource(R.string.account_title)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = when {
-                        auth !is AuthState.SignedIn -> stringResource(R.string.account_signed_out)
-                        auth.email == null -> stringResource(R.string.account_signed_in_no_email)
-                        else -> stringResource(R.string.account_signed_in, auth.email.orEmpty())
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textSecondary,
-                )
+                if (auth is AuthState.SignedIn) {
+                    ConnectedStatus(paused = account.sync.otherAccountData)
+                } else {
+                    Text(
+                        text = stringResource(R.string.account_signed_out),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textSecondary,
+                    )
+                }
             }
         }
 
@@ -412,6 +472,11 @@ private fun AccountCard(
             Text(
                 text = syncStatusText(account.sync),
                 style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+            Text(
+                text = stringResource(R.string.account_sign_out_hint),
+                style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary,
             )
         }
