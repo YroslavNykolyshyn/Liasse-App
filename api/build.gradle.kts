@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // Cloud settings come from local.properties (git-ignored) or -P / gradle.properties.
@@ -49,6 +50,8 @@ android {
 dependencies {
     implementation(libs.bundles.network)
     api(libs.supabase.auth)
+    api(libs.supabase.postgrest)
+    api(libs.supabase.storage)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.kotlinx.coroutines.core)
 
@@ -56,4 +59,6 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     androidTestImplementation(libs.androidx.junit)
+
+    testImplementation(libs.junit)
 }
