@@ -8,6 +8,7 @@ import com.bc.core.navigation.INavigation
 import com.bc.model.repository.auth.IAuthRepository
 import com.bc.model.repository.settings.AppSettings
 import com.bc.model.repository.settings.ISettingsRepository
+import com.bc.model.repository.sync.ISyncController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ class SettingsViewModel @Inject constructor(
     private val repository: ISettingsRepository,
     private val navigation: INavigation,
     private val authRepository: IAuthRepository,
+    private val syncController: ISyncController,
 ) : ViewModel() {
 
     private val accountProgress = MutableStateFlow(AccountUiState())
@@ -32,8 +34,13 @@ class SettingsViewModel @Inject constructor(
     val googleWebClientId: String? get() = authRepository.googleWebClientId
 
     val uiState: StateFlow<PreferencesUiState> =
-        combine(repository.settings, authRepository.authState, accountProgress) { settings, auth, progress ->
-            settings.toUiState().copy(account = progress.copy(auth = auth))
+        combine(
+            repository.settings,
+            authRepository.authState,
+            accountProgress,
+            syncController.status,
+        ) { settings, auth, progress, sync ->
+            settings.toUiState().copy(account = progress.copy(auth = auth, sync = sync))
         }
         .stateIn(
             scope = viewModelScope,
@@ -59,6 +66,7 @@ class SettingsViewModel @Inject constructor(
             is PreferencesUIAction.OnGoogleSignInFailed ->
                 accountProgress.update { it.copy(isBusy = false, errorMessage = action.message) }
             PreferencesUIAction.OnSignOutClick -> runAccountTask { authRepository.signOut() }
+            PreferencesUIAction.OnSyncNowClick -> syncController.syncNow()
 
             // Navigation is handled by SettingsRoute, not here.
             PreferencesUIAction.OnPrivacyPolicyClick,

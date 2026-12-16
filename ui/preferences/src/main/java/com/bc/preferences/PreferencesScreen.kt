@@ -1,5 +1,6 @@
 package com.bc.preferences
 
+import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -75,6 +76,7 @@ import com.bc.core.utils.bottomBarPadding
 import com.bc.core.widgets.AppActionButton
 import com.bc.core.widgets.ButtonStyle
 import com.bc.model.repository.auth.AuthState
+import com.bc.model.repository.sync.SyncStatus
 import com.bc.model.repository.settings.AccentColor
 import com.bc.model.repository.settings.ThemeMode
 import kotlin.math.roundToInt
@@ -403,6 +405,14 @@ private fun AccountCard(
             }
         }
 
+        if (auth is AuthState.SignedIn) {
+            Text(
+                text = syncStatusText(account.sync),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        }
+
         account.errorMessage?.let { message ->
             Text(
                 text = stringResource(message),
@@ -416,18 +426,45 @@ private fun AccountCard(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 color = colors.primary,
             )
-            auth is AuthState.SignedIn -> AppActionButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.account_sign_out),
-                style = ButtonStyle.White,
-                onClick = { onAction(PreferencesUIAction.OnSignOutClick) },
-            )
+            auth is AuthState.SignedIn -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!account.sync.otherAccountData && !account.sync.isSyncing) {
+                    AppActionButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(R.string.account_sync_now),
+                        onClick = { onAction(PreferencesUIAction.OnSyncNowClick) },
+                    )
+                }
+                AppActionButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.account_sign_out),
+                    style = ButtonStyle.White,
+                    onClick = { onAction(PreferencesUIAction.OnSignOutClick) },
+                )
+            }
             else -> AppActionButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.account_sign_in),
                 onClick = { onAction(PreferencesUIAction.OnGoogleSignInClick) },
             )
         }
+    }
+}
+
+@Composable
+private fun syncStatusText(sync: SyncStatus): String {
+    val lastSyncedAt = sync.lastSyncedAt
+    return when {
+        sync.otherAccountData -> stringResource(R.string.account_sync_other_account)
+        sync.isSyncing -> stringResource(R.string.account_sync_syncing)
+        lastSyncedAt == null -> stringResource(R.string.account_sync_never)
+        else -> stringResource(
+            R.string.account_sync_last,
+            DateUtils.getRelativeTimeSpanString(
+                lastSyncedAt,
+                System.currentTimeMillis(),
+                DateUtils.MINUTE_IN_MILLIS,
+            ),
+        )
     }
 }
 

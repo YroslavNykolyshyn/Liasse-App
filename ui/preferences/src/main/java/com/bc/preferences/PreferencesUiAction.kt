@@ -16,6 +16,7 @@ sealed interface PreferencesUIAction {
     data object OnGoogleSignInCancelled : PreferencesUIAction
     data class OnGoogleSignInFailed(@StringRes val message: Int) : PreferencesUIAction
     data object OnSignOutClick : PreferencesUIAction
+    data object OnSyncNowClick : PreferencesUIAction
     data class OnThemeModeChanged(val mode: ThemeMode) : PreferencesUIAction
     data class OnAccentColorChanged(val accent: AccentColor) : PreferencesUIAction
     data class OnFontScaleChanged(val scale: Float) : PreferencesUIAction
