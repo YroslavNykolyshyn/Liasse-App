@@ -22,7 +22,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import java.time.Clock
 import javax.inject.Singleton
 
 @Module
@@ -60,8 +59,5 @@ abstract class RepositoryModule {
         fun provideSettingsDataStore(
             @ApplicationContext context: Context,
         ): DataStore<Preferences> = context.settingsDataStore
-
-        @Provides
-        fun provideClock(): Clock = Clock.systemUTC()
     }
 }

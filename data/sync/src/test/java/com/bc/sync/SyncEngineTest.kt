@@ -1,4 +1,4 @@
-package com.bc.model.repository.sync
+package com.bc.sync
 
 import androidx.room.Room
 import com.bc.api.cloud.sync.RemoteBook

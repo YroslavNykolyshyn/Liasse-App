@@ -1,4 +1,4 @@
-package com.bc.model.repository.sync
+package com.bc.sync
 
 import com.bc.database.BookEntity
 import com.bc.database.genre.BookGenreEntity

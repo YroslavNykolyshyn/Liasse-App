@@ -1,4 +1,4 @@
-package com.bc.model.repository.sync
+package com.bc.sync
 
 import com.bc.api.cloud.sync.RemoteBook
 import com.bc.api.cloud.sync.RemoteGenre

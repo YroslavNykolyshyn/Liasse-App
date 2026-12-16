@@ -1,4 +1,4 @@
-package com.bc.model.repository.sync
+package com.bc.sync
 
 import android.util.Log
 import androidx.room.withTransaction
