@@ -46,11 +46,13 @@ fun BookData.toEntity() = BookEntity(
 fun BookGenreEntity.toDomain() = BookGenre(
     id = id,
     name = name,
+    isCustom = isCustom,
 )
 
 fun BookGenre.toEntity() = BookGenreEntity(
     id = id,
     name = name,
+    isCustom = isCustom,
 )
 
 fun RecommendedBook.toBookData(

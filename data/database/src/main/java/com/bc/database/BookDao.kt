@@ -49,6 +49,50 @@ interface BookDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertGenre(genre: BookGenreEntity)
 
+    @Query("UPDATE book_genres SET name = :name, isCustom = :isCustom WHERE id = :id")
+    suspend fun updateGenreDetails(id: String, name: String, isCustom: Boolean)
+
+    @Query("UPDATE book_genres SET name = :name WHERE id = :id")
+    suspend fun renameGenre(id: String, name: String)
+
+    @Query("UPDATE book SET genreId = :toId WHERE genreId = :fromId")
+    suspend fun moveBooksToGenre(fromId: String, toId: String)
+
+    @Query("DELETE FROM book_genres WHERE id = :id")
+    suspend fun deleteGenreById(id: String)
+
+    @Query("UPDATE book_genres SET isCustom = 1 WHERE id NOT IN (:predefinedIds) AND isCustom = 0")
+    suspend fun markCustomGenres(predefinedIds: List<String>)
+
+    /**
+     * Brings genre rows in line with [catalog], the built-in genres. Safe to run on every start.
+     *
+     * - Rows of built-in genres get the right name and are marked as not custom.
+     * - Genres in [seedIds] are added if missing.
+     * - A genre the user created with the same name as a built-in one is merged into it:
+     *   its books move over and the duplicate is removed.
+     * - Every other genre is marked as custom.
+     */
+    @Transaction
+    suspend fun syncBuiltInGenres(catalog: List<BookGenreEntity>, seedIds: Set<String>) {
+        for (genre in catalog) {
+            val existing = getGenreById(genre.id)
+            if (existing == null && genre.id !in seedIds) continue
+
+            val duplicate = getGenreByName(genre.name)?.takeIf { it.id != genre.id }
+            // Free the name first, because genre names are unique.
+            duplicate?.let { renameGenre(it.id, "${it.name} (${it.id})") }
+
+            if (existing == null) insertGenre(genre) else updateGenreDetails(genre.id, genre.name, isCustom = false)
+
+            duplicate?.let {
+                moveBooksToGenre(fromId = it.id, toId = genre.id)
+                deleteGenreById(it.id)
+            }
+        }
+        markCustomGenres(catalog.map { it.id })
+    }
+
     @Query(
         """
     UPDATE book

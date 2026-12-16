@@ -210,7 +210,7 @@ class BookToReadListViewModel @Inject constructor(
         val closed = copy(isAddingCustomGenre = false, customGenreInput = "")
 
         if (id.isEmpty()) return closed
-        val genre = BookGenres.predefined.firstOrNull { it.id == id } ?: BookGenre(id, label)
+        val genre = BookGenres.predefined.firstOrNull { it.id == id } ?: BookGenre(id, label, isCustom = true)
 
         return when {
             closed.selectedGenres.any { it.id == genre.id } -> closed
