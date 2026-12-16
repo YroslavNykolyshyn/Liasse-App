@@ -13,9 +13,11 @@ as $$
 declare
   latest_allowed bigint := (extract(epoch from now()) * 1000)::bigint + 5 * 60 * 1000;
 begin
+  -- Caps device clocks set ahead, which would win every conflict.
   new.client_updated_at := least(new.client_updated_at, latest_allowed);
 
   if tg_op = 'UPDATE' and new.client_updated_at < old.client_updated_at then
+    -- Skips the update without an error.
     return null;
   end if;
 
@@ -25,6 +27,7 @@ $$;
 
 revoke execute on function public.keep_newest_client_change() from public, anon, authenticated;
 
+-- Sorts before set_row_timestamps, so a skipped update keeps updated_at.
 do $$
 declare
   t text;
