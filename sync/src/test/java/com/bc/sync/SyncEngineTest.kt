@@ -10,6 +10,7 @@ import com.bc.database.BookEntity
 import com.bc.database.genre.BookGenreEntity
 import com.bc.database.session.ReadingSessionEntity
 import com.bc.model.image.BookCoverStorage
+import com.bc.sharedapp.logger.LogcatLogger
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,6 +53,7 @@ class SyncEngineTest {
             remote = remote,
             coverStorage = BookCoverStorage(context),
             clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC),
+            log = SyncLogger(LogcatLogger()),
         )
     }
 

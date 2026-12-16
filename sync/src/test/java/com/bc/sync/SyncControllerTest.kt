@@ -5,6 +5,7 @@ import com.bc.database.BookDao
 import com.bc.database.BookDatabase
 import com.bc.database.BookEntity
 import com.bc.model.image.BookCoverStorage
+import com.bc.sharedapp.logger.LogcatLogger
 import com.bc.sync.schedule.SyncScheduler
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -45,6 +46,7 @@ class SyncControllerTest {
             remote = remote,
             coverStorage = BookCoverStorage(context),
             clock = Clock.fixed(Instant.ofEpochMilli(10_000), ZoneOffset.UTC),
+            log = SyncLogger(LogcatLogger()),
         )
         val scheduler = object : SyncScheduler {
             override fun requestSync() = Unit
@@ -52,7 +54,7 @@ class SyncControllerTest {
             override fun schedulePeriodic() = Unit
             override fun cancelAll() = Unit
         }
-        controller = SyncController(engine, db.syncDao(), scheduler)
+        controller = SyncController(engine, db.syncDao(), scheduler, SyncLogger(LogcatLogger()))
     }
 
     @After

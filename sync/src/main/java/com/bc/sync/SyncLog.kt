@@ -1,6 +1,8 @@
 package com.bc.sync
 
-import android.util.Log
+import com.bc.sharedapp.logger.ILogger
+import javax.inject.Inject
+import javax.inject.Singleton
 
 internal enum class SyncFlow(val label: String) {
     Trigger("SYNC Trigger"),
@@ -9,26 +11,30 @@ internal enum class SyncFlow(val label: String) {
     Refresh("SYNC Refresh"),
 }
 
-internal object SyncLog {
-    private const val TAG = "Sync"
+@Singleton
+class SyncLogger @Inject constructor(private val logger: ILogger) {
 
-    fun start(flow: SyncFlow, subject: String) {
-        Log.i(TAG, "[${flow.label}] START $subject")
+    internal fun start(flow: SyncFlow, subject: String) {
+        logger.i(TAG, "[${flow.label}] START $subject")
     }
 
-    fun end(flow: SyncFlow, subject: String) {
-        Log.i(TAG, "[${flow.label}] END $subject")
+    internal fun end(flow: SyncFlow, subject: String) {
+        logger.i(TAG, "[${flow.label}] END $subject")
     }
 
-    fun info(flow: SyncFlow, message: String) {
-        Log.i(TAG, "[${flow.label}] $message")
+    internal fun info(flow: SyncFlow, message: String) {
+        logger.i(TAG, "[${flow.label}] $message")
     }
 
-    fun item(flow: SyncFlow, message: String) {
-        Log.d(TAG, "[${flow.label}] $message")
+    internal fun item(flow: SyncFlow, message: String) {
+        logger.d(TAG, "[${flow.label}] $message")
     }
 
-    fun warn(flow: SyncFlow, message: String, error: Throwable? = null) {
-        Log.w(TAG, "[${flow.label}] $message", error)
+    internal fun warn(flow: SyncFlow, message: String, error: Throwable? = null) {
+        logger.w(TAG, "[${flow.label}] $message", error)
+    }
+
+    private companion object {
+        const val TAG = "Sync"
     }
 }

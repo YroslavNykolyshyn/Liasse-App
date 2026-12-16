@@ -5,7 +5,7 @@ import com.bc.model.repository.auth.AuthState
 import com.bc.model.repository.auth.IAuthRepository
 import com.bc.sharedapp.network.INetworkMonitor
 import com.bc.sync.SyncFlow
-import com.bc.sync.SyncLog
+import com.bc.sync.SyncLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -26,6 +26,7 @@ class SyncCoordinator @Inject constructor(
     private val syncDao: SyncDao,
     private val network: INetworkMonitor,
     private val scheduler: SyncScheduler,
+    private val log: SyncLogger,
 ) {
     internal var changeDebounceMillis = CHANGE_DEBOUNCE_MILLIS
 
@@ -36,11 +37,11 @@ class SyncCoordinator @Inject constructor(
             .distinctUntilChanged()
             .collectLatest { signedIn ->
                 if (!signedIn) {
-                    SyncLog.info(SyncFlow.Trigger, "signed out, cancelling all sync work")
+                    log.info(SyncFlow.Trigger, "signed out, cancelling all sync work")
                     scheduler.cancelAll()
                     return@collectLatest
                 }
-                SyncLog.info(SyncFlow.Trigger, "signed in, scheduling periodic sync and syncing now")
+                log.info(SyncFlow.Trigger, "signed in, scheduling periodic sync and syncing now")
                 scheduler.schedulePeriodic()
                 scheduler.syncNow()
                 coroutineScope {
@@ -56,7 +57,7 @@ class SyncCoordinator @Inject constructor(
             .drop(1)
             .filter { it }
             .collect {
-                SyncLog.info(SyncFlow.Trigger, "back online, refreshing")
+                log.info(SyncFlow.Trigger, "back online, refreshing")
                 scheduler.syncNow()
             }
     }
@@ -67,14 +68,14 @@ class SyncCoordinator @Inject constructor(
             .distinctUntilChanged()
             .collectLatest { online ->
                 if (!online) {
-                    SyncLog.info(SyncFlow.Trigger, "offline, pending changes wait")
+                    log.info(SyncFlow.Trigger, "offline, pending changes wait")
                     return@collectLatest
                 }
                 syncDao.observeDirtyCount()
                     .filter { it > 0 }
                     .debounce(changeDebounceMillis)
                     .collect { pending ->
-                        SyncLog.info(SyncFlow.Trigger, "pending=$pending changes, requesting upload")
+                        log.info(SyncFlow.Trigger, "pending=$pending changes, requesting upload")
                         scheduler.requestSync()
                     }
             }

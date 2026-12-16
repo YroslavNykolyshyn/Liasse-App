@@ -45,6 +45,7 @@ class SyncEngine @Inject constructor(
     private val remote: RemoteSyncDataSource,
     private val coverStorage: BookCoverStorage,
     private val clock: Clock,
+    private val log: SyncLogger,
 ) {
     private val mutex = Mutex()
 
@@ -59,14 +60,14 @@ class SyncEngine @Inject constructor(
     suspend fun sync(): SyncResult = mutex.withLock {
         val userId = remote.userId
         if (!remote.isAvailable || userId == null) {
-            SyncLog.info(SyncFlow.Upload, "SKIP not signed in")
+            log.info(SyncFlow.Upload, "SKIP not signed in")
             return SyncResult.NotSignedIn
         }
 
         val owner = syncDao.getMeta(SyncMetaKeys.OWNER)
         if (owner != null && owner != userId) {
             _otherAccountData.value = true
-            SyncLog.warn(SyncFlow.Upload, "SKIP this device holds another account's data")
+            log.warn(SyncFlow.Upload, "SKIP this device holds another account's data")
             return SyncResult.OtherAccountData
         }
         _otherAccountData.value = false
@@ -74,14 +75,14 @@ class SyncEngine @Inject constructor(
 
         _isSyncing.value = true
         try {
-            SyncLog.start(SyncFlow.Upload, "pending=${syncDao.dirtyCount()}")
+            log.start(SyncFlow.Upload, "pending=${syncDao.dirtyCount()}")
             val rejected = push(userId)
-            SyncLog.end(SyncFlow.Upload, "rejected=$rejected")
+            log.end(SyncFlow.Upload, "rejected=$rejected")
 
-            SyncLog.start(SyncFlow.Refresh, "all tables")
+            log.start(SyncFlow.Refresh, "all tables")
             pull()
             downloadCovers()
-            SyncLog.end(SyncFlow.Refresh, "all tables")
+            log.end(SyncFlow.Refresh, "all tables")
             syncDao.putMeta(SyncMetaEntity(SyncMetaKeys.LAST_SYNCED_AT, clock.millis().toString()))
             SyncResult.Synced(rejected)
         } finally {
@@ -143,38 +144,38 @@ class SyncEngine @Inject constructor(
         for (book in syncDao.booksWithCoverToUpload()) {
             val coverPath = book.coverPath ?: continue
             val bytes = coverStorage.read(coverPath) ?: continue
-            SyncLog.start(SyncFlow.Upload, "cover for book ${book.id} (${bytes.size} bytes)")
+            log.start(SyncFlow.Upload, "cover for book ${book.id} (${bytes.size} bytes)")
             val objectPath = "$userId/${book.id}/${UUID.randomUUID()}.jpg"
             try {
                 remote.uploadCover(objectPath, bytes)
             } catch (e: RemoteRejectedException) {
-                SyncLog.warn(SyncFlow.Upload, "cover for book ${book.id} rejected, keeping the book without it", e)
+                log.warn(SyncFlow.Upload, "cover for book ${book.id} rejected, keeping the book without it", e)
                 continue
             }
             if (syncDao.setCoverObjectPath(book.id, coverPath, objectPath) == 0) {
-                SyncLog.info(SyncFlow.Upload, "cover for book ${book.id} changed meanwhile, removing the upload")
+                log.info(SyncFlow.Upload, "cover for book ${book.id} changed meanwhile, removing the upload")
                 deleteRemoteCovers(listOf(objectPath))
             }
-            SyncLog.end(SyncFlow.Upload, "cover for book ${book.id}")
+            log.end(SyncFlow.Upload, "cover for book ${book.id}")
         }
     }
 
     private suspend fun downloadCovers() {
         for (book in syncDao.booksWithCoverToDownload()) {
             val objectPath = book.coverObjectPath ?: continue
-            SyncLog.start(SyncFlow.Refresh, "cover for book ${book.id}")
+            log.start(SyncFlow.Refresh, "cover for book ${book.id}")
             val localPath = try {
                 coverStorage.saveBytes(remote.downloadCover(objectPath))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                SyncLog.warn(SyncFlow.Refresh, "cover for book ${book.id} failed, will retry on the next sync", e)
+                log.warn(SyncFlow.Refresh, "cover for book ${book.id} failed, will retry on the next sync", e)
                 continue
             }
             if (syncDao.setCoverPath(book.id, objectPath, localPath) == 0) {
                 deleteLocalCovers(listOf(localPath))
             }
-            SyncLog.end(SyncFlow.Refresh, "cover for book ${book.id}")
+            log.end(SyncFlow.Refresh, "cover for book ${book.id}")
         }
     }
 
@@ -185,7 +186,7 @@ class SyncEngine @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            SyncLog.warn(SyncFlow.Upload, "failed to delete ${objectPaths.size} remote covers", e)
+            log.warn(SyncFlow.Upload, "failed to delete ${objectPaths.size} remote covers", e)
         }
     }
 
@@ -199,7 +200,7 @@ class SyncEngine @Inject constructor(
         resolve: suspend (T, RemoteRejectedException) -> Boolean,
     ): Int {
         if (rows.isEmpty()) return 0
-        SyncLog.start(SyncFlow.Upload, "$name count=${rows.size}")
+        log.start(SyncFlow.Upload, "$name count=${rows.size}")
         var rejected = 0
         val skippedByServer = mutableListOf<String>()
 
@@ -217,13 +218,13 @@ class SyncEngine @Inject constructor(
                     } catch (e: RemoteRejectedException) {
                         if (!resolve(row, e)) {
                             rejected++
-                            SyncLog.warn(
+                            log.warn(
                                 SyncFlow.Upload,
                                 "$name ${id(row)} rejected (code=${e.code}), kept for the next sync",
                                 e,
                             )
                         } else {
-                            SyncLog.item(SyncFlow.Upload, "$name ${id(row)} conflict resolved locally")
+                            log.item(SyncFlow.Upload, "$name ${id(row)} conflict resolved locally")
                         }
                     }
                 }
@@ -231,10 +232,10 @@ class SyncEngine @Inject constructor(
         }
 
         if (skippedByServer.isNotEmpty()) {
-            SyncLog.info(SyncFlow.Upload, "$name ${skippedByServer.size} skipped, the server has newer versions")
+            log.info(SyncFlow.Upload, "$name ${skippedByServer.size} skipped, the server has newer versions")
             refetch(skippedByServer)
         }
-        SyncLog.end(SyncFlow.Upload, "$name rejected=$rejected")
+        log.end(SyncFlow.Upload, "$name rejected=$rejected")
         return rejected
     }
 
@@ -290,7 +291,7 @@ class SyncEngine @Inject constructor(
     private suspend fun deleteLocalCovers(paths: List<String>) {
         paths.forEach { path ->
             runCatching { coverStorage.delete(path) }
-                .onFailure { SyncLog.warn(SyncFlow.Refresh, "failed to delete a local cover file", it) }
+                .onFailure { log.warn(SyncFlow.Refresh, "failed to delete a local cover file", it) }
         }
     }
 
@@ -306,7 +307,7 @@ class SyncEngine @Inject constructor(
         var newest = saved
         var cursor = saved?.let { SyncCursor(it.minus(PULL_OVERLAP).toString()) }
         var total = 0
-        SyncLog.start(SyncFlow.Refresh, "$name since=${saved ?: "beginning"}")
+        log.start(SyncFlow.Refresh, "$name since=${saved ?: "beginning"}")
 
         while (true) {
             val page = fetch(cursor, pageSize)
@@ -326,22 +327,22 @@ class SyncEngine @Inject constructor(
             if (page.size < pageSize) break
             cursor = SyncCursor(lastUpdatedAt.toString(), id(last))
         }
-        SyncLog.end(SyncFlow.Refresh, "$name received=$total")
+        log.end(SyncFlow.Refresh, "$name received=$total")
     }
 
     private suspend fun applyGenre(row: RemoteGenre) {
         val local = syncDao.getGenre(row.id)
         if (keepsLocal(local?.dirty, local?.updatedAt, row.clientUpdatedAt)) {
-            SyncLog.item(SyncFlow.Refresh, "genre ${row.id} kept the newer local change")
+            log.item(SyncFlow.Refresh, "genre ${row.id} kept the newer local change")
             return
         }
 
         if (row.deletedAt != null) {
             if (local != null) syncDao.deleteGenre(row.id)
-            SyncLog.item(SyncFlow.Refresh, "genre ${row.id} removed")
+            log.item(SyncFlow.Refresh, "genre ${row.id} removed")
             return
         }
-        SyncLog.item(SyncFlow.Refresh, "genre ${row.id} saved")
+        log.item(SyncFlow.Refresh, "genre ${row.id} saved")
 
         val sameName = syncDao.getOtherGenreByName(row.name, row.id)
         if (sameName != null) {
@@ -354,16 +355,16 @@ class SyncEngine @Inject constructor(
     private suspend fun applyBook(row: RemoteBook): String? {
         val local = syncDao.getBook(row.id)
         if (keepsLocal(local?.dirty, local?.updatedAt, row.clientUpdatedAt)) {
-            SyncLog.item(SyncFlow.Refresh, "book ${row.id} kept the newer local change")
+            log.item(SyncFlow.Refresh, "book ${row.id} kept the newer local change")
             return null
         }
 
         if (row.deletedAt != null) {
             if (local != null) syncDao.deleteBook(row.id)
-            SyncLog.item(SyncFlow.Refresh, "book ${row.id} removed")
+            log.item(SyncFlow.Refresh, "book ${row.id} removed")
             return local?.coverPath
         }
-        SyncLog.item(SyncFlow.Refresh, "book ${row.id} saved")
+        log.item(SyncFlow.Refresh, "book ${row.id} saved")
 
         val genreId = row.genreId?.takeIf { id ->
             syncDao.getGenre(id)?.let { it.deletedAt == null } == true
@@ -379,22 +380,22 @@ class SyncEngine @Inject constructor(
     private suspend fun applySession(row: RemoteReadingSession) {
         val local = syncDao.getSession(row.id)
         if (keepsLocal(local?.dirty, local?.updatedAt, row.clientUpdatedAt)) {
-            SyncLog.item(SyncFlow.Refresh, "session ${row.id} kept the newer local change")
+            log.item(SyncFlow.Refresh, "session ${row.id} kept the newer local change")
             return
         }
 
         if (row.deletedAt != null) {
             if (local != null) syncDao.deleteSession(row.id)
-            SyncLog.item(SyncFlow.Refresh, "session ${row.id} removed")
+            log.item(SyncFlow.Refresh, "session ${row.id} removed")
             return
         }
 
         val book = syncDao.getBook(row.bookId)
         if (book == null || book.deletedAt != null) {
-            SyncLog.item(SyncFlow.Refresh, "session ${row.id} skipped, its book ${row.bookId} is missing")
+            log.item(SyncFlow.Refresh, "session ${row.id} skipped, its book ${row.bookId} is missing")
             return
         }
-        SyncLog.item(SyncFlow.Refresh, "session ${row.id} saved")
+        log.item(SyncFlow.Refresh, "session ${row.id} saved")
         syncDao.upsertSession(row.toEntity())
     }
 

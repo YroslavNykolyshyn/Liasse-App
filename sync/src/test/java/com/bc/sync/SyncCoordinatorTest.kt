@@ -5,6 +5,7 @@ import com.bc.database.BookDatabase
 import com.bc.database.BookEntity
 import com.bc.model.repository.auth.AuthState
 import com.bc.model.repository.auth.IAuthRepository
+import com.bc.sharedapp.logger.LogcatLogger
 import com.bc.sharedapp.network.INetworkMonitor
 import com.bc.sync.schedule.SyncCoordinator
 import com.bc.sync.schedule.SyncScheduler
@@ -43,7 +44,7 @@ class SyncCoordinatorTest {
             .allowMainThreadQueries()
             .build()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        coordinator = SyncCoordinator(FakeAuth(authState), db.syncDao(), FakeNetwork(online), scheduler).apply {
+        coordinator = SyncCoordinator(FakeAuth(authState), db.syncDao(), FakeNetwork(online), scheduler, SyncLogger(LogcatLogger())).apply {
             changeDebounceMillis = DEBOUNCE
         }
     }

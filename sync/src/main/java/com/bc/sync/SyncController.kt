@@ -17,6 +17,7 @@ class SyncController @Inject constructor(
     private val engine: SyncEngine,
     private val syncDao: SyncDao,
     private val scheduler: SyncScheduler,
+    private val log: SyncLogger,
 ) : ISyncController {
 
     override val status: Flow<SyncStatus> = combine(
@@ -30,18 +31,18 @@ class SyncController @Inject constructor(
     override fun syncNow() = scheduler.syncNow()
 
     override suspend fun syncBeforeSignOut(): Int {
-        SyncLog.start(SyncFlow.Trigger, "final sync before sign-out")
+        log.start(SyncFlow.Trigger, "final sync before sign-out")
         try {
             if (withTimeoutOrNull(FINAL_SYNC_TIMEOUT_MILLIS.milliseconds) { engine.sync() } == null) {
-                SyncLog.warn(SyncFlow.Trigger, "final sync before sign-out timed out")
+                log.warn(SyncFlow.Trigger, "final sync before sign-out timed out")
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            SyncLog.warn(SyncFlow.Trigger, "final sync before sign-out failed", e)
+            log.warn(SyncFlow.Trigger, "final sync before sign-out failed", e)
         }
         val unsynced = engine.unsyncedChanges()
-        SyncLog.end(SyncFlow.Trigger, "final sync before sign-out, unsynced=$unsynced")
+        log.end(SyncFlow.Trigger, "final sync before sign-out, unsynced=$unsynced")
         return unsynced
     }
 

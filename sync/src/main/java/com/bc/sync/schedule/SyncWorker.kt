@@ -6,7 +6,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.bc.sync.SyncEngine
 import com.bc.sync.SyncFlow
-import com.bc.sync.SyncLog
+import com.bc.sync.SyncLogger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlin.coroutines.cancellation.CancellationException
@@ -16,21 +16,22 @@ class SyncWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val engine: SyncEngine,
+    private val log: SyncLogger,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val request = "reason=${inputData.getString(KEY_REASON) ?: "unknown"} attempt=${runAttemptCount + 1}"
-        SyncLog.start(SyncFlow.Worker, request)
+        log.start(SyncFlow.Worker, request)
         return try {
             val result = engine.sync()
-            SyncLog.end(SyncFlow.Worker, "$request result=$result")
+            log.end(SyncFlow.Worker, "$request result=$result")
             Result.success()
         } catch (e: CancellationException) {
-            SyncLog.warn(SyncFlow.Worker, "CANCELLED $request")
+            log.warn(SyncFlow.Worker, "CANCELLED $request")
             throw e
         } catch (e: Exception) {
             val retry = runAttemptCount + 1 < MAX_ATTEMPTS
-            SyncLog.warn(SyncFlow.Worker, "FAILED $request, ${if (retry) "will retry" else "giving up"}", e)
+            log.warn(SyncFlow.Worker, "FAILED $request, ${if (retry) "will retry" else "giving up"}", e)
             if (retry) Result.retry() else Result.failure()
         }
     }
