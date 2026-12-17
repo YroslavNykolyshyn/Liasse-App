@@ -5,6 +5,7 @@ import com.liasse.mobile.model.BookGenre
 
 sealed interface BookInProgressUIAction {
     data object OnBackClicked : BookInProgressUIAction
+    data object OnScanIsbnClicked : BookInProgressUIAction
 
     data class OnCoverSelected(val uri: Uri) : BookInProgressUIAction
     data object OnSaveClicked : BookInProgressUIAction
