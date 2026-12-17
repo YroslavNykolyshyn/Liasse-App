@@ -1,4 +1,4 @@
-# BookCritic
+# Liasse App
 
 Follow these project guides:
 

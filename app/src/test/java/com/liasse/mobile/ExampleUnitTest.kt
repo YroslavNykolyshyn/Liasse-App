@@ -1,4 +1,4 @@
-package com.liasse.mobile.bookcritic
+package com.liasse.mobile
 
 import org.junit.Test
 

@@ -1,4 +1,4 @@
--- BookCritic backend foundation. Mirrors the Room schema (version 1), scoped per user.
+-- Liasse App backend foundation. Mirrors the Room schema (version 1), scoped per user.
 --
 -- * Ids are text and unique per user only: recommended books use Open Library keys,
 --   and genre ids are slugs such as "fantasy".

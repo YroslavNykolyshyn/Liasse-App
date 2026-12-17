@@ -99,7 +99,7 @@ fun PreferencesRouter(
                 PreferencesUIAction.OnPrivacyPolicyClick -> openUri(PRIVACY_POLICY_URI)
                 PreferencesUIAction.OnAboutClick -> openUri(ABOUT_URI)
                 PreferencesUIAction.OnContactClick -> {
-                    if (!openEmail(SUPPORT_EMAIL, "BookCritic - Feedback")) {
+                    if (!openEmail(SUPPORT_EMAIL, "Liasse App - Feedback")) {
                         Toast.makeText(
                             context,
                             "No email app found. Write to $SUPPORT_EMAIL",

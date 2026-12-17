@@ -180,8 +180,8 @@ class ReadingSessionNotificationController @Inject constructor(
         const val NOTIFICATION_ID = 1001
         private const val REQUEST_OPEN_APP = 100
 
-        const val ACTION_SET_PAGE = "com.liasse.mobile.bookcritic.session.SET_PAGE"
-        const val ACTION_END_SESSION = "com.liasse.mobile.bookcritic.session.END_SESSION"
+        const val ACTION_SET_PAGE = "com.liasse.mobile.session.SET_PAGE"
+        const val ACTION_END_SESSION = "com.liasse.mobile.session.END_SESSION"
 
         const val KEY_PAGE_INPUT = "key_page_input"
 
