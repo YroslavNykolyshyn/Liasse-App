@@ -3,7 +3,7 @@
 Goal: a signed-in user (Google via Supabase Auth) sees the same books, genres, reading
 sessions and covers on every device, and the app keeps working offline.
 
-## 1. Where things stand (`develop`, after BC-38)
+## 1. Where things stand (`develop`, after LA-38)
 
 **Ready**
 
@@ -17,7 +17,7 @@ sessions and covers on every device, and the app keeps working offline.
 - A private `book-covers` bucket with per-user folders and policies.
 - Client-generated ids: UUIDs, Open Library keys for recommended books, and slugs for
   built-in genres. This means rows can be created offline and uploaded later.
-- The genre data bugs listed in `supabase/README.md` were fixed in BC-37
+- The genre data bugs listed in `supabase/README.md` were fixed in LA-37
   (`syncBuiltInGenres`, `isCustom` mapping).
 
 **Missing or blocking**
@@ -201,22 +201,22 @@ These are product decisions. Recommendations:
 
 ## 3. Implementation steps (one ticket or PR each)
 
-1. **BC-39 Local change tracking.** The `updatedAt`, `deletedAt` and `dirty` columns (no
+1. **LA-39 Local change tracking.** The `updatedAt`, `deletedAt` and `dirty` columns (no
    migration, app unreleased), soft deletes, read filters and the unified genre delete. No
    network. The app should behave exactly as before, which the DAO tests show.
-2. **BC-40 Server LWW.** The `client_updated_at` migration, the trigger and pgTAP tests.
+2. **LA-40 Server LWW.** The `client_updated_at` migration, the trigger and pgTAP tests.
    Apply with `npx supabase db push`.
-3. **BC-41 Remote data source.** Add `postgrest-kt`, `storage-kt` and the kotlinx
+3. **LA-41 Remote data source.** Add `postgrest-kt`, `storage-kt` and the kotlinx
    serialization plugin. Install Postgrest and Storage in `SupabaseModule`. Add the DTOs,
    mappers and `RemoteSyncDataSource`.
-4. **BC-42 Sync engine.** Push and pull for genres, books and sessions, the conflict
+4. **LA-42 Sync engine.** Push and pull for genres, books and sessions, the conflict
    rules, the clash handling and the fake-remote unit tests.
-5. **BC-43 Scheduling and account lifecycle.** WorkManager with Hilt, triggers, the
+5. **LA-43 Scheduling and account lifecycle.** WorkManager with Hilt, triggers, the
    `owner_user_id` handling for first sign-in, account switch and sign-out, and the
    Preferences sync status and "Sync now".
-6. **BC-44 Cover sync.** Upload, download and delete, plus migrating existing local
+6. **LA-44 Cover sync.** Upload, download and delete, plus migrating existing local
    covers on first sync.
-7. **BC-45 Hardening.** Account deletion Edge Function, error reporting, metered-network
+7. **LA-45 Hardening.** Account deletion Edge Function, error reporting, metered-network
    handling and optional Realtime.
 
 Steps 1 and 2 don't depend on each other and can run in parallel. Each step can be

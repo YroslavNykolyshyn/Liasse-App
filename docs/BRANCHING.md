@@ -7,8 +7,8 @@ All work starts from `develop` and goes back to `develop` through a pull request
 
 | Kind of work | Name | Example |
 | --- | --- | --- |
-| Feature | `feature/BC-<pr number>_<short_description>` | `feature/BC-37_book_sync` |
-| Bug fix | `bugfix/BC-<pr number>_<short_description>` | `bugfix/BC-31_add_extra_validation_to_input_fields` |
+| Feature | `feature/LA-<pr number>_<short_description>` | `feature/LA-37_book_sync` |
+| Bug fix | `bugfix/LA-<pr number>_<short_description>` | `bugfix/LA-31_add_extra_validation_to_input_fields` |
 | Chore | `chore/<short_description>` | `chore/cleanup-gradle-dependencies` |
 
 `<pr number>` is the number the pull request will get. Issues and pull requests share
@@ -21,8 +21,8 @@ Add 1 to that. The description is lowercase words joined with `_`, and is option
 ## Create a branch
 
     git fetch origin
-    git checkout -b feature/BC-<pr number>_<short_description> origin/develop
-    git push -u origin feature/BC-<pr number>_<short_description>
+    git checkout -b feature/LA-<pr number>_<short_description> origin/develop
+    git push -u origin feature/LA-<pr number>_<short_description>
 
 Always branch from the latest `develop`, not from another feature branch, unless the
 work truly depends on it.
@@ -31,6 +31,6 @@ work truly depends on it.
 
 - One pull request per step of work, on its own branch from `develop`.
 - Start every commit message with that pull request's number, for example
-  `BC-37 Add book upload`.
-- Open the pull request against `develop`, titled with the same `BC-<number>`.
+  `LA-37 Add book upload`.
+- Open the pull request against `develop`, titled with the same `LA-<number>`.
 - Follow-up fixes after review use the same branch.
