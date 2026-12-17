@@ -18,7 +18,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -86,6 +90,8 @@ private fun StatsContent(
     modifier: Modifier = Modifier,
 ) {
     val dimensions = AppTheme.dimensions
+    var calendarExpanded by rememberSaveable { mutableStateOf(true) }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -103,6 +109,8 @@ private fun StatsContent(
         item(key = "calendar") {
             ReadingCalendar(
                 calendar = calendar,
+                expanded = calendarExpanded,
+                onToggle = { calendarExpanded = !calendarExpanded },
                 onPreviousMonth = { onAction(StatsUIAction.OnPreviousMonth) },
                 onNextMonth = { onAction(StatsUIAction.OnNextMonth) },
                 onDayClick = { onAction(StatsUIAction.OnDaySelected(it)) },
@@ -111,7 +119,7 @@ private fun StatsContent(
 
         item(key = "day-details") {
             AnimatedVisibility(
-                visible = uiState.selectedDay != null,
+                visible = calendarExpanded && uiState.selectedDay != null,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {

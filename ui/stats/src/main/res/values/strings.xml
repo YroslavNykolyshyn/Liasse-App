@@ -12,6 +12,14 @@
     <string name="stats_reading_days_caption_past">%1$s</string>
 
     <!-- Calendar -->
+    <string name="stats_calendar_title">Reading calendar</string>
+    <string name="stats_calendar_summary">%1$s · %2$s</string>
+    <plurals name="stats_calendar_reading_days">
+        <item quantity="one">%d reading day</item>
+        <item quantity="other">%d reading days</item>
+    </plurals>
+    <string name="stats_expanded">Expanded</string>
+    <string name="stats_collapsed">Collapsed</string>
     <string name="stats_previous_month">Previous month</string>
     <string name="stats_next_month">Next month</string>
     <string name="stats_today_is">Today is %1$s</string>

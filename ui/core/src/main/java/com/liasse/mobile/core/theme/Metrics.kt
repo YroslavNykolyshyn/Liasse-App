@@ -20,7 +20,9 @@ data class AppMetrics(
     // Icons
     val iconSizeSmall: Dp = 20.dp,
     val iconSizeTiny: Dp = 32.dp,
+    val iconSizeLarge: Dp = 28.dp,
     val iconSizeMedium: Dp = 48.dp,
+    val iconContainerSize: Dp = 56.dp,
     val iconSizeExtraLarge: Dp = 128.dp,
 
     // Shapes
