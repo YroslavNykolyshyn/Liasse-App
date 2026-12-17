@@ -1,6 +1,5 @@
 package com.liasse.mobile.database
 
-import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.liasse.mobile.database.genre.BookGenreDao
@@ -23,9 +22,8 @@ import com.liasse.mobile.database.sync.SyncMetaEntity
         ReadingGoalEntity::class,
         AchievementEntity::class,
     ],
-    version = 2,
+    version = 1,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class BookDatabase : RoomDatabase() {
 
