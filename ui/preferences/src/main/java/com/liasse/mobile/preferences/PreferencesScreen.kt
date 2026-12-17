@@ -108,6 +108,18 @@ fun PreferencesScreen(
             onAction = onAction,
             onSecretTap = { onAction(PreferencesUIAction.OnEasterEggFound) },
         )
+        if (uiState.account.auth != AuthState.Unavailable && uiState.account.auth != AuthState.Loading) {
+            TextButton(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                enabled = !uiState.account.isBusy,
+                onClick = { onAction(PreferencesUIAction.OnDeleteAccountClick) },
+            ) {
+                Text(
+                    text = stringResource(R.string.account_delete),
+                    color = AppTheme.colors.errorColor,
+                )
+            }
+        }
         AppearanceCard(
             expanded = appearanceExpanded,
             onToggle = { appearanceExpanded = !appearanceExpanded },
@@ -456,6 +468,13 @@ private fun ProfileCard(
             )
         }
 
+        if (account.isDeleteDialogVisible) {
+            DeleteAccountDialog(
+                onConfirm = { onAction(PreferencesUIAction.OnDeleteAccountConfirmed) },
+                onDismiss = { onAction(PreferencesUIAction.OnDeleteAccountDismissed) },
+            )
+        }
+
         if (account.isReplaceDialogVisible) {
             ReplaceLocalDataDialog(
                 onConfirm = { onAction(PreferencesUIAction.OnReplaceLocalDataConfirmed) },
@@ -542,6 +561,29 @@ private fun SignOutWithUnsyncedChangesDialog(
             TextButton(onClick = onConfirm) {
                 Text(
                     text = stringResource(R.string.account_sign_out_unsynced_confirm),
+                    color = AppTheme.colors.errorColor,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun DeleteAccountDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_delete_title)) },
+        text = { Text(stringResource(R.string.account_delete_message)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.account_delete_confirm),
                     color = AppTheme.colors.errorColor,
                 )
             }
