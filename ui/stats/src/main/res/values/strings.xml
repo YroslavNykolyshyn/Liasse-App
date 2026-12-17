@@ -22,8 +22,7 @@
     <string name="stats_day_no_reading_description">%1$s, no reading</string>
 
     <!-- Day details -->
-    <string name="stats_expanded">Expanded</string>
-    <string name="stats_collapsed">Collapsed</string>
+    <string name="stats_collapse">Collapse</string>
     <string name="stats_day_empty_title">No reading logged on this day</string>
     <string name="stats_day_empty_hint">Start a reading session from Home to see it here.</string>
     <string name="stats_session_in_progress">In progress</string>

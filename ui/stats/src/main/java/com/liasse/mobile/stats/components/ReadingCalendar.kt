@@ -1,5 +1,6 @@
 package com.liasse.mobile.stats.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,7 +26,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +45,7 @@ import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.stats.CalendarCellUi
 import com.liasse.mobile.stats.CalendarMonthUi
+import com.liasse.mobile.stats.DayDetailsUi
 import com.liasse.mobile.stats.R
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -50,9 +55,11 @@ private const val DAYS_IN_WEEK = 7
 @Composable
 fun ReadingCalendar(
     calendar: CalendarMonthUi,
+    selectedDay: DayDetailsUi?,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onDayClick: (LocalDate) -> Unit,
+    onDayDetailsCollapse: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dimensions = AppTheme.dimensions
@@ -137,7 +144,33 @@ fun ReadingCalendar(
         }
 
         HorizontalDivider(color = colors.border, thickness = dimensions.dividerSize)
-        CalendarLegend()
+
+        Column {
+            CalendarLegend()
+            SelectedDayDetails(day = selectedDay, onCollapse = onDayDetailsCollapse)
+        }
+    }
+}
+
+@Composable
+private fun SelectedDayDetails(
+    day: DayDetailsUi?,
+    onCollapse: () -> Unit,
+) {
+    val dimensions = AppTheme.dimensions
+    var shownDay by remember { mutableStateOf(day) }
+    if (day != null) shownDay = day
+
+    AnimatedVisibility(visible = day != null) {
+        shownDay?.let { details ->
+            Column(
+                modifier = Modifier.padding(top = dimensions.paddingMedium),
+                verticalArrangement = Arrangement.spacedBy(dimensions.paddingMedium),
+            ) {
+                HorizontalDivider(color = AppTheme.colors.border, thickness = dimensions.dividerSize)
+                DayDetails(day = details, onCollapse = onCollapse)
+            }
+        }
     }
 }
 

@@ -1,10 +1,5 @@
 package com.liasse.mobile.stats
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,11 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -39,7 +30,6 @@ import com.liasse.mobile.model.repository.settings.ThemeMode
 import com.liasse.mobile.model.stats.AchievementType
 import com.liasse.mobile.model.stats.GoalPeriodType
 import com.liasse.mobile.stats.components.AchievementCard
-import com.liasse.mobile.stats.components.DayDetailsCard
 import com.liasse.mobile.stats.components.GoalCard
 import com.liasse.mobile.stats.components.GoalEditorSheet
 import com.liasse.mobile.stats.components.ReadingCalendar
@@ -107,23 +97,12 @@ private fun StatsContent(
         item(key = "calendar") {
             ReadingCalendar(
                 calendar = calendar,
+                selectedDay = uiState.selectedDay,
                 onPreviousMonth = { onAction(StatsUIAction.OnPreviousMonth) },
                 onNextMonth = { onAction(StatsUIAction.OnNextMonth) },
                 onDayClick = { onAction(StatsUIAction.OnDaySelected(it)) },
+                onDayDetailsCollapse = { onAction(StatsUIAction.OnDayDetailsCollapsed) },
             )
-        }
-
-        item(key = "day-details") {
-            AnimatedVisibility(
-                visible = uiState.selectedDay != null,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                uiState.selectedDay?.let { day ->
-                    var expanded by rememberSaveable(day.date) { mutableStateOf(true) }
-                    DayDetailsCard(day = day, expanded = expanded, onToggle = { expanded = !expanded })
-                }
-            }
         }
 
         item(key = "goals-title") { SectionTitle(stringResource(R.string.stats_goals_title)) }
