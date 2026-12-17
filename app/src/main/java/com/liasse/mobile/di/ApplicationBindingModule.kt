@@ -1,7 +1,7 @@
-package com.liasse.mobile.bookcritic.hilt.di
+package com.liasse.mobile.di
 
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
-import com.liasse.mobile.bookcritic.utils.NetworkMonitor
+import com.liasse.mobile.utils.NetworkMonitor
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

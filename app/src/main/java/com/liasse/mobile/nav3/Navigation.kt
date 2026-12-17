@@ -1,4 +1,4 @@
-package com.liasse.mobile.bookcritic.nav3
+package com.liasse.mobile.nav3
 
 import android.util.Log
 import androidx.compose.runtime.Composable

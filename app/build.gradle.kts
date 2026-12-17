@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.liasse.mobile.bookcritic"
+    namespace = "com.liasse.mobile"
     compileSdk {
         version = release(libs.versions.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
@@ -14,7 +14,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bc.bookcritic"
+        applicationId = "com.liasse.mobile"
         minSdk {
             version = release(libs.versions.minSdk.get().toInt())
         }

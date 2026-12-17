@@ -1,5 +1,6 @@
-package com.liasse.mobile.bookcritic
+package com.liasse.mobile
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -11,7 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.liasse.mobile.bookcritic.session.ReadingSessionNotificationController
+import com.liasse.mobile.session.ReadingSessionNotificationController
 import com.liasse.mobile.core.navigation.EntryProviderInstaller
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.theme.MaterialAppTheme
@@ -51,12 +52,12 @@ class MainActivity : ComponentActivity() {
                 DisposableEffect(darkTheme) {
                     enableEdgeToEdge(
                         statusBarStyle = SystemBarStyle.auto(
-                            android.graphics.Color.TRANSPARENT,
-                            android.graphics.Color.TRANSPARENT,
+                            Color.TRANSPARENT,
+                            Color.TRANSPARENT,
                         ) { darkTheme },
                         navigationBarStyle = SystemBarStyle.auto(
-                            lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF),
-                            darkScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b),
+                            lightScrim = Color.argb(0xe6, 0xFF, 0xFF, 0xFF),
+                            darkScrim = Color.argb(0x80, 0x1b, 0x1b, 0x1b),
                         ) { darkTheme },
                     )
                     onDispose {}
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity() {
                     accent = current.accentColor,
                     fontScale = current.fontScale,
                 ) {
-                    BookCriticApp(
+                    LiasseApp(
                         navigation = navigation,
                         entryProviderInstallers = entryProviderInstallers,
                     )

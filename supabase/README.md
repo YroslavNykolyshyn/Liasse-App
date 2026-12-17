@@ -1,4 +1,4 @@
-# BookCritic backend (Supabase)
+# Liasse App backend (Supabase)
 
 Foundation for cloud storage and sync. The Android app can **sign in with Google**, but
 does not sync yet: books are still read from and written to Room and local files only.

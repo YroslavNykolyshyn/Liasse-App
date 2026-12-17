@@ -1,10 +1,10 @@
-package com.liasse.mobile.bookcritic
+package com.liasse.mobile
 
 import android.app.Application
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import com.liasse.mobile.bookcritic.session.ReadingSessionNotificationController
+import com.liasse.mobile.session.ReadingSessionNotificationController
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.di.ApplicationScope
 import com.liasse.mobile.sync.schedule.SyncCoordinator
@@ -14,7 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @HiltAndroidApp
-class BookCriticApplication : Application(), Configuration.Provider {
+class LiasseApplication : Application(), Configuration.Provider {
 
     @Inject
     lateinit var bookRepository: IBookRepository
@@ -42,7 +42,7 @@ class BookCriticApplication : Application(), Configuration.Provider {
 
         appScope.launch {
             runCatching { bookRepository.seedPredefinedGenres() }
-                .onFailure { Log.e("BookCriticApp", "Genre seeding failed", it) }
+                .onFailure { Log.e("LiasseApp", "Genre seeding failed", it) }
         }
     }
 }

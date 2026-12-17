@@ -1,6 +1,6 @@
-package com.liasse.mobile.bookcritic.hilt.di
+package com.liasse.mobile.di
 
-import com.liasse.mobile.bookcritic.nav3.Navigation
+import com.liasse.mobile.nav3.Navigation
 import com.liasse.mobile.core.navigation.INavigation
 import dagger.Binds
 import dagger.Module

@@ -1,4 +1,4 @@
-package com.liasse.mobile.bookcritic.hilt.di
+package com.liasse.mobile.di
 
 import dagger.Module
 import dagger.Provides

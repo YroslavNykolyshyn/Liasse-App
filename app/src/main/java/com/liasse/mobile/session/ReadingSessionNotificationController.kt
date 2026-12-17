@@ -1,4 +1,4 @@
-package com.liasse.mobile.bookcritic.session
+package com.liasse.mobile.session
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -13,8 +13,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
-import com.liasse.mobile.bookcritic.MainActivity
-import com.liasse.mobile.bookcritic.R
+import com.liasse.mobile.MainActivity
+import com.liasse.mobile.R
 import com.liasse.mobile.model.di.ApplicationScope
 import com.liasse.mobile.model.repository.session.IReadingSessionRepository
 import com.liasse.mobile.model.repository.session.ReadingSession

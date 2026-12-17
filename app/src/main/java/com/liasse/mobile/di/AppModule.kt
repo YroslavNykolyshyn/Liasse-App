@@ -1,4 +1,4 @@
-package com.liasse.mobile.bookcritic.hilt.di
+package com.liasse.mobile.di
 
 import androidx.navigation3.runtime.NavKey
 import com.liasse.mobile.core.navigation.Home

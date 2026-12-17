@@ -1,12 +1,9 @@
-package com.liasse.mobile.bookcritic.session
+package com.liasse.mobile.session
 
 import android.app.RemoteInput
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.liasse.mobile.bookcritic.session.ReadingSessionNotificationController.Companion.ACTION_END_SESSION
-import com.liasse.mobile.bookcritic.session.ReadingSessionNotificationController.Companion.ACTION_SET_PAGE
-import com.liasse.mobile.bookcritic.session.ReadingSessionNotificationController.Companion.KEY_PAGE_INPUT
 import com.liasse.mobile.model.di.ApplicationScope
 import com.liasse.mobile.model.repository.session.IReadingSessionRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -27,11 +24,11 @@ class SessionActionReceiver : BroadcastReceiver() {
         appScope.launch {
             try {
                 when (intent.action) {
-                    ACTION_SET_PAGE  -> handlePageInput(intent)
-                    ACTION_END_SESSION -> sessions.finish()
+                    ReadingSessionNotificationController.ACTION_SET_PAGE -> handlePageInput(intent)
+                    ReadingSessionNotificationController.ACTION_END_SESSION -> sessions.finish()
                 }
                 delay(300.milliseconds)
-                if (intent.action == ACTION_SET_PAGE) notifications.refresh()
+                if (intent.action == ReadingSessionNotificationController.ACTION_SET_PAGE) notifications.refresh()
             } finally {
                 pending.finish()
             }
@@ -40,7 +37,7 @@ class SessionActionReceiver : BroadcastReceiver() {
 
     private suspend fun handlePageInput(intent: Intent) {
         val raw = RemoteInput.getResultsFromIntent(intent)
-            ?.getCharSequence(KEY_PAGE_INPUT)
+            ?.getCharSequence(ReadingSessionNotificationController.KEY_PAGE_INPUT)
             ?.toString()
             ?.trim()
             .orEmpty()

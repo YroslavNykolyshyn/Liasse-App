@@ -1,4 +1,4 @@
-package com.liasse.mobile.bookcritic.hilt.di
+package com.liasse.mobile.di
 
 import com.liasse.mobile.sharedapp.logger.ILogger
 import com.liasse.mobile.sharedapp.logger.LogcatLogger

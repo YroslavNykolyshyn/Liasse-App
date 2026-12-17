@@ -1,4 +1,4 @@
-package com.liasse.mobile.bookcritic.nav3.bottom_nav
+package com.liasse.mobile.nav3.bottom_nav
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings

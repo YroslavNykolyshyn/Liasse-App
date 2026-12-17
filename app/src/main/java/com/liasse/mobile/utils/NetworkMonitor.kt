@@ -1,4 +1,4 @@
-package com.liasse.mobile.bookcritic.utils
+package com.liasse.mobile.utils
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -6,7 +6,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.core.content.getSystemService
-import com.liasse.mobile.bookcritic.hilt.di.IoDispatcher
+import com.liasse.mobile.di.IoDispatcher
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher

@@ -1,4 +1,4 @@
-package com.liasse.mobile.bookcritic
+package com.liasse.mobile
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
@@ -12,7 +12,7 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.liasse.mobile.bookcritic.nav3.bottom_nav.BottomBarNavigation
+import com.liasse.mobile.nav3.bottom_nav.BottomBarNavigation
 import com.liasse.mobile.core.navigation.EntryProviderInstaller
 import com.liasse.mobile.core.navigation.Home
 import com.liasse.mobile.core.navigation.INavigation
@@ -22,7 +22,7 @@ import com.liasse.mobile.core.utils.BottomBarInsets
 import com.liasse.mobile.core.utils.LocalBottomBarInsets
 
 @Composable
-fun BookCriticApp(
+fun LiasseApp(
     navigation: INavigation,
     entryProviderInstallers: Set<EntryProviderInstaller>,
 ) {
