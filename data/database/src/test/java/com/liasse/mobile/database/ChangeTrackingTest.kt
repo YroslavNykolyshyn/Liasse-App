@@ -107,6 +107,23 @@ class ChangeTrackingTest {
     }
 
     @Test
+    fun finishBook_endsActiveSessionOfThatBookAtLastPage() = runBlocking {
+        dao.saveBook(book(totalPages = 300), now = 100)
+        db.readingSessionDao().insert(session())
+
+        dao.finishBook(
+            book(totalPages = 300).copy(status = "already_read", currentPage = 300, finishedDate = 400),
+            now = 400,
+        )
+
+        val session = requireNotNull(db.syncDao().getSession("s1"))
+        assertEquals(400L, session.endedAt)
+        assertEquals(300L, session.endPage)
+        assertTrue(session.dirty)
+        assertNull(db.readingSessionDao().getActive())
+    }
+
+    @Test
     fun saveBook_keepsRemoteCoverOnlyWhileLocalCoverIsUnchanged() = runBlocking {
         dao.upsertBook(book(coverPath = "/covers/a.jpg").copy(coverObjectPath = "u/b1/a.jpg"))
 

@@ -7,6 +7,7 @@ import androidx.work.Configuration
 import com.liasse.mobile.session.ReadingSessionNotificationController
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.di.ApplicationScope
+import com.liasse.mobile.model.stats.AchievementTracker
 import com.liasse.mobile.sync.schedule.SyncCoordinator
 import dagger.hilt.android.HiltAndroidApp
 import jakarta.inject.Inject
@@ -27,6 +28,9 @@ class LiasseApplication : Application(), Configuration.Provider {
     lateinit var sessionNotifications: ReadingSessionNotificationController
 
     @Inject
+    lateinit var achievementTracker: AchievementTracker
+
+    @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
     @Inject
@@ -38,6 +42,7 @@ class LiasseApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         sessionNotifications.start()
+        achievementTracker.start()
         syncCoordinator.start(appScope)
 
         appScope.launch {

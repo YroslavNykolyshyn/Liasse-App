@@ -6,11 +6,24 @@ import com.liasse.mobile.database.genre.BookGenreDao
 import com.liasse.mobile.database.genre.BookGenreEntity
 import com.liasse.mobile.database.session.ReadingSessionDao
 import com.liasse.mobile.database.session.ReadingSessionEntity
+import com.liasse.mobile.database.stats.AchievementDao
+import com.liasse.mobile.database.stats.AchievementEntity
+import com.liasse.mobile.database.stats.ReadingGoalDao
+import com.liasse.mobile.database.stats.ReadingGoalEntity
 import com.liasse.mobile.database.sync.SyncDao
 import com.liasse.mobile.database.sync.SyncMetaEntity
 
 @Database(
-    entities = [BookEntity::class, BookGenreEntity::class, ReadingSessionEntity::class, SyncMetaEntity::class], version = 1, exportSchema = true
+    entities = [
+        BookEntity::class,
+        BookGenreEntity::class,
+        ReadingSessionEntity::class,
+        SyncMetaEntity::class,
+        ReadingGoalEntity::class,
+        AchievementEntity::class,
+    ],
+    version = 1,
+    exportSchema = true,
 )
 abstract class BookDatabase : RoomDatabase() {
 
@@ -20,4 +33,8 @@ abstract class BookDatabase : RoomDatabase() {
     abstract fun readingSessionDao(): ReadingSessionDao
 
     abstract fun syncDao(): SyncDao
+
+    abstract fun readingGoalDao(): ReadingGoalDao
+
+    abstract fun achievementDao(): AchievementDao
 }

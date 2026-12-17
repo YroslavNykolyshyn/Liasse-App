@@ -52,6 +52,7 @@ dependencies {
     implementation(project(":ui:home"))
     implementation(project(":ui:library"))
     implementation(project(":ui:preferences"))
+    implementation(project(":ui:stats"))
     implementation(project(":ui:game"))
 
     implementation(libs.androidx.activity.compose)

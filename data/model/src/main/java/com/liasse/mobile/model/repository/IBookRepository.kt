@@ -21,6 +21,8 @@ interface IBookRepository {
 
     suspend fun updateBook(book: BookData)
 
+    suspend fun finishBook(book: BookData)
+
     suspend fun toggleFavorite(bookId: String)
 
     suspend fun addRecommendedBook(book: BookData, remoteCoverUrl: String?)

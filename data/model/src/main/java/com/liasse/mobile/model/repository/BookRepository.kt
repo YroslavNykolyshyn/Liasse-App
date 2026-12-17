@@ -113,6 +113,10 @@ class BookRepository @Inject constructor(
         dao.updateBook(book.toEntity(), now())
     }
 
+    override suspend fun finishBook(book: BookData) {
+        dao.finishBook(book.toEntity(), now())
+    }
+
     override suspend fun toggleFavorite(bookId: String) {
         dao.toggleFavorite(bookId, now())
     }

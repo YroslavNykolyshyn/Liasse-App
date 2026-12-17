@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_title">Your reading story</string>
+    <string name="stats_error">Couldn\'t load your reading stats.</string>
+    <string name="stats_retry">Try again</string>
+
+    <!-- Overview -->
+    <string name="stats_books_read_label">Books already read</string>
+    <string name="stats_books_read_caption">Your finished collection</string>
+    <string name="stats_reading_days_label">Days with a book</string>
+    <string name="stats_reading_days_caption_current">%1$s · through today</string>
+    <string name="stats_reading_days_caption_past">%1$s</string>
+
+    <!-- Calendar -->
+    <string name="stats_previous_month">Previous month</string>
+    <string name="stats_next_month">Next month</string>
+    <string name="stats_today_is">Today is %1$s</string>
+    <string name="stats_legend_read">Read</string>
+    <string name="stats_legend_no_entry">No entry</string>
+    <string name="stats_legend_today">Today</string>
+    <string name="stats_day_read_description">%1$s, reading logged</string>
+    <string name="stats_day_no_reading_description">%1$s, no reading</string>
+
+    <!-- Day details -->
+    <string name="stats_collapse">Collapse</string>
+    <string name="stats_day_empty_title">No reading logged on this day</string>
+    <string name="stats_day_empty_hint">Start a reading session from Home to see it here.</string>
+    <string name="stats_session_in_progress">In progress</string>
+    <string name="stats_session_time_range">%1$s – %2$s</string>
+    <plurals name="stats_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="stats_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="stats_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+
+    <!-- Goals -->
+    <string name="stats_goals_title">Reading goals</string>
+    <string name="stats_monthly_goal">Monthly goal</string>
+    <string name="stats_yearly_goal">Yearly goal</string>
+    <string name="stats_goal_metric">books finished</string>
+    <string name="stats_goal_progress">%1$d / %2$d</string>
+    <string name="stats_goal_percent">%1$d%%</string>
+    <plurals name="stats_goal_remaining">
+        <item quantity="one">%d book to go</item>
+        <item quantity="other">%d books to go</item>
+    </plurals>
+    <string name="stats_goal_reached">Goal reached</string>
+    <string name="stats_goal_over">Goal reached · +%1$d</string>
+    <string name="stats_goal_inherited">Same goal as before</string>
+    <string name="stats_goal_empty">No goal set</string>
+    <string name="stats_goal_set">Set a goal</string>
+    <string name="stats_goal_edit">Edit goal</string>
+    <string name="stats_goal_editor_monthly_title">Monthly goal · %1$s</string>
+    <string name="stats_goal_editor_yearly_title">Yearly goal · %1$s</string>
+    <string name="stats_goal_editor_label">Books to finish</string>
+    <string name="stats_goal_editor_placeholder">Enter a number</string>
+    <string name="stats_goal_editor_error">Enter a number greater than 0</string>
+    <string name="stats_goal_save">Save goal</string>
+
+    <!-- Achievements -->
+    <string name="stats_achievements_title">Achievements</string>
+    <string name="stats_achievements_empty">Set a goal to start earning achievements.</string>
+    <string name="stats_achievements_earlier">Earned before</string>
+    <string name="stats_achievement_monthly_title">Monthly goal · %1$s</string>
+    <string name="stats_achievement_yearly_title">Yearly goal · %1$s</string>
+    <plurals name="stats_achievement_description">
+        <item quantity="one">Finish %d book</item>
+        <item quantity="other">Finish %d books</item>
+    </plurals>
+    <string name="stats_achievement_unlocked_on">Unlocked %1$s</string>
+    <string name="stats_achievement_locked">Locked</string>
+</resources>

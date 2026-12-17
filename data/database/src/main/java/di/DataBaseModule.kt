@@ -6,6 +6,8 @@ import com.liasse.mobile.database.BookDao
 import com.liasse.mobile.database.BookDatabase
 import com.liasse.mobile.database.genre.BookGenreDao
 import com.liasse.mobile.database.session.ReadingSessionDao
+import com.liasse.mobile.database.stats.AchievementDao
+import com.liasse.mobile.database.stats.ReadingGoalDao
 import com.liasse.mobile.database.sync.SyncDao
 import dagger.Module
 import dagger.Provides
@@ -46,4 +48,10 @@ object DatabaseModule {
 
     @Provides
     fun provideSyncDao(database: BookDatabase): SyncDao = database.syncDao()
+
+    @Provides
+    fun provideReadingGoalDao(database: BookDatabase): ReadingGoalDao = database.readingGoalDao()
+
+    @Provides
+    fun provideAchievementDao(database: BookDatabase): AchievementDao = database.achievementDao()
 }

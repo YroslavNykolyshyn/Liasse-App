@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.NavKey
@@ -20,6 +21,16 @@ class Navigation @Inject constructor() : INavigation {
     override fun goTo(destination: NavKey) {
         if (mainBackStack.lastOrNull() == destination) return
         mainBackStack.add(destination)
+    }
+
+    override fun switchTab(destination: NavKey) {
+        if (mainBackStack.lastOrNull() == destination) return
+        val root = mainBackStack.first()
+        val tabStack = if (destination == root) listOf(root) else listOf(root, destination)
+        Snapshot.withMutableSnapshot {
+            mainBackStack.clear()
+            mainBackStack.addAll(tabStack)
+        }
     }
 
     override fun goBack() {

@@ -16,6 +16,12 @@ import com.liasse.mobile.model.repository.session.ReadingSessionRepository
 import com.liasse.mobile.model.repository.settings.ISettingsRepository
 import com.liasse.mobile.model.repository.settings.SettingsRepository
 import com.liasse.mobile.model.repository.settings.settingsDataStore
+import com.liasse.mobile.model.repository.stats.AchievementRepository
+import com.liasse.mobile.model.repository.stats.IAchievementRepository
+import com.liasse.mobile.model.repository.stats.IReadingGoalRepository
+import com.liasse.mobile.model.repository.stats.IReadingStatsRepository
+import com.liasse.mobile.model.repository.stats.ReadingGoalRepository
+import com.liasse.mobile.model.repository.stats.ReadingStatsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -52,6 +58,15 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindSettingsRepository(impl: SettingsRepository): ISettingsRepository
+
+    @Binds
+    abstract fun bindReadingStatsRepository(implementation: ReadingStatsRepository): IReadingStatsRepository
+
+    @Binds
+    abstract fun bindReadingGoalRepository(implementation: ReadingGoalRepository): IReadingGoalRepository
+
+    @Binds
+    abstract fun bindAchievementRepository(implementation: AchievementRepository): IAchievementRepository
 
     companion object {
         @Provides

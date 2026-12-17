@@ -129,7 +129,7 @@ class FinishBookViewModel @AssistedInject constructor(
             _uiState.update { it.copy(isSaving = true) }
 
             runCatching {
-                bookRepository.updateBook(
+                bookRepository.finishBook(
                     book.copy(
                         status = ReadingStatus.ALREADY_READ,
                         currentPage = book.totalPages ?: book.currentPage,

@@ -23,6 +23,16 @@ interface BookDao {
     @Query("SELECT * FROM book WHERE status = :status AND deletedAt IS NULL")
     fun observeBooksByStatus(status: String): Flow<List<BookWithGenre>>
 
+    @Query(
+        """
+        SELECT id, title, finishedDate FROM book
+        WHERE status = :status AND deletedAt IS NULL
+          AND finishedDate >= :from AND finishedDate < :to
+        ORDER BY finishedDate
+        """
+    )
+    fun observeFinishedBetween(status: String, from: Long, to: Long): Flow<List<FinishedBookRow>>
+
     @Query("SELECT coverPath FROM book WHERE id = :id AND deletedAt IS NULL")
     suspend fun getCoverPath(id: String): String?
 
@@ -51,6 +61,24 @@ interface BookDao {
         if (existing == null || existing.deletedAt != null) return
         saveBook(book, now)
     }
+
+    @Transaction
+    suspend fun finishBook(book: BookEntity, now: Long) {
+        updateBook(book, now)
+        endActiveSessionOfBook(book.id, now)
+    }
+
+    @Query(
+        """
+    UPDATE reading_session
+    SET endedAt = :now,
+        endPage = (SELECT COALESCE(currentPage, 0) FROM book WHERE book.id = reading_session.bookId),
+        updatedAt = :now,
+        dirty = 1
+    WHERE bookId = :bookId AND endedAt IS NULL AND deletedAt IS NULL
+    """
+    )
+    suspend fun endActiveSessionOfBook(bookId: String, now: Long)
 
     @Transaction
     suspend fun insertBookEnsuringGenre(book: BookEntity, genre: BookGenreEntity?, now: Long) {

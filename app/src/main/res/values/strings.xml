@@ -7,4 +7,9 @@
     <string name="session_notification_subtext">Reading session</string>
     <string name="session_action_set_page">Set page</string>
     <string name="session_input_hint">Page number</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_preferences">Preferences</string>
 </resources>
