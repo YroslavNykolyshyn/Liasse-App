@@ -92,6 +92,11 @@ class IsbnBookMappersTest {
         assertEquals("Unknown author", data.author)
     }
 
+    @Test(expected = IllegalArgumentException::class)
+    fun `book without a valid page count cannot become book data`() {
+        isbnBook().toBookData(id = "id", status = ReadingStatus.TO_READ, totalPages = 0L, now = 42L)
+    }
+
     private fun isbnBook(authors: List<String> = listOf("Ann", "Bob", "Cid")) = IsbnBook(
         id = "b",
         title = "Title",

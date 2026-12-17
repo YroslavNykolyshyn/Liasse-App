@@ -9,6 +9,7 @@ private const val GOOGLE_ISBN_13 = "ISBN_13"
 private const val GOOGLE_ISBN_10 = "ISBN_10"
 private const val MAX_TITLE_LENGTH = 120
 private const val MAX_AUTHOR_LENGTH = 100
+private val TOTAL_PAGES_RANGE = 1L..100_000L
 private const val UNKNOWN_AUTHOR = "Unknown author"
 private val YEAR_REGEX = Regex("""\b(\d{4})\b""")
 
@@ -56,6 +57,7 @@ fun IsbnBook.toBookData(
     totalPages: Long,
     now: Long,
 ): BookData {
+    require(totalPages in TOTAL_PAGES_RANGE) { "Total pages must be between 1 and 100000" }
     val isReading = status == ReadingStatus.READING
     return BookData(
         id = id,
