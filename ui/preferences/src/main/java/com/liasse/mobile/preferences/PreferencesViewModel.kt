@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.BookFlight
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.model.image.ProfilePhotoStorage
-import com.liasse.mobile.model.repository.auth.AuthState
 import com.liasse.mobile.model.repository.auth.IAuthRepository
 import com.liasse.mobile.model.repository.settings.AppSettings
 import com.liasse.mobile.model.repository.settings.ISettingsRepository
@@ -64,26 +63,13 @@ class SettingsViewModel @Inject constructor(
                 accountProgress.update { it.copy(isBusy = true, errorMessage = null) }
             is PreferencesUIAction.OnGoogleTokenReceived -> runAccountTask {
                 authRepository.signInWithGoogle(action.idToken, action.rawNonce)
-                accountProgress.update {
-                    if (it.isDeletePendingSignIn) {
-                        it.copy(isDeletePendingSignIn = false, isDeleteDialogVisible = true)
-                    } else {
-                        it
-                    }
-                }
             }
             PreferencesUIAction.OnGoogleSignInCancelled ->
-                accountProgress.update { it.copy(isBusy = false, isDeletePendingSignIn = false) }
+                accountProgress.update { it.copy(isBusy = false) }
             is PreferencesUIAction.OnGoogleSignInFailed ->
-                accountProgress.update {
-                    it.copy(isBusy = false, isDeletePendingSignIn = false, errorMessage = action.message)
-                }
+                accountProgress.update { it.copy(isBusy = false, errorMessage = action.message) }
             PreferencesUIAction.OnDeleteAccountClick ->
-                if (uiState.value.account.auth is AuthState.SignedIn) {
-                    accountProgress.update { it.copy(isDeleteDialogVisible = true) }
-                } else {
-                    accountProgress.update { it.copy(isDeletePendingSignIn = true) }
-                }
+                accountProgress.update { it.copy(isDeleteDialogVisible = true) }
             PreferencesUIAction.OnDeleteAccountDismissed ->
                 accountProgress.update { it.copy(isDeleteDialogVisible = false) }
             PreferencesUIAction.OnDeleteAccountConfirmed -> {
