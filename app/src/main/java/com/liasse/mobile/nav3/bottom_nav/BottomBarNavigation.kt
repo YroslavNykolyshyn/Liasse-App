@@ -27,6 +27,7 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
@@ -64,7 +65,7 @@ fun BottomBarNavigation(
             FloatingNavigationItem(
                 selected = selectedDestination == destination.key,
                 icon = destination.icon(),
-                label = destination.label,
+                label = stringResource(destination.label),
                 onClick = { onDestinationClick(destination.key) },
             )
         }
