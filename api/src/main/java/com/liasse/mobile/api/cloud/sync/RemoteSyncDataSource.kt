@@ -31,5 +31,7 @@ interface RemoteSyncDataSource {
 
     suspend fun downloadCover(objectPath: String): ByteArray
 
+    suspend fun listCovers(folder: String): List<String>
+
     suspend fun deleteCovers(objectPaths: List<String>)
 }

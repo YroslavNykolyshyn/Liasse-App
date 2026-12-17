@@ -175,8 +175,8 @@ and, only while the device is online (`INetworkMonitor`), asks for a sync 5 s af
 change. Changes made offline wait, and are sent as soon as the device is online again.
 
 **Refresh (pull).** A sync always pushes and then pulls, so these triggers also refresh:
-sign-in, coming back online, the 12 h periodic work and "Sync now". Planned next: refresh
-when the app returns to the foreground, at most once every 5 minutes.
+sign-in, coming back online, the app returning to the foreground (at most once every
+5 minutes, and only while online), the 12 h periodic work and "Sync now".
 
 Supabase Realtime for live updates can come later. It isn't needed for correctness.
 
