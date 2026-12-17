@@ -7,6 +7,7 @@ import com.liasse.mobile.api.apimodels.GoogleVolumeItem
 import com.liasse.mobile.api.apimodels.OpenLibraryEdition
 import com.liasse.mobile.api.apimodels.OpenLibraryIdentifiers
 import com.liasse.mobile.api.books.GoogleBooksApi
+import com.liasse.mobile.api.books.GoogleBooksConfig
 import com.liasse.mobile.api.library.OpenLibraryApi
 import com.liasse.mobile.model.isbn.IsbnBookSource
 import com.liasse.mobile.model.isbn.IsbnValidator
@@ -24,11 +25,11 @@ class IsbnBookRepositoryTest {
     private val isbn = IsbnValidator.parse("9780306406157")!!
     private val googleBooksApi = mockk<GoogleBooksApi>()
     private val openLibraryApi = mockk<OpenLibraryApi>()
-    private val repository = IsbnBookRepository(googleBooksApi, openLibraryApi, mockk<ILogger>(relaxed = true))
+    private val repository = repository(apiKey = "key")
 
     @Test
     fun `Google Books match is returned without asking Open Library`() = runTest {
-        coEvery { googleBooksApi.searchVolumes("isbn:9780306406157", any(), any()) } returns
+        coEvery { googleBooksApi.searchVolumes("isbn:9780306406157", "key", any(), any()) } returns
             googleResponse("9780306406157")
 
         val result = repository.findByIsbn(isbn).getOrThrow()
@@ -39,7 +40,7 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `Open Library is used when Google Books has no suitable result`() = runTest {
-        coEvery { googleBooksApi.searchVolumes(any(), any(), any()) } returns googleResponse("9791032305690")
+        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any()) } returns googleResponse("9791032305690")
         coEvery { openLibraryApi.getEditionsByBibKeys("ISBN:9780306406157,ISBN:0306406152", any(), any()) } returns
             openLibraryResponse()
 
@@ -50,7 +51,7 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `Open Library is used when Google Books fails`() = runTest {
-        coEvery { googleBooksApi.searchVolumes(any(), any(), any()) } throws IOException("offline")
+        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any()) } throws IOException("offline")
         coEvery { openLibraryApi.getEditionsByBibKeys(any(), any(), any()) } returns openLibraryResponse()
 
         val result = repository.findByIsbn(isbn).getOrThrow()
@@ -60,7 +61,7 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `empty result when both sources find nothing`() = runTest {
-        coEvery { googleBooksApi.searchVolumes(any(), any(), any()) } returns GoogleBooksResponse()
+        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any()) } returns GoogleBooksResponse()
         coEvery { openLibraryApi.getEditionsByBibKeys(any(), any(), any()) } returns emptyMap()
 
         val result = repository.findByIsbn(isbn)
@@ -70,13 +71,30 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `failure when both sources fail`() = runTest {
-        coEvery { googleBooksApi.searchVolumes(any(), any(), any()) } throws IOException("offline")
+        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any()) } throws IOException("offline")
         coEvery { openLibraryApi.getEditionsByBibKeys(any(), any(), any()) } throws IOException("offline")
 
         val result = repository.findByIsbn(isbn)
 
         assertTrue(result.isFailure)
     }
+
+    @Test
+    fun `Google Books is skipped without an API key`() = runTest {
+        coEvery { openLibraryApi.getEditionsByBibKeys(any(), any(), any()) } returns openLibraryResponse()
+
+        val result = repository(apiKey = "").findByIsbn(isbn).getOrThrow()
+
+        assertEquals(listOf(IsbnBookSource.OPEN_LIBRARY), result.map { it.source })
+        coVerify(exactly = 0) { googleBooksApi.searchVolumes(any(), any(), any(), any()) }
+    }
+
+    private fun repository(apiKey: String) = IsbnBookRepository(
+        googleBooksApi = googleBooksApi,
+        googleBooksConfig = GoogleBooksConfig(apiKey),
+        openLibraryApi = openLibraryApi,
+        logger = mockk<ILogger>(relaxed = true),
+    )
 
     private fun googleResponse(isbn13: String) = GoogleBooksResponse(
         totalItems = 1,

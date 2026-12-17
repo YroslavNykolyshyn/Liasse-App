@@ -1,6 +1,8 @@
 package com.liasse.mobile.api.di
 
+import com.liasse.mobile.api.BuildConfig
 import com.liasse.mobile.api.books.GoogleBooksApi
+import com.liasse.mobile.api.books.GoogleBooksConfig
 import com.liasse.mobile.api.library.OpenLibraryApi
 import dagger.Module
 import dagger.Provides
@@ -61,4 +63,7 @@ object NetworkModule {
             .build()
             .create(GoogleBooksApi::class.java)
     }
+
+    @Provides
+    fun provideGoogleBooksConfig() = GoogleBooksConfig(apiKey = BuildConfig.GOOGLE_BOOKS_API_KEY)
 }

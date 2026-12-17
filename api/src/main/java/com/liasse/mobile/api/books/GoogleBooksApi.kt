@@ -8,6 +8,7 @@ interface GoogleBooksApi {
     @GET("books/v1/volumes")
     suspend fun searchVolumes(
         @Query("q") query: String,
+        @Query("key") apiKey: String,
         @Query("printType") printType: String = "books",
         @Query("maxResults") maxResults: Int = 20,
     ): GoogleBooksResponse

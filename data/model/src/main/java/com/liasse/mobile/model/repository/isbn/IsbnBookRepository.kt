@@ -1,6 +1,7 @@
 package com.liasse.mobile.model.repository.isbn
 
 import com.liasse.mobile.api.books.GoogleBooksApi
+import com.liasse.mobile.api.books.GoogleBooksConfig
 import com.liasse.mobile.api.library.OpenLibraryApi
 import com.liasse.mobile.model.isbn.Isbn
 import com.liasse.mobile.model.isbn.IsbnBook
@@ -12,6 +13,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 class IsbnBookRepository @Inject constructor(
     private val googleBooksApi: GoogleBooksApi,
+    private val googleBooksConfig: GoogleBooksConfig,
     private val openLibraryApi: OpenLibraryApi,
     private val logger: ILogger,
 ) : IIsbnBookRepository {
@@ -19,8 +21,13 @@ class IsbnBookRepository @Inject constructor(
     override suspend fun findByIsbn(isbn: Isbn): Result<List<IsbnBook>> {
         logger.i(TAG, "START ISBN lookup")
 
-        val google = fetch { searchGoogleBooks(isbn) }
-            .onFailure { logger.w(TAG, "Google Books lookup failed", it) }
+        val google = if (googleBooksConfig.isConfigured) {
+            fetch { searchGoogleBooks(isbn) }
+                .onFailure { logger.w(TAG, "Google Books lookup failed", it) }
+        } else {
+            logger.i(TAG, "Google Books API key missing, using Open Library")
+            Result.failure(IllegalStateException("Google Books API key missing"))
+        }
         val googleMatches = google.getOrNull()?.let { IsbnBookMatcher.match(isbn, it) }.orEmpty()
         if (googleMatches.isNotEmpty()) {
             logger.i(TAG, "END ISBN lookup: ${googleMatches.size} Google Books results")
@@ -48,7 +55,7 @@ class IsbnBookRepository @Inject constructor(
     }
 
     private suspend fun searchGoogleBooks(isbn: Isbn): List<IsbnBook> =
-        googleBooksApi.searchVolumes(query = "isbn:${isbn.isbn13}")
+        googleBooksApi.searchVolumes(query = "isbn:${isbn.isbn13}", apiKey = googleBooksConfig.apiKey)
             .items.orEmpty()
             .mapNotNull { it.toIsbnBook() }
 
