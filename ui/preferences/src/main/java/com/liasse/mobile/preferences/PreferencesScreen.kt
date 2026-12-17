@@ -108,18 +108,6 @@ fun PreferencesScreen(
             onAction = onAction,
             onSecretTap = { onAction(PreferencesUIAction.OnEasterEggFound) },
         )
-        if (uiState.account.auth != AuthState.Unavailable && uiState.account.auth != AuthState.Loading) {
-            TextButton(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                enabled = !uiState.account.isBusy,
-                onClick = { onAction(PreferencesUIAction.OnDeleteAccountClick) },
-            ) {
-                Text(
-                    text = stringResource(R.string.account_delete),
-                    color = AppTheme.colors.errorColor,
-                )
-            }
-        }
         AppearanceCard(
             expanded = appearanceExpanded,
             onToggle = { appearanceExpanded = !appearanceExpanded },
@@ -144,6 +132,18 @@ fun PreferencesScreen(
             description = "Please review the terms of use.",
             onClick = { onAction(PreferencesUIAction.OnAboutClick) },
         )
+        if (uiState.account.auth is AuthState.SignedIn) {
+            TextButton(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                enabled = !uiState.account.isBusy,
+                onClick = { onAction(PreferencesUIAction.OnDeleteAccountClick) },
+            ) {
+                Text(
+                    text = stringResource(R.string.account_delete),
+                    color = AppTheme.colors.errorColor,
+                )
+            }
+        }
     }
 }
 

@@ -108,10 +108,6 @@ fun PreferencesRouter(
                     }
                 }
                 PreferencesUIAction.OnGoogleSignInClick -> signInWithGoogle()
-                PreferencesUIAction.OnDeleteAccountClick -> {
-                    viewModel.onAction(action)
-                    if (state.account.auth !is AuthState.SignedIn) signInWithGoogle()
-                }
                 PreferencesUIAction.OnEditAvatarClick -> photoPicker.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                 )
