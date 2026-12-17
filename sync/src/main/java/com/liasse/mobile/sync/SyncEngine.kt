@@ -136,7 +136,10 @@ class SyncEngine @Inject constructor(
         )
         syncDao.purgeSyncedTombstones()
         deleteLocalCovers(coversToDelete)
-        deleteRemoteCovers(deletedBooks.filter { syncDao.getBook(it.id) == null }.mapNotNull { it.coverObjectPath })
+        deletedBooks.filter { syncDao.getBook(it.id) == null }.forEach { book ->
+            deleteRemoteCovers(listOfNotNull(book.coverObjectPath))
+            removeStaleCovers(userId, book.id, keep = null)
+        }
         return rejected
     }
 
@@ -155,6 +158,8 @@ class SyncEngine @Inject constructor(
             if (syncDao.setCoverObjectPath(book.id, coverPath, objectPath) == 0) {
                 log.info(SyncFlow.Upload, "cover for book ${book.id} changed meanwhile, removing the upload")
                 deleteRemoteCovers(listOf(objectPath))
+            } else {
+                removeStaleCovers(userId, book.id, keep = objectPath)
             }
             log.end(SyncFlow.Upload, "cover for book ${book.id}")
         }
@@ -176,6 +181,18 @@ class SyncEngine @Inject constructor(
                 deleteLocalCovers(listOf(localPath))
             }
             log.end(SyncFlow.Refresh, "cover for book ${book.id}")
+        }
+    }
+
+    private suspend fun removeStaleCovers(userId: String, bookId: String, keep: String?) {
+        try {
+            val stale = remote.listCovers("$userId/$bookId").filter { it != keep }
+            if (stale.isNotEmpty()) log.info(SyncFlow.Upload, "removing ${stale.size} old covers of book $bookId")
+            deleteRemoteCovers(stale)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.warn(SyncFlow.Upload, "failed to list the covers of book $bookId", e)
         }
     }
 

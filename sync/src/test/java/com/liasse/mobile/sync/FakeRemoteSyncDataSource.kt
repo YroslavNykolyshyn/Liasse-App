@@ -100,6 +100,11 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
         return covers.getValue(objectPath)
     }
 
+    override suspend fun listCovers(folder: String): List<String> {
+        failIfOffline()
+        return covers.keys.filter { it.startsWith("$folder/") }
+    }
+
     override suspend fun deleteCovers(objectPaths: List<String>) {
         failIfOffline()
         objectPaths.forEach(covers::remove)

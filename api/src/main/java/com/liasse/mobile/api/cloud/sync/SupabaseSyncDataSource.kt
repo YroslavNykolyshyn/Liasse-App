@@ -63,6 +63,9 @@ class SupabaseSyncDataSource @Inject constructor(
     override suspend fun downloadCover(objectPath: String): ByteArray =
         covers().downloadAuthenticated(objectPath)
 
+    override suspend fun listCovers(folder: String): List<String> =
+        covers().list(folder).filter { it.id != null }.map { "$folder/${it.name}" }
+
     override suspend fun deleteCovers(objectPaths: List<String>) {
         if (objectPaths.isNotEmpty()) covers().delete(objectPaths)
     }

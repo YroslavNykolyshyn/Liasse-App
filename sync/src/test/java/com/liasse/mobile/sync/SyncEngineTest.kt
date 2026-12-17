@@ -396,6 +396,32 @@ class SyncEngineTest {
         assertNotNull(localBook("b1").coverPath)
     }
 
+    @Test
+    fun push_replacedCover_removesTheOldRemoteObject() = runBlocking {
+        dao.saveBook(book("b1").copy(coverPath = coverFile("old".toByteArray())), now = 100)
+        engine.sync()
+        val oldObject = requireNotNull(localBook("b1").coverObjectPath)
+
+        dao.saveBook(localBook("b1").copy(coverPath = coverFile("new".toByteArray())), now = 200)
+        engine.sync()
+
+        val newObject = requireNotNull(localBook("b1").coverObjectPath)
+        assertTrue(newObject != oldObject)
+        assertEquals(setOf(newObject), remote.covers.keys)
+    }
+
+    @Test
+    fun push_deletedBook_removesOrphanedRemoteCovers() = runBlocking {
+        dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
+        engine.sync()
+        remote.covers["user-a/b1/orphan.jpg"] = "orphan".toByteArray()
+
+        dao.deleteBook("b1", now = 200)
+        engine.sync()
+
+        assertTrue(remote.covers.isEmpty())
+    }
+
     private fun coverFile(bytes: ByteArray): String {
         val dir = File(RuntimeEnvironment.getApplication().filesDir, "covers").apply { mkdirs() }
         return File(dir, "${UUID.randomUUID()}.jpg").apply { writeBytes(bytes) }.absolutePath
