@@ -29,8 +29,13 @@ android {
 dependencies {
     implementation(project(":data:database"))
     implementation(project(":api"))
+    implementation(project(":sharedapp"))
     implementation(libs.bundles.datastore)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
