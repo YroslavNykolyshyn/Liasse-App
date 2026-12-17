@@ -90,8 +90,6 @@ private fun StatsContent(
     modifier: Modifier = Modifier,
 ) {
     val dimensions = AppTheme.dimensions
-    var calendarExpanded by rememberSaveable { mutableStateOf(true) }
-
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -109,8 +107,6 @@ private fun StatsContent(
         item(key = "calendar") {
             ReadingCalendar(
                 calendar = calendar,
-                expanded = calendarExpanded,
-                onToggle = { calendarExpanded = !calendarExpanded },
                 onPreviousMonth = { onAction(StatsUIAction.OnPreviousMonth) },
                 onNextMonth = { onAction(StatsUIAction.OnNextMonth) },
                 onDayClick = { onAction(StatsUIAction.OnDaySelected(it)) },
@@ -119,12 +115,13 @@ private fun StatsContent(
 
         item(key = "day-details") {
             AnimatedVisibility(
-                visible = calendarExpanded && uiState.selectedDay != null,
+                visible = uiState.selectedDay != null,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 uiState.selectedDay?.let { day ->
-                    DayDetailsCard(day = day, onCollapse = { onAction(StatsUIAction.OnDayDetailsCollapsed) })
+                    var expanded by rememberSaveable(day.date) { mutableStateOf(true) }
+                    DayDetailsCard(day = day, expanded = expanded, onToggle = { expanded = !expanded })
                 }
             }
         }

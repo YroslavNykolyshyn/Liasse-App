@@ -1,7 +1,5 @@
 package com.liasse.mobile.stats.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,27 +19,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.liasse.mobile.core.theme.AppTheme
@@ -53,14 +46,10 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 
 private const val DAYS_IN_WEEK = 7
-private const val CHEVRON_EXPANDED_ROTATION = 90f
-private const val CHEVRON_COLLAPSED_ROTATION = 0f
 
 @Composable
 fun ReadingCalendar(
     calendar: CalendarMonthUi,
-    expanded: Boolean,
-    onToggle: () -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onDayClick: (LocalDate) -> Unit,
@@ -72,128 +61,17 @@ fun ReadingCalendar(
     val monthTitle = remember(calendar.month, locale) {
         calendar.month.format(StatsFormats.monthYear(locale)).replaceFirstChar { it.titlecase(locale) }
     }
-    val shape = RoundedCornerShape(dimensions.cornerRadiusExtraLarge)
+    val todayLabel = remember(calendar.today, locale) { calendar.today.format(StatsFormats.fullDay(locale)) }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
+            .clip(RoundedCornerShape(dimensions.cornerRadiusExtraLarge))
             .background(colors.surface)
-            .border(dimensions.dividerSize, colors.border, shape),
-    ) {
-        CalendarHeader(
-            monthTitle = monthTitle,
-            readingDays = calendar.cells.count { it is CalendarCellUi.Day && it.hasReading },
-            expanded = expanded,
-            onToggle = onToggle,
-        )
-
-        AnimatedVisibility(visible = expanded) {
-            CalendarBody(
-                calendar = calendar,
-                monthTitle = monthTitle,
-                onPreviousMonth = onPreviousMonth,
-                onNextMonth = onNextMonth,
-                onDayClick = onDayClick,
-            )
-        }
-    }
-}
-
-@Composable
-private fun CalendarHeader(
-    monthTitle: String,
-    readingDays: Int,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-) {
-    val dimensions = AppTheme.dimensions
-    val colors = AppTheme.colors
-    val chevronRotation by animateFloatAsState(
-        targetValue = if (expanded) CHEVRON_EXPANDED_ROTATION else CHEVRON_COLLAPSED_ROTATION,
-        label = "calendarChevron",
-    )
-    val stateLabel = stringResource(if (expanded) R.string.stats_expanded else R.string.stats_collapsed)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onToggle)
-            .semantics { stateDescription = stateLabel }
-            .padding(horizontal = dimensions.paddingMedium, vertical = dimensions.paddingExtraSmall),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimensions.paddingMedium),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(dimensions.iconContainerSize)
-                .clip(RoundedCornerShape(dimensions.cornerRadiusSmall))
-                .background(colors.primary),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.CalendarMonth,
-                contentDescription = null,
-                tint = colors.onPrimary,
-                modifier = Modifier.size(dimensions.iconSizeLarge),
-            )
-        }
-
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(dimensions.paddingTinyExtra),
-        ) {
-            Text(
-                text = stringResource(R.string.stats_calendar_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = stringResource(
-                    R.string.stats_calendar_summary,
-                    monthTitle,
-                    pluralStringResource(R.plurals.stats_calendar_reading_days, readingDays, readingDays),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textSecondary,
-            )
-        }
-
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-            contentDescription = null,
-            tint = colors.textSecondary,
-            modifier = Modifier.rotate(chevronRotation),
-        )
-    }
-}
-
-@Composable
-private fun CalendarBody(
-    calendar: CalendarMonthUi,
-    monthTitle: String,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit,
-    onDayClick: (LocalDate) -> Unit,
-) {
-    val dimensions = AppTheme.dimensions
-    val colors = AppTheme.colors
-    val locale = currentLocale()
-    val todayLabel = remember(calendar.today, locale) { calendar.today.format(StatsFormats.fullDay(locale)) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = dimensions.paddingExtraMedium,
-                end = dimensions.paddingExtraMedium,
-                bottom = dimensions.paddingExtraMedium,
-            ),
+            .border(dimensions.dividerSize, colors.border, RoundedCornerShape(dimensions.cornerRadiusExtraLarge))
+            .padding(dimensions.paddingExtraMedium),
         verticalArrangement = Arrangement.spacedBy(dimensions.paddingMedium),
     ) {
-        HorizontalDivider(color = colors.border, thickness = dimensions.dividerSize)
-
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

@@ -63,7 +63,6 @@ class StatsViewModel @Inject constructor(
             StatsUIAction.OnPreviousMonth -> changeMonth(-1)
             StatsUIAction.OnNextMonth -> changeMonth(1)
             is StatsUIAction.OnDaySelected -> selectDay(action.date)
-            StatsUIAction.OnDayDetailsCollapsed -> selection.update { it.copy(selectedDate = null) }
             is StatsUIAction.OnEditGoal -> openGoalEditor(action.periodType)
             is StatsUIAction.OnGoalTargetChanged -> updateEditor {
                 copy(value = action.value.filter(Char::isDigit).take(MAX_TARGET_DIGITS), isError = false)
