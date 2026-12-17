@@ -47,7 +47,7 @@ fun GoalEditorSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         ),
-        containerColor = AppTheme.colors.surface,
+        containerColor = AppTheme.colors.surfaceVariant,
     ) {
         Column(
             modifier = Modifier

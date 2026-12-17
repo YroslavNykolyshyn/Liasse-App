@@ -74,7 +74,7 @@ fun ReadingCalendar(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(dimensions.cornerRadiusExtraLarge))
-            .background(colors.surface)
+            .background(colors.surfaceVariant)
             .border(dimensions.dividerSize, colors.border, RoundedCornerShape(dimensions.cornerRadiusExtraLarge))
             .padding(dimensions.paddingExtraMedium),
         verticalArrangement = Arrangement.spacedBy(dimensions.paddingMedium),
