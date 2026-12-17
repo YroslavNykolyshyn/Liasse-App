@@ -12,6 +12,8 @@ interface INavigation {
 
     fun goTo(destination: NavKey)
 
+    fun replace(destination: NavKey)
+
     fun switchTab(destination: NavKey)
 
     fun goBack()

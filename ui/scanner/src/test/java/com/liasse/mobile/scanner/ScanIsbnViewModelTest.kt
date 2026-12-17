@@ -1,0 +1,233 @@
+package com.liasse.mobile.scanner
+
+import com.liasse.mobile.core.navigation.AddBookToRead
+import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.model.BookData
+import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.isbn.IsbnBook
+import com.liasse.mobile.model.isbn.IsbnBookSource
+import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.model.repository.isbn.IIsbnBookRepository
+import com.liasse.mobile.model.time.ITimeSource
+import com.liasse.mobile.sharedapp.logger.ILogger
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.slot
+import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.io.IOException
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ScanIsbnViewModelTest {
+    private val isbnBookRepository = mockk<IIsbnBookRepository>()
+    private val bookRepository = mockk<IBookRepository>(relaxed = true)
+    private val navigation = mockk<INavigation>(relaxed = true)
+    private val time = mockk<ITimeSource> { every { nowMillis() } returns 1_000L }
+    private val logger = mockk<ILogger>(relaxed = true)
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `barcodes are ignored until the camera permission is granted`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+
+        assertEquals(ScanPhase.Scanning, viewModel.uiState.value.phase)
+        coVerify(exactly = 0) { isbnBookRepository.findByIsbn(any()) }
+    }
+
+    @Test
+    fun `valid barcode starts a single lookup and stops scanning`() = runTest {
+        val pending = CompletableDeferred<Result<List<IsbnBook>>>()
+        coEvery { isbnBookRepository.findByIsbn(any()) } coAnswers { pending.await() }
+        val viewModel = grantedViewModel()
+
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+
+        assertEquals(ScanPhase.Loading(VALID_ISBN), viewModel.uiState.value.phase)
+        assertFalse(viewModel.uiState.value.isCameraActive)
+        coVerify(exactly = 1) { isbnBookRepository.findByIsbn(any()) }
+    }
+
+    @Test
+    fun `non ISBN barcode shows a hint and keeps scanning`() = runTest {
+        val viewModel = grantedViewModel()
+
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected("4006381333931"))
+
+        assertEquals(ScanPhase.Scanning, viewModel.uiState.value.phase)
+        assertEquals(ScanHint.NOT_AN_ISBN, viewModel.uiState.value.scanHint)
+    }
+
+    @Test
+    fun `results are shown when books are found`() = runTest {
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(listOf(isbnBook()))
+        val viewModel = grantedViewModel()
+
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+
+        val phase = viewModel.uiState.value.phase as ScanPhase.Results
+        assertEquals(listOf("book"), phase.books.map { it.id })
+        assertEquals("Ann, Bob", phase.books.single().authors)
+    }
+
+    @Test
+    fun `empty state when nothing is found`() = runTest {
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(emptyList())
+        val viewModel = grantedViewModel()
+
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+
+        assertEquals(ScanPhase.Empty(VALID_ISBN), viewModel.uiState.value.phase)
+    }
+
+    @Test
+    fun `error state and retry`() = runTest {
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.failure(IOException())
+        val viewModel = grantedViewModel()
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+        assertEquals(ScanPhase.Error(VALID_ISBN), viewModel.uiState.value.phase)
+
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(listOf(isbnBook()))
+        viewModel.onAction(ScanIsbnUIAction.OnRetryClicked)
+
+        assertTrue(viewModel.uiState.value.phase is ScanPhase.Results)
+    }
+
+    @Test
+    fun `invalid manual ISBN shows an error`() = runTest {
+        val viewModel = grantedViewModel()
+
+        viewModel.onAction(ScanIsbnUIAction.OnEnterIsbnClicked)
+        viewModel.onAction(ScanIsbnUIAction.OnManualIsbnChanged("9780306406158"))
+        viewModel.onAction(ScanIsbnUIAction.OnManualIsbnSubmitted)
+
+        assertEquals(IsbnInputError.INVALID_CHECKSUM, viewModel.uiState.value.manualEntry?.error)
+        coVerify(exactly = 0) { isbnBookRepository.findByIsbn(any()) }
+    }
+
+    @Test
+    fun `valid manual ISBN-10 starts a lookup`() = runTest {
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(emptyList())
+        val viewModel = grantedViewModel()
+
+        viewModel.onAction(ScanIsbnUIAction.OnEnterIsbnClicked)
+        viewModel.onAction(ScanIsbnUIAction.OnManualIsbnChanged("0-306-40615-2"))
+        viewModel.onAction(ScanIsbnUIAction.OnManualIsbnSubmitted)
+
+        assertNull(viewModel.uiState.value.manualEntry)
+        assertEquals(ScanPhase.Empty(VALID_ISBN), viewModel.uiState.value.phase)
+    }
+
+    @Test
+    fun `confirmed book is saved with the chosen shelf through the book repository`() = runTest {
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(listOf(isbnBook()))
+        val saved = slot<BookData>()
+        coEvery { bookRepository.addRecommendedBook(capture(saved), any()) } returns Unit
+        val viewModel = grantedViewModel()
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+
+        viewModel.onAction(ScanIsbnUIAction.OnBookSelected("book"))
+        viewModel.onAction(ScanIsbnUIAction.OnTargetStatusChanged(ReadingStatus.READING))
+        viewModel.onAction(ScanIsbnUIAction.OnConfirmAddClicked)
+
+        assertEquals(ScanPhase.Success("Title", ReadingStatus.READING), viewModel.uiState.value.phase)
+        assertEquals(ReadingStatus.READING, saved.captured.status)
+        assertEquals(1_000L, saved.captured.startedDate)
+        coVerify { bookRepository.addRecommendedBook(any(), "https://cover") }
+    }
+
+    @Test
+    fun `failed save keeps the selection with an error`() = runTest {
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(listOf(isbnBook()))
+        coEvery { bookRepository.addRecommendedBook(any(), any()) } throws IOException()
+        val viewModel = grantedViewModel()
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+        viewModel.onAction(ScanIsbnUIAction.OnBookSelected("book"))
+
+        viewModel.onAction(ScanIsbnUIAction.OnConfirmAddClicked)
+
+        val selection = (viewModel.uiState.value.phase as ScanPhase.Results).selection!!
+        assertTrue(selection.hasSaveError)
+        assertFalse(selection.isSaving)
+    }
+
+    @Test
+    fun `scan again returns to the scanner`() = runTest {
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(emptyList())
+        val viewModel = grantedViewModel()
+        viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+
+        viewModel.onAction(ScanIsbnUIAction.OnScanAgainClicked)
+
+        assertEquals(ScanPhase.Scanning, viewModel.uiState.value.phase)
+        assertTrue(viewModel.uiState.value.isCameraActive)
+    }
+
+    @Test
+    fun `permission denied without asking again is permanent`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onAction(ScanIsbnUIAction.OnCameraPermissionResult(isGranted = false, canAskAgain = false))
+
+        assertEquals(CameraPermission.PERMANENTLY_DENIED, viewModel.uiState.value.cameraPermission)
+    }
+
+    @Test
+    fun `add manually opens the matching form`() = runTest {
+        val viewModel = viewModel(ReadingStatus.TO_READ)
+
+        viewModel.onAction(ScanIsbnUIAction.OnAddManuallyClicked)
+
+        verify { navigation.replace(AddBookToRead) }
+    }
+
+    private fun viewModel(status: ReadingStatus = ReadingStatus.TO_READ) =
+        ScanIsbnViewModel(status, isbnBookRepository, bookRepository, navigation, time, logger)
+
+    private fun grantedViewModel() = viewModel().apply {
+        onAction(ScanIsbnUIAction.OnCameraPermissionResult(isGranted = true, canAskAgain = true))
+    }
+
+    private fun isbnBook() = IsbnBook(
+        id = "book",
+        title = "Title",
+        authors = listOf("Ann", "Bob"),
+        publisher = "Pub",
+        publishedYear = 2004,
+        isbn13 = VALID_ISBN,
+        isbn10 = null,
+        coverUrl = "https://cover",
+        pageCount = 300,
+        source = IsbnBookSource.GOOGLE_BOOKS,
+    )
+
+    private companion object {
+        const val VALID_ISBN = "9780306406157"
+    }
+}

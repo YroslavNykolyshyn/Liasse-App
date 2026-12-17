@@ -54,6 +54,7 @@ dependencies {
     implementation(project(":ui:preferences"))
     implementation(project(":ui:stats"))
     implementation(project(":ui:game"))
+    implementation(project(":ui:scanner"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)

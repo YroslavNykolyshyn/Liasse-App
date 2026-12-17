@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_isbn_screen_title">Scan ISBN</string>
+
+    <!-- Scanning -->
+    <string name="scan_isbn_hint">Point the camera at the barcode on the back cover</string>
+    <string name="scan_isbn_not_an_isbn">This barcode is not an ISBN. Try the barcode that starts with 978 or 979.</string>
+    <string name="scan_isbn_invalid_checksum">The barcode could not be read correctly. Hold the camera steady and try again.</string>
+    <string name="scan_isbn_enter_manually">Enter ISBN manually</string>
+    <string name="scan_isbn_add_book_manually">Add book without ISBN</string>
+
+    <!-- Camera permission -->
+    <string name="scan_isbn_camera_permission_title">Camera access needed</string>
+    <string name="scan_isbn_camera_permission_message">Allow camera access to scan the barcode on your book.</string>
+    <string name="scan_isbn_camera_permission_settings_message">Camera access is turned off. You can turn it on in the app settings.</string>
+    <string name="scan_isbn_allow_camera">Allow camera</string>
+    <string name="scan_isbn_open_settings">Open settings</string>
+    <string name="scan_isbn_camera_unavailable_title">Camera unavailable</string>
+    <string name="scan_isbn_camera_unavailable_message">The camera could not be started. You can still enter the ISBN yourself.</string>
+
+    <!-- Manual entry -->
+    <string name="scan_isbn_manual_title">Enter ISBN</string>
+    <string name="scan_isbn_manual_label">ISBN-10 or ISBN-13</string>
+    <string name="scan_isbn_manual_search">Search</string>
+    <string name="scan_isbn_manual_cancel">Cancel</string>
+    <string name="scan_isbn_error_format">Enter 10 or 13 digits</string>
+    <string name="scan_isbn_error_checksum">This ISBN is not valid. Check the digits.</string>
+    <string name="scan_isbn_error_not_isbn">This number is not an ISBN</string>
+
+    <!-- Lookup -->
+    <string name="scan_isbn_loading">Looking up ISBN %1$s</string>
+    <string name="scan_isbn_results_title">Choose your edition</string>
+    <string name="scan_isbn_results_subtitle">Results for ISBN %1$s</string>
+    <string name="scan_isbn_empty_title">No books found</string>
+    <string name="scan_isbn_empty_message">We couldn\'t find a book with ISBN %1$s.</string>
+    <string name="scan_isbn_error_title">Something went wrong</string>
+    <string name="scan_isbn_error_message">We couldn\'t look up ISBN %1$s. Check your internet connection and try again.</string>
+    <string name="scan_isbn_retry">Try again</string>
+    <string name="scan_isbn_scan_again">Scan another book</string>
+
+    <!-- Book details -->
+    <string name="scan_isbn_isbn_label">ISBN %1$s</string>
+    <string name="scan_isbn_pages">%1$s pages</string>
+    <string name="scan_isbn_cover_description">Cover of %1$s</string>
+
+    <!-- Confirm -->
+    <string name="scan_isbn_confirm_title">Add this book?</string>
+    <string name="scan_isbn_confirm_shelf">Add to</string>
+    <string name="scan_isbn_confirm_add">Add book</string>
+    <string name="scan_isbn_save_error">The book could not be saved. Try again.</string>
+    <string name="scan_isbn_status_reading">Reading</string>
+    <string name="scan_isbn_status_to_read">To read</string>
+    <string name="scan_isbn_status_library">Library</string>
+
+    <!-- Success -->
+    <string name="scan_isbn_success_title">Book added</string>
+    <string name="scan_isbn_success_message">\u201c%1$s\u201d was added to %2$s.</string>
+    <string name="scan_isbn_done">Done</string>
+</resources>
