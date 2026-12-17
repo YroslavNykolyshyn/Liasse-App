@@ -20,6 +20,7 @@ sealed interface ScanIsbnUIAction {
 
     data class OnBookSelected(val bookId: String) : ScanIsbnUIAction
     data class OnTargetStatusChanged(val status: ReadingStatus) : ScanIsbnUIAction
+    data class OnTotalPagesChanged(val value: String) : ScanIsbnUIAction
     data object OnConfirmAddClicked : ScanIsbnUIAction
     data object OnSelectionDismissed : ScanIsbnUIAction
 

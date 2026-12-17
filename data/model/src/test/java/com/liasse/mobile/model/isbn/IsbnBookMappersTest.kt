@@ -74,17 +74,18 @@ class IsbnBookMappersTest {
 
     @Test
     fun `reading book gets a start date and page zero`() {
-        val data = isbnBook().toBookData(id = "id", status = ReadingStatus.READING, now = 42L)
+        val data = isbnBook().toBookData(id = "id", status = ReadingStatus.READING, totalPages = 250L, now = 42L)
 
         assertEquals(42L, data.startedDate)
         assertEquals(0L, data.currentPage)
         assertEquals("Ann, Bob", data.author)
         assertEquals(ReadingStatus.READING, data.status)
+        assertEquals(250L, data.totalPages)
     }
 
     @Test
     fun `book to read has no start date and falls back to unknown author`() {
-        val data = isbnBook(authors = emptyList()).toBookData(id = "id", status = ReadingStatus.TO_READ, now = 42L)
+        val data = isbnBook(authors = emptyList()).toBookData(id = "id", status = ReadingStatus.TO_READ, totalPages = 250L, now = 42L)
 
         assertNull(data.startedDate)
         assertNull(data.currentPage)

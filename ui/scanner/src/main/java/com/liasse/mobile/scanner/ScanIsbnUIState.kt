@@ -1,5 +1,6 @@
 package com.liasse.mobile.scanner
 
+import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.model.ReadingStatus
 
 data class ScanIsbnUIState(
@@ -64,6 +65,9 @@ sealed interface ScanPhase {
 data class BookSelection(
     val bookId: String,
     val status: ReadingStatus,
+    val totalPages: String,
+    val isPageCountMissing: Boolean,
+    val validationErrors: Set<BookValidationError> = emptySet(),
     val isSaving: Boolean = false,
     val hasSaveError: Boolean = false,
 )

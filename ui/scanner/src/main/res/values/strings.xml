@@ -41,12 +41,16 @@
     <!-- Book details -->
     <string name="scan_isbn_isbn_label">ISBN %1$s</string>
     <string name="scan_isbn_pages">%1$s pages</string>
+    <string name="scan_isbn_pages_unknown">Page count unknown</string>
     <string name="scan_isbn_cover_description">Cover of %1$s</string>
 
     <!-- Confirm -->
     <string name="scan_isbn_confirm_title">Add this book?</string>
     <string name="scan_isbn_confirm_shelf">Add to</string>
     <string name="scan_isbn_confirm_add">Add book</string>
+    <string name="scan_isbn_total_pages_label">Total pages</string>
+    <string name="scan_isbn_total_pages_placeholder">Enter page count</string>
+    <string name="scan_isbn_total_pages_missing">We couldn\'t find the page count for this edition. Enter it manually to add the book.</string>
     <string name="scan_isbn_save_error">The book could not be saved. Try again.</string>
     <string name="scan_isbn_status_reading">Reading</string>
     <string name="scan_isbn_status_to_read">To read</string>

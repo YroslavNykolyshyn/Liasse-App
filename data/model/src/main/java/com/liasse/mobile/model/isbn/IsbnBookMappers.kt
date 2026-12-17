@@ -53,6 +53,7 @@ fun OpenLibraryEdition.toIsbnBook(fallbackId: String): IsbnBook? {
 fun IsbnBook.toBookData(
     id: String,
     status: ReadingStatus,
+    totalPages: Long,
     now: Long,
 ): BookData {
     val isReading = status == ReadingStatus.READING
@@ -61,7 +62,7 @@ fun IsbnBook.toBookData(
         title = title.take(MAX_TITLE_LENGTH),
         author = authors.take(2).joinToString(", ").ifBlank { UNKNOWN_AUTHOR }.take(MAX_AUTHOR_LENGTH),
         status = status,
-        totalPages = pageCount,
+        totalPages = totalPages,
         startedDate = now.takeIf { isReading },
         currentPage = 0L.takeIf { isReading },
         coverPath = null,

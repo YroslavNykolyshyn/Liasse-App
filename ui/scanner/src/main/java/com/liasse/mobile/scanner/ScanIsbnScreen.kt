@@ -92,6 +92,7 @@ fun ScanIsbnScreen(
             book = selectedBook,
             selection = selection,
             onStatusChanged = { onAction(ScanIsbnUIAction.OnTargetStatusChanged(it)) },
+            onTotalPagesChanged = { onAction(ScanIsbnUIAction.OnTotalPagesChanged(it)) },
             onConfirm = { onAction(ScanIsbnUIAction.OnConfirmAddClicked) },
             onDismiss = { onAction(ScanIsbnUIAction.OnSelectionDismissed) },
         )

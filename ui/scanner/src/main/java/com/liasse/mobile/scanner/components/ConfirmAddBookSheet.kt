@@ -22,7 +22,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
+import com.liasse.mobile.core.utils.BookValidationField
+import com.liasse.mobile.core.utils.getErrorMessage
 import com.liasse.mobile.core.widgets.AppActionButton
+import com.liasse.mobile.core.widgets.AppNumberInput
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.scanner.BookSelection
 import com.liasse.mobile.scanner.IsbnBookUiModel
@@ -36,6 +39,7 @@ internal fun ConfirmAddBookSheet(
     book: IsbnBookUiModel,
     selection: BookSelection,
     onStatusChanged: (ReadingStatus) -> Unit,
+    onTotalPagesChanged: (String) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -85,6 +89,25 @@ internal fun ConfirmAddBookSheet(
                     )
                 }
             }
+
+            if (selection.isPageCountMissing) {
+                Text(
+                    text = stringResource(R.string.scan_isbn_total_pages_missing),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.colors.secondary,
+                )
+            }
+
+            val pagesError = selection.validationErrors.getErrorMessage(BookValidationField.TOTAL_PAGES)
+            AppNumberInput(
+                label = stringResource(R.string.scan_isbn_total_pages_label),
+                value = selection.totalPages,
+                placeholder = stringResource(R.string.scan_isbn_total_pages_placeholder),
+                onAction = onTotalPagesChanged,
+                readOnly = selection.isSaving,
+                isError = pagesError != null,
+                errorMessage = pagesError,
+            )
 
             if (selection.hasSaveError) {
                 Text(

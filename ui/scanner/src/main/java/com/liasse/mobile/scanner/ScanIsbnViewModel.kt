@@ -6,6 +6,8 @@ import com.liasse.mobile.core.navigation.AddBookInProgress
 import com.liasse.mobile.core.navigation.AddBookToRead
 import com.liasse.mobile.core.navigation.AddLibraryBook
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.core.utils.BookValidationField
+import com.liasse.mobile.core.utils.BookValidator
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.isbn.Isbn
 import com.liasse.mobile.model.isbn.IsbnBook
@@ -82,13 +84,22 @@ class ScanIsbnViewModel @AssistedInject constructor(
 
             ScanIsbnUIAction.OnManualEntryDismissed -> update { copy(manualEntry = null) }
 
-            is ScanIsbnUIAction.OnBookSelected -> updateResults {
-                copy(selection = BookSelection(bookId = action.bookId, status = _uiState.value.targetStatus))
-            }
+            is ScanIsbnUIAction.OnBookSelected -> selectBook(action.bookId)
 
             is ScanIsbnUIAction.OnTargetStatusChanged -> {
                 update { copy(targetStatus = action.status) }
                 updateSelection { copy(status = action.status, hasSaveError = false) }
+            }
+
+            is ScanIsbnUIAction.OnTotalPagesChanged -> {
+                val value = action.value.filter(Char::isDigit).take(MAX_PAGE_DIGITS)
+                updateSelection {
+                    copy(
+                        totalPages = value,
+                        validationErrors = BookValidator.validateField(BookValidationField.TOTAL_PAGES, value),
+                        hasSaveError = false,
+                    )
+                }
             }
 
             ScanIsbnUIAction.OnConfirmAddClicked -> addSelectedBook()
@@ -159,11 +170,32 @@ class ScanIsbnViewModel @AssistedInject constructor(
         }
     }
 
+    private fun selectBook(bookId: String) {
+        val book = foundBooks.firstOrNull { it.id == bookId } ?: return
+        updateResults {
+            copy(
+                selection = BookSelection(
+                    bookId = bookId,
+                    status = _uiState.value.targetStatus,
+                    totalPages = book.pageCount?.toString().orEmpty(),
+                    isPageCountMissing = book.pageCount == null,
+                ),
+            )
+        }
+    }
+
     private fun addSelectedBook() {
         val results = _uiState.value.phase as? ScanPhase.Results ?: return
         val selection = results.selection ?: return
         if (selection.isSaving) return
         val book = foundBooks.firstOrNull { it.id == selection.bookId } ?: return
+
+        val pageErrors = BookValidator.validateField(BookValidationField.TOTAL_PAGES, selection.totalPages)
+        val totalPages = selection.totalPages.toLongOrNull()
+        if (pageErrors.isNotEmpty() || totalPages == null) {
+            updateSelection { copy(validationErrors = pageErrors) }
+            return
+        }
 
         updateSelection { copy(isSaving = true, hasSaveError = false) }
 
@@ -174,6 +206,7 @@ class ScanIsbnViewModel @AssistedInject constructor(
                     book = book.toBookData(
                         id = UUID.randomUUID().toString(),
                         status = selection.status,
+                        totalPages = totalPages,
                         now = time.nowMillis(),
                     ),
                     remoteCoverUrl = book.coverUrl,
@@ -233,5 +266,6 @@ class ScanIsbnViewModel @AssistedInject constructor(
     companion object {
         private const val TAG = "ScanIsbnViewModel"
         private const val MAX_INPUT = 17
+        private const val MAX_PAGE_DIGITS = 6
     }
 }

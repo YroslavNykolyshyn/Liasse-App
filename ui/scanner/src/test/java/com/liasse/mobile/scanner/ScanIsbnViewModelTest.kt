@@ -2,6 +2,7 @@ package com.liasse.mobile.scanner
 
 import com.liasse.mobile.core.navigation.AddBookToRead
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.isbn.IsbnBook
@@ -178,6 +179,48 @@ class ScanIsbnViewModelTest {
     }
 
     @Test
+    fun `selection is prefilled with the page count from the metadata`() = runTest {
+        val viewModel = resultsViewModel(isbnBook())
+
+        viewModel.onAction(ScanIsbnUIAction.OnBookSelected("book"))
+
+        val selection = selection(viewModel)
+        assertEquals("300", selection.totalPages)
+        assertFalse(selection.isPageCountMissing)
+    }
+
+    @Test
+    fun `book without page count is not saved until pages are entered`() = runTest {
+        val viewModel = resultsViewModel(isbnBook(pageCount = null))
+        viewModel.onAction(ScanIsbnUIAction.OnBookSelected("book"))
+
+        viewModel.onAction(ScanIsbnUIAction.OnConfirmAddClicked)
+
+        val selection = selection(viewModel)
+        assertTrue(selection.isPageCountMissing)
+        assertEquals(setOf(BookValidationError.INVALID_TOTAL_PAGES), selection.validationErrors)
+        coVerify(exactly = 0) { bookRepository.addRecommendedBook(any(), any()) }
+    }
+
+    @Test
+    fun `manually entered page count is validated and saved`() = runTest {
+        val saved = slot<BookData>()
+        coEvery { bookRepository.addRecommendedBook(capture(saved), any()) } returns Unit
+        val viewModel = resultsViewModel(isbnBook(pageCount = null))
+        viewModel.onAction(ScanIsbnUIAction.OnBookSelected("book"))
+
+        viewModel.onAction(ScanIsbnUIAction.OnTotalPagesChanged("0"))
+        assertEquals(setOf(BookValidationError.INVALID_TOTAL_PAGES), selection(viewModel).validationErrors)
+
+        viewModel.onAction(ScanIsbnUIAction.OnTotalPagesChanged("2a41"))
+        assertTrue(selection(viewModel).validationErrors.isEmpty())
+        viewModel.onAction(ScanIsbnUIAction.OnConfirmAddClicked)
+
+        assertTrue(viewModel.uiState.value.phase is ScanPhase.Success)
+        assertEquals(241L, saved.captured.totalPages)
+    }
+
+    @Test
     fun `scan again returns to the scanner`() = runTest {
         coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(emptyList())
         val viewModel = grantedViewModel()
@@ -214,7 +257,17 @@ class ScanIsbnViewModelTest {
         onAction(ScanIsbnUIAction.OnCameraPermissionResult(isGranted = true, canAskAgain = true))
     }
 
-    private fun isbnBook() = IsbnBook(
+    private fun resultsViewModel(book: IsbnBook): ScanIsbnViewModel {
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(listOf(book))
+        return grantedViewModel().apply {
+            onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+        }
+    }
+
+    private fun selection(viewModel: ScanIsbnViewModel): BookSelection =
+        (viewModel.uiState.value.phase as ScanPhase.Results).selection!!
+
+    private fun isbnBook(pageCount: Long? = 300) = IsbnBook(
         id = "book",
         title = "Title",
         authors = listOf("Ann", "Bob"),
@@ -223,7 +276,7 @@ class ScanIsbnViewModelTest {
         isbn13 = VALID_ISBN,
         isbn10 = null,
         coverUrl = "https://cover",
-        pageCount = 300,
+        pageCount = pageCount,
         source = IsbnBookSource.GOOGLE_BOOKS,
     )
 
