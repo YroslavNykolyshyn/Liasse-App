@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BookCritic"
+rootProject.name = "LiasseApp"
 include(":app")
 include(":ui")
 include(":data")
