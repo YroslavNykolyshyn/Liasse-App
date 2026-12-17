@@ -19,6 +19,9 @@ sealed interface PreferencesUIAction {
     data object OnEditAvatarClick : PreferencesUIAction
     data class OnProfilePhotoPicked(val uri: Uri) : PreferencesUIAction
     data object OnSignOutClick : PreferencesUIAction
+    data object OnDeleteAccountClick : PreferencesUIAction
+    data object OnDeleteAccountConfirmed : PreferencesUIAction
+    data object OnDeleteAccountDismissed : PreferencesUIAction
     data object OnSignOutConfirmed : PreferencesUIAction
     data object OnSignOutDismissed : PreferencesUIAction
     data object OnUnsyncedSignOutConfirmed : PreferencesUIAction

@@ -21,5 +21,7 @@ data class AccountUiState(
     val unsyncedChanges: Int? = null,
     val isSignOutDialogVisible: Boolean = false,
     val isReplaceDialogVisible: Boolean = false,
+    val isDeleteDialogVisible: Boolean = false,
+    val isDeletePendingSignIn: Boolean = false,
     @StringRes val errorMessage: Int? = null,
 )
