@@ -12,12 +12,10 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.liasse.mobile.nav3.bottom_nav.BottomBarItem
 import com.liasse.mobile.nav3.bottom_nav.BottomBarNavigation
 import com.liasse.mobile.core.navigation.EntryProviderInstaller
-import com.liasse.mobile.core.navigation.Home
 import com.liasse.mobile.core.navigation.INavigation
-import com.liasse.mobile.core.navigation.Library
-import com.liasse.mobile.core.navigation.Preferences
 import com.liasse.mobile.core.utils.BottomBarInsets
 import com.liasse.mobile.core.utils.LocalBottomBarInsets
 
@@ -29,18 +27,14 @@ fun LiasseApp(
     val currentKey = navigation.mainBackStack.lastOrNull()
     val bottomBarInsets = remember { BottomBarInsets() }
 
-    val showBottomBar = currentKey in setOf(
-        Home,
-        Library,
-        Preferences
-    )
+    val showBottomBar = currentKey in BottomBarItem.bottomBarKeys
     CompositionLocalProvider(LocalBottomBarInsets provides bottomBarInsets) {
         Scaffold(
             floatingActionButton = {
                 if (showBottomBar) {
                     BottomBarNavigation(
                         selectedDestination = currentKey,
-                        onDestinationClick = navigation::goTo,
+                        onDestinationClick = navigation::switchTab,
                     )
                 }
             },
