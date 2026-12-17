@@ -15,7 +15,7 @@ import com.liasse.mobile.database.BookWithGenre
         entity = BookEntity::class, parentColumns = ["id"],
         childColumns = ["bookId"], onDelete = ForeignKey.CASCADE
     )],
-    indices = [Index("bookId"), Index("endedAt")],
+    indices = [Index("bookId"), Index("endedAt"), Index("startedAt")],
 )
 data class ReadingSessionEntity(
     @PrimaryKey val id: String,
