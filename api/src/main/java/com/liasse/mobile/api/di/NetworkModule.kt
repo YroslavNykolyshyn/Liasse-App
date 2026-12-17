@@ -1,5 +1,6 @@
 package com.liasse.mobile.api.di
 
+import com.liasse.mobile.api.books.GoogleBooksApi
 import com.liasse.mobile.api.library.OpenLibraryApi
 import dagger.Module
 import dagger.Provides
@@ -16,6 +17,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 object NetworkModule {
 
     private const val OPEN_LIBRARY_BASE_URL = "https://openlibrary.org/"
+    private const val GOOGLE_BOOKS_BASE_URL = "https://www.googleapis.com/"
 
     @Provides
     @Singleton
@@ -47,5 +49,16 @@ object NetworkModule {
         retrofit: Retrofit,
     ): OpenLibraryApi {
         return retrofit.create(OpenLibraryApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGoogleBooksApi(
+        retrofit: Retrofit,
+    ): GoogleBooksApi {
+        return retrofit.newBuilder()
+            .baseUrl(GOOGLE_BOOKS_BASE_URL)
+            .build()
+            .create(GoogleBooksApi::class.java)
     }
 }
