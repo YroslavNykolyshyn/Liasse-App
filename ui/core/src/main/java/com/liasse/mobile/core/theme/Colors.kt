@@ -89,3 +89,14 @@ fun AccentColor.colorFor(darkTheme: Boolean): Color =
 val LocalAppColors = staticCompositionLocalOf {
     AppColors()
 }
+
+val BookCoverPalette = listOf(
+    Color(0xFF73513D),
+    Color(0xFF8C3B2E),
+    Color(0xFF3E5A4C),
+    Color(0xFF2F4858),
+    Color(0xFF5B3A55),
+    Color(0xFF6B6B3A),
+    Color(0xFF8A5A2B),
+    Color(0xFF3B3F5C),
+)

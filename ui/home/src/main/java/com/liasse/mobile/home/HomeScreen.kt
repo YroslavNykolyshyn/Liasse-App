@@ -25,7 +25,6 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -49,20 +48,19 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.utils.plusBottomBar
 import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.AppAddBookCard
+import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.core.widgets.SwipeItemType
@@ -70,7 +68,6 @@ import com.liasse.mobile.core.widgets.SwipeableBookItem
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.repository.session.ReadingSession
 import kotlinx.coroutines.delay
-import java.io.File
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -321,18 +318,12 @@ private fun BookInProgressItem(
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (book.coverPath.isNullOrEmpty()) {
-                Icon(
-                    modifier = Modifier.size(width = 116.dp, height = 164.dp),
-                    imageVector = Icons.Default.Book,
-                    contentDescription = null,
-                )
-            } else {
-                BookCover(
-                    book = book,
-                    modifier = Modifier.size(width = 116.dp, height = 164.dp),
-                )
-            }
+            AppBookCover(
+                coverPath = book.coverPath,
+                title = book.title,
+                author = book.author,
+                modifier = Modifier.size(width = 116.dp, height = 164.dp),
+            )
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -522,22 +513,12 @@ fun BookToReadUIItem(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (book.coverPath.isNullOrEmpty()) {
-            Icon(
-                modifier = Modifier.size(
-                    width = 64.dp,
-                    height = 98.dp,
-                ), imageVector = Icons.Default.Book, contentDescription = null
-            )
-        } else {
-            BookCover(
-                book = book,
-                modifier = Modifier.size(
-                    width = 64.dp,
-                    height = 98.dp,
-                ),
-            )
-        }
+        AppBookCover(
+            coverPath = book.coverPath,
+            title = book.title,
+            author = book.author,
+            modifier = Modifier.size(width = 64.dp, height = 98.dp),
+        )
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -579,20 +560,6 @@ fun BookToReadUIItem(
             overflow = TextOverflow.Clip,
         )
     }
-}
-
-@Composable
-private fun BookCover(
-    book: BookData,
-    modifier: Modifier = Modifier,
-) {
-    AsyncImage(
-        model = book.coverPath?.takeIf { it.isNotBlank() },
-        contentDescription = "${book.coverPath} cover",
-        modifier = modifier
-            .clip(RoundedCornerShape(5.dp)),
-        contentScale = ContentScale.Crop,
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -650,14 +617,10 @@ private fun ShelfBookRow(book: BookData, enabled: Boolean, onClick: () -> Unit) 
             .padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        AsyncImage(
-            model = book.coverPath?.let { File(it) },
-            contentDescription = book.title,
-            modifier = Modifier
-                .size(width = 56.dp, height = 84.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentScale = ContentScale.Crop,
+        AppBookCover(
+            coverPath = book.coverPath,
+            title = book.title,
+            modifier = Modifier.size(width = 56.dp, height = 84.dp),
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(

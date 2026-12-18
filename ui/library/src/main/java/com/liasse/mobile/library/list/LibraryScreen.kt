@@ -35,7 +35,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Image
@@ -59,16 +58,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
@@ -76,6 +72,7 @@ import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.theme.MaterialAppTheme
 import com.liasse.mobile.core.utils.plusBottomBar
 import com.liasse.mobile.core.widgets.AppAddBookCard
+import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.SwipeItemType
 import com.liasse.mobile.core.widgets.SwipeableBookItem
@@ -234,17 +231,12 @@ private fun LibraryBookItem(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (book.coverPath.isNullOrEmpty()) {
-            Icon(
-                modifier = Modifier.size(
-                    width = 76.dp,
-                    height = 104.dp,
-                ),
-                imageVector = Icons.Default.Book, contentDescription = null,
-            )
-        } else {
-            BookCover(book = book)
-        }
+        AppBookCover(
+            coverPath = book.coverPath,
+            title = book.title,
+            author = book.author,
+            modifier = Modifier.size(width = 76.dp, height = 104.dp),
+        )
 
         Column(
             modifier = Modifier.weight(1f),
@@ -304,21 +296,6 @@ private fun LibraryBookItem(
             )
         }
     }
-}
-
-@Composable
-private fun BookCover(
-    book: LibraryBookUiModel,
-    modifier: Modifier = Modifier,
-) {
-    AsyncImage(
-        model = book.coverPath?.takeIf { it.isNotBlank() },
-        contentDescription = "${book.title} cover",
-        modifier = modifier
-            .size(width = 76.dp, height = 104.dp)
-            .clip(RoundedCornerShape(5.dp)),
-        contentScale = ContentScale.Crop,
-    )
 }
 
 @Composable

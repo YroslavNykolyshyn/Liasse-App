@@ -74,7 +74,7 @@ internal fun ConfirmAddBookSheet(
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium)) {
-                BookCover(coverUrl = book.coverUrl, title = book.title)
+                IsbnBookCover(book = book)
                 BookDetails(book = book, modifier = Modifier.weight(1f))
             }
 
