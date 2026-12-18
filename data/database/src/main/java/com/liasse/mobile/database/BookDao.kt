@@ -33,6 +33,9 @@ interface BookDao {
     )
     fun observeFinishedBetween(status: String, from: Long, to: Long): Flow<List<FinishedBookRow>>
 
+    @Query("SELECT id, title, author FROM book WHERE deletedAt IS NULL")
+    suspend fun getLibraryBooks(): List<LibraryBookRow>
+
     @Query("SELECT coverPath FROM book WHERE id = :id AND deletedAt IS NULL")
     suspend fun getCoverPath(id: String): String?
 
