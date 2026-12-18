@@ -1,9 +1,6 @@
 package com.liasse.mobile.model
 
-import com.liasse.mobile.api.apimodels.RecommendBookItem
-import kotlin.collections.joinToString
-import kotlin.collections.orEmpty
-import kotlin.collections.take
+import com.liasse.mobile.api.apimodels.GoogleVolumeItem
 
 data class RecommendedBook(
     val id: String,
@@ -14,18 +11,23 @@ data class RecommendedBook(
     val genres: List<String>,
 )
 
-private const val COVERS_BASE_URL = "https://covers.openlibrary.org/b/id"
+private const val MAX_GENRES = 5
 
-fun RecommendBookItem.toRecommendedBook(): RecommendedBook? {
-    val cleanTitle = title?.trim().orEmpty()
+fun GoogleVolumeItem.toRecommendedBook(searchedGenre: String): RecommendedBook? {
+    val info = volumeInfo ?: return null
+    val cleanTitle = info.title?.trim().orEmpty()
     if (cleanTitle.isEmpty()) return null
 
     return RecommendedBook(
-        id = key.substringAfterLast('/'),
+        id = id,
         title = cleanTitle,
-        author = authorNames.orEmpty().take(2).joinToString(", ").ifBlank { "Unknown author" },
-        coverUrl = coverId?.let { "$COVERS_BASE_URL/$it-M.jpg" },
-        pageCount = (pageCount ?: 0).toLong(),
-        genres = subjects.orEmpty().take(5),
+        author = info.authors.orEmpty()
+            .mapNotNull { it.trim().ifEmpty { null } }
+            .take(2)
+            .joinToString(", ")
+            .ifBlank { "Unknown author" },
+        coverUrl = info.imageLinks.toCoverUrl(),
+        pageCount = (info.pageCount ?: 0).toLong(),
+        genres = (listOf(searchedGenre) + info.categories.orEmpty()).distinct().take(MAX_GENRES),
     )
 }

@@ -5,7 +5,6 @@ import com.liasse.mobile.api.BuildConfig
 import com.liasse.mobile.api.books.AndroidAppHeadersInterceptor
 import com.liasse.mobile.api.books.GoogleBooksApi
 import com.liasse.mobile.api.books.GoogleBooksConfig
-import com.liasse.mobile.api.library.OpenLibraryApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,7 +20,6 @@ import retrofit2.converter.gson.GsonConverterFactory
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val OPEN_LIBRARY_BASE_URL = "https://openlibrary.org/"
     private const val GOOGLE_BOOKS_BASE_URL = "https://www.googleapis.com/"
 
     @Provides
@@ -42,18 +40,10 @@ object NetworkModule {
         client: OkHttpClient,
     ): Retrofit {
         return Retrofit.Builder()
-            .baseUrl(OPEN_LIBRARY_BASE_URL)
+            .baseUrl(GOOGLE_BOOKS_BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideOpenLibraryApi(
-        retrofit: Retrofit,
-    ): OpenLibraryApi {
-        return retrofit.create(OpenLibraryApi::class.java)
     }
 
     @Provides
@@ -64,7 +54,6 @@ object NetworkModule {
         client: OkHttpClient,
     ): GoogleBooksApi {
         return retrofit.newBuilder()
-            .baseUrl(GOOGLE_BOOKS_BASE_URL)
             .client(
                 client.newBuilder()
                     .addInterceptor(AndroidAppHeadersInterceptor(context))
@@ -75,5 +64,5 @@ object NetworkModule {
     }
 
     @Provides
-    fun provideGoogleBooksConfig() = GoogleBooksConfig(apiKey = BuildConfig.GOOGLE_BOOKS_API_KEY)
+    fun provideGoogleBooksConfig() = GoogleBooksConfig(apiKey = BuildConfig.GOOGLE_BOOKS_API_KEY.ifBlank { null })
 }

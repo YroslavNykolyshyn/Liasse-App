@@ -15,7 +15,7 @@ sessions and covers on every device, and the app keeps working offline.
   `updated_at` (usable as a pull cursor), `deleted_at` for tombstones, RLS on every table,
   and pgTAP tests.
 - A private `book-covers` bucket with per-user folders and policies.
-- Client-generated ids: UUIDs, Open Library keys for recommended books, and slugs for
+- Client-generated ids: UUIDs, Google Books volume ids for recommended books, and slugs for
   built-in genres. This means rows can be created offline and uploaded later.
 - The genre data bugs listed in `supabase/README.md` were fixed in LA-37
   (`syncBuiltInGenres`, `isCustom` mapping).

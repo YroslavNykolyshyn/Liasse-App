@@ -1,9 +1,9 @@
 package com.liasse.mobile.model.isbn
 
 import com.liasse.mobile.api.apimodels.GoogleVolumeItem
-import com.liasse.mobile.api.apimodels.OpenLibraryEdition
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.toCoverUrl
 
 private const val GOOGLE_ISBN_13 = "ISBN_13"
 private const val GOOGLE_ISBN_10 = "ISBN_10"
@@ -27,27 +27,8 @@ fun GoogleVolumeItem.toIsbnBook(): IsbnBook? {
         publishedYear = parseYear(info.publishedDate),
         isbn13 = identifiers.firstOrNull { it.type == GOOGLE_ISBN_13 }?.identifier?.let(IsbnValidator::normalize),
         isbn10 = identifiers.firstOrNull { it.type == GOOGLE_ISBN_10 }?.identifier?.let(IsbnValidator::normalize),
-        coverUrl = (info.imageLinks?.thumbnail ?: info.imageLinks?.smallThumbnail)?.toSecureCoverUrl(),
+        coverUrl = info.imageLinks.toCoverUrl(),
         pageCount = info.pageCount?.takeIf { it > 0 }?.toLong(),
-        source = IsbnBookSource.GOOGLE_BOOKS,
-    )
-}
-
-fun OpenLibraryEdition.toIsbnBook(fallbackId: String): IsbnBook? {
-    val title = title?.trim().orEmpty()
-    if (title.isEmpty()) return null
-
-    return IsbnBook(
-        id = key?.substringAfterLast('/')?.ifEmpty { null } ?: fallbackId,
-        title = title,
-        authors = authors.orEmpty().map { it.name }.cleaned(),
-        publisher = publishers.orEmpty().firstNotNullOfOrNull { it.name?.trim()?.ifEmpty { null } },
-        publishedYear = parseYear(publishDate),
-        isbn13 = identifiers?.isbn13?.firstOrNull()?.let(IsbnValidator::normalize),
-        isbn10 = identifiers?.isbn10?.firstOrNull()?.let(IsbnValidator::normalize),
-        coverUrl = (cover?.medium ?: cover?.large ?: cover?.small)?.toSecureCoverUrl(),
-        pageCount = numberOfPages?.takeIf { it > 0 }?.toLong(),
-        source = IsbnBookSource.OPEN_LIBRARY,
     )
 }
 
@@ -76,6 +57,3 @@ private fun List<String?>?.cleaned(): List<String> =
 
 private fun parseYear(date: String?): Int? =
     date?.let { YEAR_REGEX.find(it)?.groupValues?.get(1)?.toIntOrNull() }
-
-private fun String.toSecureCoverUrl(): String =
-    replaceFirst("http://", "https://").replace("&edge=curl", "")
