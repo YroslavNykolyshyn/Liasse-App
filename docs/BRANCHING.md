@@ -14,9 +14,13 @@ All work starts from `develop` and goes back to `develop` through a pull request
 `<pr number>` is the number the pull request will get. Issues and pull requests share
 one counter, so it is the number after the most recent one:
 
-    gh api 'repos/YroslavNykolyshyn/BookCritic/issues?state=all&per_page=1&sort=created&direction=desc' --jq '.[0].number'
+    gh api 'repos/YroslavNykolyshyn/Liasse-App/issues?state=all&per_page=1&sort=created&direction=desc' --jq '.[0].number'
 
 Add 1 to that. The description is lowercase words joined with `_`, and is optional.
+
+**For Claude:** every branch you create starts from the latest `develop` and is named
+`feature/LA-<pr number>_<short_description>` or `bugfix/LA-<pr number>_<short_description>`.
+Never create `claude/...` or `chore/...` branches. Commit and push your work to that new branch.
 
 ## Create a branch
 
