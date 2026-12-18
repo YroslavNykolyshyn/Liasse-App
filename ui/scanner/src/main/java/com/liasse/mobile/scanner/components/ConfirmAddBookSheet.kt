@@ -10,13 +10,15 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,6 +29,7 @@ import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.getErrorMessage
 import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.AppNumberInput
+import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.scanner.BookSelection
 import com.liasse.mobile.scanner.IsbnBookUiModel
@@ -83,11 +86,11 @@ internal fun ConfirmAddBookSheet(
 
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall)) {
                 SHELVES.forEach { status ->
-                    FilterChip(
-                        selected = selection.status == status,
-                        onClick = { onStatusChanged(status) },
-                        enabled = !selection.isSaving,
-                        label = { Text(stringResource(status.shelfLabelRes())) },
+                    AppActionButton(
+                        modifier = Modifier.weight(1f),
+                        text = stringResource(status.shelfLabelRes()),
+                        style = if (selection.status == status) ButtonStyle.Primary else ButtonStyle.White,
+                        onClick = { if (!selection.isSaving) onStatusChanged(status) },
                     )
                 }
             }
