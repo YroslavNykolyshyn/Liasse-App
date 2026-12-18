@@ -77,6 +77,7 @@ fun BookContentLayout(
     validationErrors: Set<BookValidationError> = emptySet(),
     isFavorite: Boolean = false,
     isGenreSheetVisible: Boolean = false,
+    header: (@Composable () -> Unit)? = null,
 ) {
     val titleError = validationErrors.getErrorMessage(BookValidationField.TITLE)
     val authorError = validationErrors.getErrorMessage(BookValidationField.AUTHOR)
@@ -102,6 +103,8 @@ fun BookContentLayout(
                 AppTheme.dimensions.paddingBig,
             ),
         ) {
+            header?.invoke()
+
             // Cover
             Row(
                 horizontalArrangement = Arrangement.spacedBy(22.dp),

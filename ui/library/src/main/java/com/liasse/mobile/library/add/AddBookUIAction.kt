@@ -7,6 +7,7 @@ import com.liasse.mobile.model.ReadingStatus
 
 sealed interface AddBookUIAction {
     data object OnBackClicked : AddBookUIAction
+    data object OnScanIsbnClicked : AddBookUIAction
 
     data class OnCoverSelected(val uri: Uri) : AddBookUIAction
     data object OnSaveClicked : AddBookUIAction

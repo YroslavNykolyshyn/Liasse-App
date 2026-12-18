@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.core.navigation.ScanIsbn
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
 import com.liasse.mobile.home.book_in_progress.add.BookInProgressItem
@@ -35,6 +36,9 @@ class BookInProgressViewModel @Inject constructor(
         when(action) {
             BookInProgressUIAction.OnBackClicked -> {
                 navigation.goBack()
+            }
+            BookInProgressUIAction.OnScanIsbnClicked -> {
+                navigation.replace(ScanIsbn(ReadingStatus.READING))
             }
             is BookInProgressUIAction.OnCoverSelected -> {
                 onCoverSelected(action.uri)

@@ -1,6 +1,7 @@
 package com.liasse.mobile.core.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.liasse.mobile.model.ReadingStatus
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -17,6 +18,9 @@ data class FinishBook(val bookId: String) : NavKey
 
 @Serializable
 data object ViewAllToReadBooks: NavKey
+
+@Serializable
+data class ScanIsbn(val status: ReadingStatus) : NavKey
 
 @Serializable
 data object Library : NavKey

@@ -52,6 +52,7 @@ import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppGenreInput
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
 import com.liasse.mobile.core.widgets.AppNumberInput
+import com.liasse.mobile.core.widgets.AppScanIsbnCard
 import com.liasse.mobile.core.widgets.AppTextInput
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.BookGenreBottomSheet
@@ -159,6 +160,10 @@ fun BookInProgressScreen(
                     AppTheme.dimensions.paddingBig,
                 ),
             ) {
+                AppScanIsbnCard(
+                    onClick = { onAction(BookInProgressUIAction.OnScanIsbnClicked) },
+                )
+
                 // Cover
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(22.dp),

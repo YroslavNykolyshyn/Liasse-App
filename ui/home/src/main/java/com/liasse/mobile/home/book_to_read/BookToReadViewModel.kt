@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.core.navigation.ScanIsbn
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
 import com.liasse.mobile.model.BookData
@@ -33,6 +34,9 @@ class BookToReadViewModel @Inject constructor(
         when (action) {
             BookToReadUIAction.OnBackClicked -> {
                 navigation.goBack()
+            }
+            BookToReadUIAction.OnScanIsbnClicked -> {
+                navigation.replace(ScanIsbn(ReadingStatus.TO_READ))
             }
 
             is BookToReadUIAction.OnCoverSelected -> {

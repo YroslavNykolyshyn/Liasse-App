@@ -24,6 +24,7 @@ import com.liasse.mobile.core.utils.CameraImageProvider.createImageUri
 import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
+import com.liasse.mobile.core.widgets.AppScanIsbnCard
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.BookContentLayout
 import com.liasse.mobile.model.BookGenre
@@ -149,7 +150,12 @@ fun AddBookScreen(
             selectedCoverUri = state.bookItem.selectedCoverUri,
             validationErrors = state.validationErrors,
             isGenreSheetVisible = state.isGenreSheetVisible,
-            )
+            header = {
+                AppScanIsbnCard(
+                    onClick = { onAction(AddBookUIAction.OnScanIsbnClicked) },
+                )
+            },
+        )
 
         if (state.isSaving) {
             AppCircularLoadingIndicator()

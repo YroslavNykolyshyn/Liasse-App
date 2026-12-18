@@ -23,6 +23,17 @@ class Navigation @Inject constructor() : INavigation {
         mainBackStack.add(destination)
     }
 
+    override fun replace(destination: NavKey) {
+        if (mainBackStack.size == 1) {
+            goTo(destination)
+            return
+        }
+        Snapshot.withMutableSnapshot {
+            mainBackStack.removeAt(mainBackStack.lastIndex)
+            mainBackStack.add(destination)
+        }
+    }
+
     override fun switchTab(destination: NavKey) {
         if (mainBackStack.lastOrNull() == destination) return
         val root = mainBackStack.first()
