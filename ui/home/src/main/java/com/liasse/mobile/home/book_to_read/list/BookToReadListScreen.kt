@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,11 +42,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.widgets.AppActionButton
@@ -265,14 +263,10 @@ private fun RecommendedBookRow(book: RecommendedBook, onClick: () -> Unit) {
             .padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        AsyncImage(
-            model = book.coverUrl,
-            contentDescription = book.title,
-            modifier = Modifier
-                .size(width = 56.dp, height = 84.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentScale = ContentScale.Crop,
+        AppBookCover(
+            coverPath = book.coverUrl,
+            title = book.title,
+            modifier = Modifier.size(width = 56.dp, height = 84.dp),
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(

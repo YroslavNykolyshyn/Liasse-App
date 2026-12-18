@@ -16,9 +16,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -74,7 +71,7 @@ internal fun ConfirmAddBookSheet(
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium)) {
-                BookCover(coverUrl = book.coverUrl, title = book.title)
+                IsbnBookCover(book = book)
                 BookDetails(book = book, modifier = Modifier.weight(1f))
             }
 
