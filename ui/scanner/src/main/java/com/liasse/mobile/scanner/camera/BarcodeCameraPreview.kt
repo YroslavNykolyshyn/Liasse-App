@@ -41,7 +41,7 @@ fun BarcodeCameraPreview(
         val executor = Executors.newSingleThreadExecutor()
         val analyzer = IsbnBarcodeAnalyzer { currentOnBarcodeDetected(it) }
         val preview = Preview.Builder().build().also {
-            it.setSurfaceProvider(previewView.surfaceProvider)
+            it.surfaceProvider = previewView.surfaceProvider
         }
         val analysis = ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
