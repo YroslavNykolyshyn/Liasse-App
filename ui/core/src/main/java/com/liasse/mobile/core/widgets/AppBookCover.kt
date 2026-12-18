@@ -33,10 +33,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.liasse.mobile.core.theme.BookCoverPalette
+import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.theme.MaterialAppTheme
-import kotlin.math.absoluteValue
 
 @Composable
 fun AppBookCover(
@@ -70,9 +69,8 @@ private fun GeneratedBookCover(
     author: String?,
     modifier: Modifier = Modifier,
 ) {
-    val cloth = BookCoverPalette[title.trim().lowercase().hashCode().absoluteValue % BookCoverPalette.size]
-    val ink = Color(0xFFF6EBD9)
-    val gilt = Color(0xFFD9B877)
+    val cloth = AppTheme.colors.primary
+    val ink = AppTheme.colors.onPrimary
 
     BoxWithConstraints(
         modifier = modifier.background(
@@ -109,7 +107,7 @@ private fun GeneratedBookCover(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            GiltRule(color = gilt)
+            CoverRule(color = ink)
 
             if (title.isBlank()) {
                 Icon(
@@ -143,14 +141,14 @@ private fun GeneratedBookCover(
                         modifier = Modifier.padding(bottom = inset * 0.4f),
                     )
                 }
-                GiltRule(color = gilt)
+                CoverRule(color = ink)
             }
         }
     }
 }
 
 @Composable
-private fun GiltRule(color: Color) {
+private fun CoverRule(color: Color) {
     Box(
         modifier = Modifier
             .fillMaxWidth(0.6f)
