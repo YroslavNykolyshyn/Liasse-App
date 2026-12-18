@@ -29,8 +29,10 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -54,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.liasse.mobile.core.R as CoreR
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.DMSerifDisplay
@@ -145,6 +148,7 @@ fun HomeScreen(
                             isFinishEnable = uiState.isFinishEnable,
                             onUpdateProgress = { onAction(HomeUIAction.OnCurrentPageChanged(it)) },
                             onFinishBook = { onAction(HomeUIAction.OnFinishBookInProgress(uiState.bookInProgress.id)) },
+                            onEditBook = { onAction(HomeUIAction.OnEditBookInProgress(uiState.bookInProgress.id)) },
                             onStartSession = { onAction(HomeUIAction.OnStartSession(uiState.bookInProgress.id)) },
                             onEndSession = { onAction(HomeUIAction.OnEndSession) },
                         )
@@ -233,7 +237,7 @@ fun HomeScreen(
                             modifier = cardModifier,
                             book = book,
                             onClick = {
-                                // No action needed
+                                onAction(HomeUIAction.OnEditBookToRead(book.id))
                             },
                         )
                     }
@@ -278,6 +282,7 @@ private fun BookInProgressItem(
     modifier: Modifier = Modifier,
     onUpdateProgress: (Long) -> Unit,
     onFinishBook: () -> Unit,
+    onEditBook: () -> Unit,
     onStartSession: () -> Unit,
     onEndSession: () -> Unit,
 ) {
@@ -329,12 +334,26 @@ private fun BookInProgressItem(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.reading_now).uppercase(),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = colors.primary,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.reading_now).uppercase(),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.primary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+
+                    IconButton(
+                        onClick = onEditBook,
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = stringResource(CoreR.string.edit_book),
+                            tint = colors.primary,
+                        )
+                    }
+                }
 
                 Text(
                     text = book.title,

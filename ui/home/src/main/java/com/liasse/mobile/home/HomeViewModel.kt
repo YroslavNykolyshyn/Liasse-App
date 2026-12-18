@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.AddBookInProgress
 import com.liasse.mobile.core.navigation.AddBookToRead
+import com.liasse.mobile.core.navigation.EditBookInProgress
+import com.liasse.mobile.core.navigation.EditBookToRead
 import com.liasse.mobile.core.navigation.FinishBook
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.navigation.ViewAllToReadBooks
@@ -55,6 +57,14 @@ class HomeViewModel @Inject constructor(
 
             HomeUIAction.OnViewAllBooks -> {
                 navigation.goTo(ViewAllToReadBooks)
+            }
+
+            is HomeUIAction.OnEditBookInProgress -> {
+                navigation.goTo(EditBookInProgress(action.id))
+            }
+
+            is HomeUIAction.OnEditBookToRead -> {
+                navigation.goTo(EditBookToRead(action.id))
             }
 
             is HomeUIAction.OnDeleteBookToRead -> {

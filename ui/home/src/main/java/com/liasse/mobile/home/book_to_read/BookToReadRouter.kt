@@ -7,8 +7,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun BookToReadRouter(
-    viewModel: BookToReadViewModel = hiltViewModel(),
+    bookId: String? = null,
 ) {
+    val viewModel = hiltViewModel<BookToReadViewModel, BookToReadViewModel.Factory> { factory ->
+        factory.create(bookId)
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val genres by viewModel.genres.collectAsStateWithLifecycle()
     BookToReadScreen(state = uiState, genres = genres, onAction = viewModel::onAction)

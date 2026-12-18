@@ -8,8 +8,11 @@ import com.liasse.mobile.home.book_in_progress.BookInProgressViewModel
 
 @Composable
 fun BookInProgressRouter(
-    viewModel: BookInProgressViewModel = hiltViewModel()
+    bookId: String? = null,
 ) {
+    val viewModel = hiltViewModel<BookInProgressViewModel, BookInProgressViewModel.Factory> { factory ->
+        factory.create(bookId)
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val genres by viewModel.genres.collectAsStateWithLifecycle()
 

@@ -2,6 +2,8 @@ package com.liasse.mobile.home.di
 
 import com.liasse.mobile.core.navigation.AddBookInProgress
 import com.liasse.mobile.core.navigation.AddBookToRead
+import com.liasse.mobile.core.navigation.EditBookInProgress
+import com.liasse.mobile.core.navigation.EditBookToRead
 import com.liasse.mobile.core.navigation.EntryProviderInstaller
 import com.liasse.mobile.core.navigation.FinishBook
 import com.liasse.mobile.core.navigation.Home
@@ -29,11 +31,17 @@ class HomeUIModule {
         entry<AddBookInProgress> {
             BookInProgressRouter()
         }
+        entry<EditBookInProgress> { data ->
+            BookInProgressRouter(bookId = data.bookId)
+        }
         entry<FinishBook> { data ->
             FinishBookRouter(data)
         }
         entry<AddBookToRead> {
             BookToReadRouter()
+        }
+        entry<EditBookToRead> { data ->
+            BookToReadRouter(bookId = data.bookId)
         }
         entry<ViewAllToReadBooks> {
             BookToReadListRouter()

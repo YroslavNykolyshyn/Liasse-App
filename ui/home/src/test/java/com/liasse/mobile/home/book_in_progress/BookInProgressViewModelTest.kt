@@ -1,0 +1,167 @@
+package com.liasse.mobile.home.book_in_progress
+
+import android.net.Uri
+import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.model.BookData
+import com.liasse.mobile.model.BookGenre
+import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.sharedapp.logger.ILogger
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import io.mockk.slot
+import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class BookInProgressViewModelTest {
+    private val bookRepository = mockk<IBookRepository>(relaxed = true)
+    private val navigation = mockk<INavigation>(relaxed = true)
+    private val logger = mockk<ILogger>(relaxed = true)
+
+    private val book = BookData(
+        id = BOOK_ID,
+        title = "Dune",
+        author = "Frank Herbert",
+        genre = BookGenre(id = "sf", name = "Sci-fi"),
+        status = ReadingStatus.READING,
+        startedDate = 42L,
+        coverPath = "/covers/dune.jpg",
+        totalPages = 600,
+        currentPage = 250,
+    )
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        coEvery { bookRepository.getBookById(BOOK_ID) } returns book
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `editing loads the book into the form`() = runTest {
+        val state = viewModel(BOOK_ID).uiState.value
+
+        assertTrue(state.isEditing)
+        assertFalse(state.isLoading)
+        assertEquals("Dune", state.bookInProgressItem.name)
+        assertEquals("Frank Herbert", state.bookInProgressItem.author)
+        assertEquals("600", state.bookInProgressItem.totalPages)
+        assertEquals("/covers/dune.jpg", state.bookInProgressItem.coverPath)
+        assertEquals(book.genre, state.bookInProgressItem.genre)
+    }
+
+    @Test
+    fun `saving an edit keeps the book id and its other fields`() = runTest {
+        val saved = slot<BookData>()
+        coEvery { bookRepository.saveBook(capture(saved), any()) } returns Unit
+        val viewModel = viewModel(BOOK_ID)
+
+        viewModel.onAction(BookInProgressUIAction.OnTitleChanged("Dune Messiah "))
+        viewModel.onAction(BookInProgressUIAction.OnAuthorChanged("F. Herbert"))
+        viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
+
+        assertEquals(
+            book.copy(title = "Dune Messiah", author = "F. Herbert"),
+            saved.captured,
+        )
+        verify { navigation.goBack() }
+    }
+
+    @Test
+    fun `lowering the page count below the current page clamps the progress`() = runTest {
+        val saved = slot<BookData>()
+        coEvery { bookRepository.saveBook(capture(saved), any()) } returns Unit
+        val viewModel = viewModel(BOOK_ID)
+
+        viewModel.onAction(BookInProgressUIAction.OnPageChanged("200"))
+        viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
+
+        assertEquals(200L, saved.captured.totalPages)
+        assertEquals(200L, saved.captured.currentPage)
+    }
+
+    @Test
+    fun `a new cover is passed to the repository`() = runTest {
+        val uri = mockk<Uri>()
+        mockkStatic(Uri::class)
+        every { Uri.parse(any()) } returns uri
+        try {
+            val viewModel = viewModel(BOOK_ID)
+
+            viewModel.onAction(BookInProgressUIAction.OnCoverSelected(uri))
+            viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
+
+            coVerify { bookRepository.saveBook(book, uri) }
+        } finally {
+            unmockkStatic(Uri::class)
+        }
+    }
+
+    @Test
+    fun `an invalid edit is not saved`() = runTest {
+        val viewModel = viewModel(BOOK_ID)
+
+        viewModel.onAction(BookInProgressUIAction.OnTitleChanged(""))
+        viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
+
+        assertTrue(viewModel.uiState.value.validationErrors.isNotEmpty())
+        coVerify(exactly = 0) { bookRepository.saveBook(any(), any()) }
+    }
+
+    @Test
+    fun `a missing book is never saved as a new one`() = runTest {
+        coEvery { bookRepository.getBookById(BOOK_ID) } returns null
+        val viewModel = viewModel(BOOK_ID)
+
+        viewModel.onAction(BookInProgressUIAction.OnTitleChanged("Dune"))
+        viewModel.onAction(BookInProgressUIAction.OnAuthorChanged("Frank Herbert"))
+        viewModel.onAction(BookInProgressUIAction.OnPageChanged("600"))
+        viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
+
+        coVerify(exactly = 0) { bookRepository.saveBook(any(), any()) }
+    }
+
+    @Test
+    fun `adding a book creates a new reading book`() = runTest {
+        val saved = slot<BookData>()
+        coEvery { bookRepository.saveBook(capture(saved), any()) } returns Unit
+        val viewModel = viewModel(null)
+
+        assertFalse(viewModel.uiState.value.isEditing)
+        viewModel.onAction(BookInProgressUIAction.OnTitleChanged("Dune"))
+        viewModel.onAction(BookInProgressUIAction.OnAuthorChanged("Frank Herbert"))
+        viewModel.onAction(BookInProgressUIAction.OnPageChanged("600"))
+        viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
+
+        assertTrue(saved.captured.id != BOOK_ID)
+        assertEquals(ReadingStatus.READING, saved.captured.status)
+        coVerify(exactly = 0) { bookRepository.getBookById(any()) }
+    }
+
+    private fun viewModel(bookId: String?) =
+        BookInProgressViewModel(bookId, navigation, bookRepository, logger)
+
+    private companion object {
+        const val BOOK_ID = "book-1"
+    }
+}

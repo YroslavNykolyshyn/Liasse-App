@@ -6,6 +6,8 @@ import com.liasse.mobile.model.ReadingStatus
 
 data class BookInProgressState(
     val bookInProgressItem: BookInProgressItem = BookInProgressItem(),
+    val isEditing: Boolean = false,
+    val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val validationErrors: Set<BookValidationError> = emptySet(),
     val isGenreSheetVisible: Boolean = false,
@@ -15,7 +17,7 @@ data class BookInProgressItem(
     val coverPath: String? = "",
     val name: String = "",
     val author: String = "",
-    val currentPage: Int = 0,
+    val currentPage: Long = 0,
     val totalPages: String = "",
     val bookStatus: ReadingStatus = ReadingStatus.READING,
     val selectedCoverUri: String? = null,
