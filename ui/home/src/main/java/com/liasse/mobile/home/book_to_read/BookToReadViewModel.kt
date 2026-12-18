@@ -11,24 +11,70 @@ import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.sharedapp.logger.ILogger
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 import java.util.UUID
-import javax.inject.Inject
 
-@HiltViewModel
-class BookToReadViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = BookToReadViewModel.Factory::class)
+class BookToReadViewModel @AssistedInject constructor(
+    @Assisted private val bookId: String?,
     private val navigation: INavigation,
     private val bookRepository: IBookRepository,
+    private val logger: ILogger,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(BookToReadState())
+    private val _uiState = MutableStateFlow(BookToReadState(isEditing = bookId != null))
     val uiState: StateFlow<BookToReadState> = _uiState.asStateFlow()
 
     val genres: StateFlow<List<BookGenre>> = bookRepository.genres
+
+    private var originalBook: BookData? = null
+
+    @AssistedFactory
+    interface Factory {
+        fun create(bookId: String?): BookToReadViewModel
+    }
+
+    init {
+        bookId?.let(::loadBook)
+    }
+
+    private fun loadBook(id: String) {
+        viewModelScope.launch {
+            update { copy(isLoading = true) }
+            try {
+                val book = bookRepository.getBookById(id)
+                originalBook = book
+                update {
+                    copy(
+                        isLoading = false,
+                        bookToReadItem = book?.let {
+                            BookToReadItem(
+                                coverPath = it.coverPath,
+                                name = it.title,
+                                author = it.author,
+                                totalPages = it.totalPages?.toString().orEmpty(),
+                                genre = it.genre,
+                            )
+                        } ?: bookToReadItem,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.e(TAG, "Failed to load book $id", e)
+                update { copy(isLoading = false) }
+            }
+        }
+    }
 
     fun onAction(action: BookToReadUIAction) {
         when (action) {
@@ -48,7 +94,7 @@ class BookToReadViewModel @Inject constructor(
             }
 
             BookToReadUIAction.OnSaveClicked -> {
-                saveBookInProgress()
+                saveBookToRead()
             }
 
             is BookToReadUIAction.OnTitleChanged -> {
@@ -80,7 +126,10 @@ class BookToReadViewModel @Inject constructor(
         }
     }
 
-    private fun saveBookInProgress() {
+    private fun saveBookToRead() {
+        val state = _uiState.value
+        if (state.isSaving || state.isLoading) return
+        if (bookId != null && originalBook == null) return
         val item = _uiState.value.bookToReadItem
 
         val validation = BookValidator.validate(
@@ -96,19 +145,35 @@ class BookToReadViewModel @Inject constructor(
             return
         }
 
+        val book = originalBook?.copy(
+            title = item.name.trim(),
+            author = item.author.trim(),
+            totalPages = item.totalPages.toLongOrNull(),
+            genre = item.genre,
+        ) ?: BookData(
+            id = UUID.randomUUID().toString(),
+            title = item.name.trim(),
+            author = item.author.trim(),
+            status = ReadingStatus.TO_READ,
+            totalPages = item.totalPages.toLongOrNull(),
+            genre = item.genre,
+        )
+
         viewModelScope.launch {
-            bookRepository.saveBook(
-                book = BookData(
-                    id = UUID.randomUUID().toString(),
-                    title = item.name.trim(),
-                    author = item.author.trim(),
-                    status = ReadingStatus.TO_READ,
-                    totalPages = item.totalPages.toLongOrNull(),
-                    genre = item.genre,
-                ),
-                selectedCoverUri = item.selectedCoverUri?.let(Uri::parse),
-            )
-            navigation.goBack()
+            update { copy(isSaving = true) }
+            try {
+                bookRepository.saveBook(
+                    book = book,
+                    selectedCoverUri = item.selectedCoverUri?.let(Uri::parse),
+                )
+                navigation.goBack()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.e(TAG, "Failed to save book ${book.id}", e)
+            } finally {
+                update { copy(isSaving = false) }
+            }
         }
     }
 
@@ -184,5 +249,9 @@ class BookToReadViewModel @Inject constructor(
         update {
             copy(bookToReadItem = bookToReadItem.transform())
         }
+    }
+
+    companion object {
+        private const val TAG = "BookToReadViewModel"
     }
 }

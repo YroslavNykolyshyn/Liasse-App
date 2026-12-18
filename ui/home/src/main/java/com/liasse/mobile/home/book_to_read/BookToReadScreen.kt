@@ -49,6 +49,7 @@ import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.CameraImageProvider.createImageUri
 import com.liasse.mobile.core.utils.getErrorMessage
 import com.liasse.mobile.core.widgets.AppBottomBarButton
+import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppGenreInput
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
 import com.liasse.mobile.core.widgets.AppNumberInput
@@ -102,7 +103,7 @@ fun BookToReadScreen(
         modifier = Modifier.imePadding(),
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.add_book_to_read),
+                title = stringResource(if (state.isEditing) R.string.edit_book else R.string.add_book_to_read),
                 onAction = {
                     onAction(BookToReadUIAction.OnBackClicked)
                 },
@@ -139,6 +140,11 @@ fun BookToReadScreen(
             )
         }
     ) { paddingValues ->
+        if (state.isLoading) {
+            AppCircularLoadingIndicator()
+            return@Scaffold
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -159,9 +165,11 @@ fun BookToReadScreen(
                     AppTheme.dimensions.paddingBig,
                 ),
             ) {
-                AppScanIsbnCard(
-                    onClick = { onAction(BookToReadUIAction.OnScanIsbnClicked) },
-                )
+                if (!state.isEditing) {
+                    AppScanIsbnCard(
+                        onClick = { onAction(BookToReadUIAction.OnScanIsbnClicked) },
+                    )
+                }
 
                 // Cover
                 Row(
@@ -176,9 +184,10 @@ fun BookToReadScreen(
                             .clickable(onClick = { showImageSourceSheet = true }),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (!item.selectedCoverUri.isNullOrBlank()) {
+                        val coverModel = item.selectedCoverUri ?: item.coverPath
+                        if (!coverModel.isNullOrBlank()) {
                             AsyncImage(
-                                model = item.selectedCoverUri,
+                                model = coverModel,
                                 contentDescription = "Book cover",
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop,

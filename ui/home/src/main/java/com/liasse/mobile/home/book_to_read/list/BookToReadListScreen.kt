@@ -90,7 +90,7 @@ fun BookToReadListScreen(
                         modifier = cardModifier,
                         book = book,
                         onClick = {
-                            // No action needed
+                            onAction(BookToReadListUIAction.OnEditBookToRead(book.id))
                         },
                     )
                 }

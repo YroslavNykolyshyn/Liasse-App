@@ -5,9 +5,11 @@ import com.liasse.mobile.model.BookData
 sealed interface HomeUIAction {
     data object OnAddBookInProgress : HomeUIAction
     data class OnFinishBookInProgress(val id: String) : HomeUIAction
+    data class OnEditBookInProgress(val id: String) : HomeUIAction
     data class OnCurrentPageChanged(val value: Long) : HomeUIAction
     data object OnAddBookToRead : HomeUIAction
     data object OnViewAllBooks : HomeUIAction
+    data class OnEditBookToRead(val id: String) : HomeUIAction
     data class OnDeleteBookToRead(val book: BookData) : HomeUIAction
     data object OnPickFromShelf : HomeUIAction
     data object OnDismissShelfPicker : HomeUIAction

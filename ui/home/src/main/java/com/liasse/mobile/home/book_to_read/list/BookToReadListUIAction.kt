@@ -10,6 +10,7 @@ sealed interface BookToReadListUIAction {
 
     data object OnAddRecommendationBook : BookToReadListUIAction
     data class OnDeleteBookToRead(val book: BookData) : BookToReadListUIAction
+    data class OnEditBookToRead(val id: String) : BookToReadListUIAction
     data object OnDismissRecommendations : BookToReadListUIAction
     data object OnSearchRecommendations : BookToReadListUIAction
     data class OnRecommendedBookPicked(val book: RecommendedBook) : BookToReadListUIAction

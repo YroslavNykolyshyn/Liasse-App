@@ -11,7 +11,13 @@ data object Home: NavKey
 data object AddBookInProgress: NavKey
 
 @Serializable
+data class EditBookInProgress(val bookId: String) : NavKey
+
+@Serializable
 data object AddBookToRead: NavKey
+
+@Serializable
+data class EditBookToRead(val bookId: String) : NavKey
 
 @Serializable
 data class FinishBook(val bookId: String) : NavKey

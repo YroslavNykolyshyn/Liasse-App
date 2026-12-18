@@ -6,6 +6,7 @@
     <string name="add_book_in_progress">Add Book In Progress</string>
     <string name="finish_book_in_progress">Finish Book In Progress</string>
     <string name="add_book_to_read">Add Book To Read</string>
+    <string name="edit_book">Edit book</string>
 
     <!-- Scan ISBN -->
     <string name="scan_isbn_title">Scan ISBN barcode</string>

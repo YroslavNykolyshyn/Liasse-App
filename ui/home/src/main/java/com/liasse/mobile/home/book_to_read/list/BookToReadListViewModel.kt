@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.AddBookToRead
+import com.liasse.mobile.core.navigation.EditBookToRead
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
@@ -63,6 +64,10 @@ class BookToReadListViewModel @Inject constructor(
 
             BookToReadListUIAction.OnAddBookToRead -> {
                 navigation.goTo(AddBookToRead)
+            }
+
+            is BookToReadListUIAction.OnEditBookToRead -> {
+                navigation.goTo(EditBookToRead(action.id))
             }
 
             is BookToReadListUIAction.OnDeleteBookToRead -> {
