@@ -18,6 +18,10 @@ one counter, so it is the number after the most recent one:
 
 Add 1 to that. The description is lowercase words joined with `_`, and is optional.
 
+**For Claude:** every branch you create starts from the latest `develop` and is named
+`feature/LA-<pr number>_<short_description>` or `bugfix/LA-<pr number>_<short_description>`.
+Never create `claude/...` or `chore/...` branches. Commit and push your work to that new branch.
+
 ## Create a branch
 
     git fetch origin
