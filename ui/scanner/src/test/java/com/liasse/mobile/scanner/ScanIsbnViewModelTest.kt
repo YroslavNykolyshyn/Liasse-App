@@ -6,7 +6,6 @@ import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.isbn.IsbnBook
-import com.liasse.mobile.model.isbn.IsbnBookSource
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.repository.isbn.IIsbnBookRepository
 import com.liasse.mobile.model.time.ITimeSource
@@ -277,7 +276,6 @@ class ScanIsbnViewModelTest {
         isbn10 = null,
         coverUrl = "https://cover",
         pageCount = pageCount,
-        source = IsbnBookSource.GOOGLE_BOOKS,
     )
 
     private companion object {

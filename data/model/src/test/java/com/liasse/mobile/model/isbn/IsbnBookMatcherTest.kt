@@ -71,6 +71,5 @@ class IsbnBookMatcherTest {
         isbn10 = isbn10,
         coverUrl = coverUrl,
         pageCount = null,
-        source = IsbnBookSource.GOOGLE_BOOKS,
     )
 }

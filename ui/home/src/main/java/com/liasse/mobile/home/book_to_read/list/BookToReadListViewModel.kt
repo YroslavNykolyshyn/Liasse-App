@@ -146,7 +146,6 @@ class BookToReadListViewModel @Inject constructor(
                             books = books
                         )
                     }
-                    Log.d("Recs", "ui books=${books.size}")
                 }
                 .onFailure {
                     val offline = !networkMonitor.isOnline()

@@ -19,6 +19,7 @@ data class GoogleVolumeInfo(
     @SerializedName("publishedDate") val publishedDate: String? = null,
     @SerializedName("description") val description: String? = null,
     @SerializedName("pageCount") val pageCount: Int? = null,
+    @SerializedName("categories") val categories: List<String>? = null,
     @SerializedName("industryIdentifiers") val industryIdentifiers: List<GoogleIndustryIdentifier>? = null,
     @SerializedName("imageLinks") val imageLinks: GoogleImageLinks? = null,
 )
