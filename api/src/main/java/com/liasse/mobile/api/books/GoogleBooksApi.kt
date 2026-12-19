@@ -11,5 +11,6 @@ interface GoogleBooksApi {
         @Query("key") apiKey: String?,
         @Query("printType") printType: String = "books",
         @Query("maxResults") maxResults: Int = 20,
+        @Query("startIndex") startIndex: Int = 0,
     ): GoogleBooksResponse
 }

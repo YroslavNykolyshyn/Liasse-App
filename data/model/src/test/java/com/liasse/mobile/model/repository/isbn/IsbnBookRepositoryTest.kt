@@ -23,7 +23,7 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `Google Books match is returned`() = runTest {
-        coEvery { googleBooksApi.searchVolumes("isbn:9780306406157", "key", any(), any()) } returns
+        coEvery { googleBooksApi.searchVolumes("isbn:9780306406157", "key", any(), any(), any()) } returns
             googleResponse("9780306406157")
 
         val result = repository(apiKey = "key").findByIsbn(isbn).getOrThrow()
@@ -33,7 +33,7 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `empty result when Google Books has no suitable result`() = runTest {
-        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any()) } returns googleResponse("9791032305690")
+        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any(), any()) } returns googleResponse("9791032305690")
 
         val result = repository(apiKey = "key").findByIsbn(isbn)
 
@@ -42,7 +42,7 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `failure when Google Books fails`() = runTest {
-        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any()) } throws IOException("offline")
+        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any(), any()) } throws IOException("offline")
 
         val result = repository(apiKey = "key").findByIsbn(isbn)
 
@@ -51,12 +51,12 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `Google Books is asked without a key when none is configured`() = runTest {
-        coEvery { googleBooksApi.searchVolumes(any(), null, any(), any()) } returns googleResponse("9780306406157")
+        coEvery { googleBooksApi.searchVolumes(any(), null, any(), any(), any()) } returns googleResponse("9780306406157")
 
         val result = repository(apiKey = null).findByIsbn(isbn).getOrThrow()
 
         assertEquals(1, result.size)
-        coVerify { googleBooksApi.searchVolumes("isbn:9780306406157", null, any(), any()) }
+        coVerify { googleBooksApi.searchVolumes("isbn:9780306406157", null, any(), any(), any()) }
     }
 
     private fun repository(apiKey: String?) = IsbnBookRepository(
