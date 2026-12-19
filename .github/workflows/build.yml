@@ -52,8 +52,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Run Android Lint
-        run: ./gradlew lintDebug --continue
+      - name: Run Android Lint and ktlint
+        run: ./gradlew lintDebug ktlintCheck --continue
 
       - name: Upload lint reports
         if: always()
@@ -63,4 +63,5 @@ jobs:
           path: |
             **/build/reports/lint-results-*.html
             **/build/reports/lint-results-*.xml
+            **/build/reports/ktlint/
           retention-days: 7
