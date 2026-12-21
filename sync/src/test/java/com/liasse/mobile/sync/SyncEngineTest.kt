@@ -372,6 +372,58 @@ class SyncEngineTest {
     }
 
     @Test
+    fun twoDevices_genresThatDifferOnlyInCase_endUpAsOneGenre() = runBlocking {
+        val other = otherDevice()
+        try {
+            dao.insertBookEnsuringGenre(book("b1"), genre("a-sci-fi", "sci-fi"), now = 100)
+            other.db.bookDao().insertBookEnsuringGenre(book("b2"), genre("b-sci-fi", "Sci-Fi"), now = 100)
+
+            repeat(2) {
+                engine.sync()
+                other.engine.sync()
+            }
+
+            for (device in listOf(db, other.db)) {
+                assertEquals(listOf("a-sci-fi"), liveGenreIdsNamed(device, "sci-fi"))
+                assertEquals("a-sci-fi", device.bookDao().getBookEntity("b1")?.genreId)
+                assertEquals("a-sci-fi", device.bookDao().getBookEntity("b2")?.genreId)
+            }
+            assertEquals(listOf("a-sci-fi"), liveRemoteGenreIdsNamed("sci-fi"))
+        } finally {
+            other.db.close()
+        }
+    }
+
+    @Test
+    fun twoDevices_syncedGenreRenamedToANameTakenInAnotherCase_isMergedOnBothDevices() = runBlocking {
+        val other = otherDevice()
+        try {
+            dao.insertBookEnsuringGenre(book("b1"), genre("g1", "Poetry"), now = 100)
+            engine.sync()
+            other.engine.sync()
+            other.db.bookDao().insertBookEnsuringGenre(book("b2"), genre("g2", "drama"), now = 200)
+            other.engine.sync()
+
+            dao.renameGenre("g1", "Drama", now = 300)
+            repeat(2) {
+                engine.sync()
+                other.engine.sync()
+            }
+
+            for (device in listOf(db, other.db)) {
+                assertNull(device.syncDao().getGenre("g1"))
+                assertEquals(listOf("g2"), liveGenreIdsNamed(device, "drama"))
+                assertEquals("g2", device.bookDao().getBookEntity("b1")?.genreId)
+                assertEquals("g2", device.bookDao().getBookEntity("b2")?.genreId)
+            }
+            assertNotNull(remote.genres["g1"]?.deletedAt)
+            assertEquals(listOf("g2"), liveRemoteGenreIdsNamed("drama"))
+        } finally {
+            other.db.close()
+        }
+    }
+
+    @Test
     fun pull_pagesThroughManyRowsWithTheSameTimestamp() = runBlocking {
         engine.pageSize = 3
         val stamp = remote.nextTimestamp()
@@ -588,6 +640,32 @@ class SyncEngineTest {
         val dir = File(RuntimeEnvironment.getApplication().filesDir, "covers").apply { mkdirs() }
         return File(dir, name)
     }
+
+    private class Device(val db: BookDatabase, val engine: SyncEngine)
+
+    private fun otherDevice(): Device {
+        val context = RuntimeEnvironment.getApplication()
+        val otherDb = Room.inMemoryDatabaseBuilder(context, BookDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        val otherEngine = SyncEngine(
+            db = otherDb,
+            syncDao = otherDb.syncDao(),
+            remote = remote,
+            coverStorage = BookCoverStorage(context, CoverEncoder()),
+            clock = clock,
+            log = SyncLogger(LogcatLogger()),
+        )
+        return Device(otherDb, otherEngine)
+    }
+
+    private fun liveRemoteGenreIdsNamed(name: String): List<String> =
+        remote.genres.values.filter { it.deletedAt == null && it.name.equals(name, ignoreCase = true) }.map { it.id }
+
+    private fun liveGenreIdsNamed(device: BookDatabase, name: String): List<String> =
+        device.query("SELECT id FROM book_genres WHERE name = ? AND deletedAt IS NULL", arrayOf(name)).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
+        }
 
     private suspend fun localBook(id: String): BookEntity = requireNotNull(dao.getBookEntity(id))
 

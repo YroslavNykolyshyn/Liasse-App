@@ -52,11 +52,10 @@ class SupabaseSyncDataSource @Inject constructor(
     override suspend fun findGenreByName(name: String): RemoteGenre? = postgrest(rejectsRows = false) {
         client.get().from(GENRES).select {
             filter {
-                eq("name", name)
+                ilike("name", likeEscaped(name))
                 exact("deleted_at", null)
             }
-            limit(1)
-        }.decodeSingleOrNull()
+        }.decodeList<RemoteGenre>().firstOrNull { it.name.equals(name, ignoreCase = true) }
     }
 
     override suspend fun uploadCover(objectPath: String, bytes: ByteArray) {
@@ -158,3 +157,5 @@ class SupabaseSyncDataSource @Inject constructor(
 
 internal fun isRefusedObjectStatus(statusCode: Int): Boolean =
     statusCode in 400..499 && statusCode != 401 && statusCode != 403
+
+internal fun likeEscaped(text: String): String = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

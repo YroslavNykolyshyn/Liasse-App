@@ -40,7 +40,10 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
         val stamp = nextTimestamp()
         for (row in rows) {
             val clash = genres.values.any {
-                it.id != row.id && it.name == row.name && it.deletedAt == null && row.deletedAt == null
+                it.id != row.id &&
+                    it.name.equals(row.name, ignoreCase = true) &&
+                    it.deletedAt == null &&
+                    row.deletedAt == null
             }
             if (clash) throw rejected("23505")
         }
@@ -91,7 +94,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     override suspend fun sessionsByIds(ids: Collection<String>) = ids.mapNotNull { sessions[it] }
 
     override suspend fun findGenreByName(name: String) =
-        genres.values.firstOrNull { it.name == name && it.deletedAt == null }
+        genres.values.firstOrNull { it.name.equals(name, ignoreCase = true) && it.deletedAt == null }
 
     val covers = mutableMapOf<String, ByteArray>()
 
