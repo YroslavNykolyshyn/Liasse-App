@@ -37,7 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.widgets.AppActionButton
@@ -90,11 +89,11 @@ fun BookToReadListScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(AppTheme.dimensions.paddingTiny))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
                 ) {
                     AppActionButton(
                         modifier = Modifier.weight(1f),
@@ -157,8 +156,12 @@ fun RecommendationSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .imePadding(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(
+                start = AppTheme.dimensions.paddingMedium,
+                end = AppTheme.dimensions.paddingMedium,
+                bottom = AppTheme.dimensions.paddingBig,
+            ),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
         ) {
             item {
                 Text(
@@ -180,8 +183,8 @@ fun RecommendationSheet(
 
             item {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
+                    verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
                 ) {
                     (BookGenres.predefined + customSelected).forEach { genre ->
                         val selected = bookToReadState.selectedGenres.any { it.id == genre.id }
@@ -235,7 +238,7 @@ fun RecommendationSheet(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
+                            .padding(AppTheme.dimensions.paddingBig),
                         Alignment.Center,
                     ) {
                         CircularProgressIndicator()
@@ -267,17 +270,20 @@ private fun RecommendedBookRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusExtraSmall))
             .clickable(onClick = onClick)
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(AppTheme.dimensions.paddingSmall),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
     ) {
         AppBookCover(
             coverPath = book.coverUrl,
             title = book.title,
-            modifier = Modifier.size(width = 56.dp, height = 84.dp),
+            modifier = Modifier.size(AppTheme.dimensions.coverSizeTiny),
         )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingTinyExtra),
+        ) {
             Text(
                 book.title,
                 style = MaterialTheme.typography.titleMedium,

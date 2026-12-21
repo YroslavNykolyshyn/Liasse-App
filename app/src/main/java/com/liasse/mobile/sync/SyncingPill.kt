@@ -24,8 +24,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.R
+import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.MaterialAppTheme
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -72,18 +72,18 @@ fun SyncingPill(
     ) {
         Row(
             modifier = Modifier
-                .shadow(6.dp, CircleShape)
+                .shadow(AppTheme.dimensions.elevationSmall, CircleShape)
                 .background(colors.bottomBarBackground, CircleShape)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = AppTheme.dimensions.paddingMedium, vertical = AppTheme.dimensions.paddingSmall)
                 .semantics { liveRegion = LiveRegionMode.Polite },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(AppTheme.dimensions.iconSizeMini),
                 color = colors.primary,
-                strokeWidth = 2.dp,
+                strokeWidth = AppTheme.dimensions.borderWidthThick,
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(AppTheme.dimensions.paddingSmall))
             Text(
                 text = stringResource(R.string.sync_in_progress),
                 color = colors.primary,
@@ -97,6 +97,6 @@ fun SyncingPill(
 @Composable
 private fun SyncingPillPreview() {
     MaterialAppTheme {
-        SyncingPill(visible = true, modifier = Modifier.padding(16.dp))
+        SyncingPill(visible = true, modifier = Modifier.padding(AppTheme.dimensions.paddingMedium))
     }
 }

@@ -16,8 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.R
+import com.liasse.mobile.core.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,17 +33,17 @@ fun AppModalBottomSheet(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
             scrimColor = Color.Black.copy(alpha = 0.32f),
-            tonalElevation = 0.dp,
+            tonalElevation = AppTheme.dimensions.elevationNone,
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 24.dp),
+                    .padding(bottom = AppTheme.dimensions.paddingBig),
             ) {
                 Text(
                     text = stringResource(R.string.add_book_cover),
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = AppTheme.dimensions.paddingMedium),
                 )
 
                 ListItem(

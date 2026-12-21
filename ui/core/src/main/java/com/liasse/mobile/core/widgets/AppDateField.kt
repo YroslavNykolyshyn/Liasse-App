@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 
 @Composable
@@ -32,17 +31,17 @@ fun AppDateField(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(AppTheme.dimensions.inputHeight)
                 .clickable(enabled = enabled, onClick = onClick),
             shape = MaterialTheme.shapes.small,
             border = BorderStroke(
-                width = 1.dp,
+                width = AppTheme.dimensions.dividerSize,
                 color = AppTheme.colors.border,
             ),
             color = AppTheme.colors.inputBackground,
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp),
+                modifier = Modifier.padding(horizontal = AppTheme.dimensions.paddingExtraSmall),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(

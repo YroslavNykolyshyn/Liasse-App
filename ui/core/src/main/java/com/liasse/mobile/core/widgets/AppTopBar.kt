@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 
@@ -37,18 +36,18 @@ fun AppTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(AppTheme.dimensions.topBarHeight)
             .background(AppTheme.colors.inputBackground)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = AppTheme.dimensions.paddingExtraMedium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingRegular),
     ) {
         IconButton(
             onClick = onAction,
             modifier = Modifier
-                .size(44.dp)
+                .size(AppTheme.dimensions.topBarButtonSize)
                 .border(
-                    width = 1.dp,
+                    width = AppTheme.dimensions.dividerSize,
                     color = AppTheme.colors.border,
                     shape = CircleShape,
                 ),
@@ -73,7 +72,7 @@ fun AppTopBar(
             IconButton(
                 modifier = Modifier
                     .border(
-                        width = 1.dp,
+                        width = AppTheme.dimensions.dividerSize,
                         color = AppTheme.colors.border,
                         shape = CircleShape,
                     ),

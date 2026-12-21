@@ -43,7 +43,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
@@ -195,13 +194,13 @@ fun BookInProgressScreen(
 
                 // Cover
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(22.dp),
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingWide),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(width = 100.dp, height = 136.dp)
-                            .clip(RoundedCornerShape(4.dp))
+                            .size(AppTheme.dimensions.coverSizeEditor)
+                            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusTiny))
                             .background(colors.accent)
                             .clickable(onClick = { showImageSourceSheet = true }),
                         contentAlignment = Alignment.Center,
@@ -225,7 +224,7 @@ fun BookInProgressScreen(
                     }
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
                     ) {
                         Text(
                             text = stringResource(R.string.book_cover_headline),

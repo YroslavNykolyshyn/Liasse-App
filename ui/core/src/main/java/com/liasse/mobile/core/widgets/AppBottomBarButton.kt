@@ -23,7 +23,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
@@ -42,7 +41,7 @@ fun AppBottomBarButton(
                 .fillMaxWidth()
                 .padding(horizontal = AppTheme.dimensions.paddingExtraSmall),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
         ) {
             Button(
                 onClick = {
@@ -50,8 +49,8 @@ fun AppBottomBarButton(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(17.dp),
+                    .height(AppTheme.dimensions.buttonHeight),
+                shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusInput),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colors.primary,
                     contentColor = Color.White,
@@ -62,7 +61,7 @@ fun AppBottomBarButton(
                     imageVector = Icons.Default.Add,
                     contentDescription = null,
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(AppTheme.dimensions.paddingNarrow))
                 Text(
                     text = stringResource(R.string.save_book),
                     fontWeight = FontWeight.Medium,

@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.getErrorMessage
@@ -123,7 +122,7 @@ internal fun ConfirmAddBookSheet(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 64.dp),
+                        .heightIn(min = AppTheme.dimensions.buttonHeightMedium),
                     contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator(color = AppTheme.colors.primary)

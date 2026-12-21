@@ -33,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
@@ -107,13 +106,13 @@ fun BookContentLayout(
 
             // Cover
             Row(
-                horizontalArrangement = Arrangement.spacedBy(22.dp),
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingWide),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     modifier = Modifier
-                        .size(width = 100.dp, height = 136.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .size(AppTheme.dimensions.coverSizeEditor)
+                        .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusTiny))
                         .background(colors.accent)
                         .then(
                             if (isEditable) {
@@ -144,7 +143,7 @@ fun BookContentLayout(
                 if (isEditable) {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
                     ) {
                         Text(
                             text = stringResource(CoreR.string.book_cover_headline),
@@ -162,11 +161,11 @@ fun BookContentLayout(
                 } else {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Star,
@@ -185,7 +184,7 @@ fun BookContentLayout(
                         if (isFavorite) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Favorite,
@@ -287,7 +286,7 @@ fun BookContentLayout(
                     placeholder = stringResource(CoreR.string.book_summary_placeholder),
                     singleLine = false,
                     minLines = 3,
-                    height = 114.dp,
+                    height = AppTheme.dimensions.summaryInputHeight,
                     onAction = {
                         onSummaryChanged(it)
                     },
@@ -303,7 +302,7 @@ fun BookContentLayout(
                     placeholder = stringResource(CoreR.string.book_note_placeholder),
                     singleLine = false,
                     minLines = 2,
-                    height = 82.dp,
+                    height = AppTheme.dimensions.noteInputHeight,
                     onAction = {
                         onNoteChanged(it)
                     },

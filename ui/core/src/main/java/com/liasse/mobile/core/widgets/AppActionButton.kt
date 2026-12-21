@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 
 sealed interface ButtonStyle {
@@ -54,7 +53,7 @@ fun AppActionButton(
     }
 
     val border = when (style) {
-        ButtonStyle.White -> BorderStroke(1.dp, AppTheme.colors.primary)
+        ButtonStyle.White -> BorderStroke(AppTheme.dimensions.dividerSize, AppTheme.colors.primary)
 
         ButtonStyle.Primary,
         ButtonStyle.Surface,
@@ -63,14 +62,14 @@ fun AppActionButton(
 
     Row(
         modifier = modifier
-            .heightIn(min = 64.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .heightIn(min = AppTheme.dimensions.buttonHeightMedium)
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusLarge))
             .background(backgroundColor)
             .then(
                 if (border != null) {
                     Modifier.border(
                         border = border,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusLarge),
                     )
                 } else {
                     Modifier
@@ -80,7 +79,7 @@ fun AppActionButton(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = AppTheme.dimensions.paddingMedium, vertical = AppTheme.dimensions.paddingRegular),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -91,7 +90,7 @@ fun AppActionButton(
                 tint = contentColor,
             )
 
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(AppTheme.dimensions.paddingSmall))
         }
 
         Text(

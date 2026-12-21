@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.scanner.IsbnBookUiModel
@@ -62,7 +61,7 @@ internal fun IsbnBookCover(
         author = book.authors,
         contentDescription = stringResource(R.string.scan_isbn_cover_description, book.title),
         shape = RoundedCornerShape(AppTheme.dimensions.paddingTiny),
-        modifier = modifier.size(width = 72.dp, height = 104.dp),
+        modifier = modifier.size(AppTheme.dimensions.coverSizeIsbnResult),
     )
 }
 

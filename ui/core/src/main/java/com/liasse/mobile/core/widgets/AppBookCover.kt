@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
@@ -44,7 +43,7 @@ fun AppBookCover(
     modifier: Modifier = Modifier,
     author: String? = null,
     contentDescription: String? = null,
-    shape: Shape = RoundedCornerShape(6.dp),
+    shape: Shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusCover),
 ) {
     Box(modifier = modifier.clip(shape)) {
         GeneratedBookCover(
@@ -93,7 +92,7 @@ private fun GeneratedBookCover(
             )
             Box(
                 modifier = Modifier
-                    .width(1.dp)
+                    .width(AppTheme.dimensions.dividerSize)
                     .fillMaxHeight()
                     .background(Color.White.copy(alpha = 0.18f)),
             )
@@ -130,7 +129,7 @@ private fun GeneratedBookCover(
             }
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (!author.isNullOrBlank() && coverWidth >= 72.dp) {
+                if (!author.isNullOrBlank() && coverWidth >= AppTheme.dimensions.coverAuthorMinWidth) {
                     Text(
                         text = author.uppercase(),
                         color = ink.copy(alpha = 0.8f),
@@ -152,7 +151,7 @@ private fun CoverRule(color: Color) {
     Box(
         modifier = Modifier
             .fillMaxWidth(0.6f)
-            .height(1.dp)
+            .height(AppTheme.dimensions.dividerSize)
             .background(color.copy(alpha = 0.7f)),
     )
 }
@@ -161,22 +160,22 @@ private fun CoverRule(color: Color) {
 @Composable
 private fun AppBookCoverPreview() {
     MaterialAppTheme {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall)) {
             AppBookCover(
                 coverPath = null,
                 title = "The Name of the Wind",
                 author = "Patrick Rothfuss",
-                modifier = Modifier.size(width = 116.dp, height = 164.dp),
+                modifier = Modifier.size(AppTheme.dimensions.coverSizeLarge),
             )
             AppBookCover(
                 coverPath = null,
                 title = "Dune",
-                modifier = Modifier.size(width = 64.dp, height = 98.dp),
+                modifier = Modifier.size(AppTheme.dimensions.coverSizeSmall),
             )
             AppBookCover(
                 coverPath = null,
                 title = "",
-                modifier = Modifier.size(width = 56.dp, height = 84.dp),
+                modifier = Modifier.size(AppTheme.dimensions.coverSizeTiny),
             )
         }
     }

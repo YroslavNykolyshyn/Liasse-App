@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 
 @Composable
@@ -28,7 +27,7 @@ fun AppGenreInput(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
     ) {
         Text(
             text = label,
@@ -57,7 +56,7 @@ fun AppGenreInput(
                     tint = AppTheme.colors.secondary,
                 )
             },
-            shape = RoundedCornerShape(17.dp),
+            shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusInput),
             colors = OutlinedTextFieldDefaults.colors(
                 disabledTextColor = AppTheme.colors.textPrimary,
                 disabledContainerColor = AppTheme.colors.inputBackground,

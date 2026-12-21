@@ -56,7 +56,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.DMSerifDisplay
@@ -104,7 +103,7 @@ fun HomeScreen(
                 horizontal = AppTheme.dimensions.paddingBig,
                 vertical = AppTheme.dimensions.paddingBig,
             ).plusBottomBar(),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingBig),
         ) {
             item {
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -174,7 +173,7 @@ fun HomeScreen(
                             ),
                         )
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(AppTheme.dimensions.paddingExtraSmall))
 
                         if (uiState.booksToRead.isNotEmpty()) {
                             Text(
@@ -192,7 +191,7 @@ fun HomeScreen(
                             onClick = {
                                 onAction(HomeUIAction.OnViewAllBooks)
                             },
-                            contentPadding = PaddingValues(0.dp),
+                            contentPadding = PaddingValues(AppTheme.dimensions.emptyPadding),
                         ) {
                             Text(
                                 text = stringResource(R.string.home_view_all),
@@ -200,7 +199,7 @@ fun HomeScreen(
                                 color = colors.primary,
                             )
 
-                            Spacer(modifier = Modifier.width(4.dp))
+                            Spacer(modifier = Modifier.width(AppTheme.dimensions.paddingTiny))
 
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -310,7 +309,7 @@ private fun BookInProgressItem(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusExtraLarge))
             .background(colors.surfaceVariant)
             .animateContentSize(
                 animationSpec = spring(
@@ -318,23 +317,23 @@ private fun BookInProgressItem(
                     stiffness = Spring.StiffnessMediumLow,
                 ),
             )
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+            .padding(AppTheme.dimensions.paddingExtraMedium),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingBig),
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraMedium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppBookCover(
                 coverPath = book.coverPath,
                 title = book.title,
                 author = book.author,
-                modifier = Modifier.size(width = 116.dp, height = 164.dp),
+                modifier = Modifier.size(AppTheme.dimensions.coverSizeLarge),
             )
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -347,7 +346,7 @@ private fun BookInProgressItem(
 
                     IconButton(
                         onClick = onEditBook,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(AppTheme.dimensions.iconSizeTiny),
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Edit,
@@ -389,7 +388,7 @@ private fun BookInProgressItem(
         }
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -432,7 +431,7 @@ private fun BookInProgressItem(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
         ) {
             if (isFinishEnable && !isSessionActive) {
                 AppActionButton(
@@ -481,11 +480,11 @@ private fun SessionStatusRow(session: ReadingSession) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusSmall))
             .background(colors.surface)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = AppTheme.dimensions.paddingMedium, vertical = AppTheme.dimensions.paddingExtraSmall),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
     ) {
         Icon(
             imageVector = Icons.Default.Timer,
@@ -530,19 +529,19 @@ fun BookToReadUIItem(
             .clickable {
                 onClick()
             }
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(AppTheme.dimensions.paddingExtraSmall),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingRegular),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppBookCover(
             coverPath = book.coverPath,
             title = book.title,
             author = book.author,
-            modifier = Modifier.size(width = 64.dp, height = 98.dp),
+            modifier = Modifier.size(AppTheme.dimensions.coverSizeSmall),
         )
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMini),
         ) {
             Text(
                 text = book.title,
@@ -604,8 +603,12 @@ fun ShelfPickerSheet(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(
+                start = AppTheme.dimensions.paddingMedium,
+                end = AppTheme.dimensions.paddingMedium,
+                bottom = AppTheme.dimensions.paddingBig,
+            ),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
         ) {
             item {
                 Text(
@@ -639,17 +642,20 @@ private fun ShelfBookRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusExtraSmall))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(AppTheme.dimensions.paddingSmall),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
     ) {
         AppBookCover(
             coverPath = book.coverPath,
             title = book.title,
-            modifier = Modifier.size(width = 56.dp, height = 84.dp),
+            modifier = Modifier.size(AppTheme.dimensions.coverSizeTiny),
         )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingTinyExtra),
+        ) {
             Text(
                 book.title,
                 style = MaterialTheme.typography.titleMedium,
@@ -675,7 +681,7 @@ private fun ShelfBookRow(
 @Composable
 fun ReadingActionButtonPreview() {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
     ) {
         AppActionButton(
             text = stringResource(R.string.update_progress),

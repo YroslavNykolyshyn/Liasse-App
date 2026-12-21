@@ -65,7 +65,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.DMSerifDisplay
@@ -173,7 +172,7 @@ fun LibraryScreen(
                                 fontWeight = FontWeight.Bold,
                             )
 
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(AppTheme.dimensions.paddingExtraSmall))
 
                             Text(
                                 text = state.books.size.toString(),
@@ -227,20 +226,20 @@ private fun LibraryBookItem(
             .clickable {
                 onClick()
             }
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(AppTheme.dimensions.paddingExtraSmall),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingRegular),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppBookCover(
             coverPath = book.coverPath,
             title = book.title,
             author = book.author,
-            modifier = Modifier.size(width = 76.dp, height = 104.dp),
+            modifier = Modifier.size(AppTheme.dimensions.coverSizeLibrary),
         )
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMini),
         ) {
             Text(
                 text = book.title,
@@ -271,7 +270,7 @@ private fun LibraryBookItem(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Star,
@@ -306,7 +305,7 @@ fun LibraryToolbar(
     onAddBookClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusLarge)
     val textFieldState = rememberTextFieldState(query)
     val currentQuery by rememberUpdatedState(query)
     val currentOnQueryChange by rememberUpdatedState(onQueryChange)
@@ -326,17 +325,17 @@ fun LibraryToolbar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 56.dp)
+            .defaultMinSize(minHeight = AppTheme.dimensions.inputHeight)
             .background(
                 color = colors.bottomBarBackground,
                 shape = shape,
             )
             .border(
-                width = 1.dp,
+                width = AppTheme.dimensions.dividerSize,
                 color = colors.border,
                 shape = shape,
             )
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = AppTheme.dimensions.paddingExtraSmall, vertical = AppTheme.dimensions.paddingSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -349,7 +348,7 @@ fun LibraryToolbar(
             state = textFieldState,
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = AppTheme.dimensions.paddingExtraSmall),
             lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = colors.textPrimary,
@@ -423,25 +422,25 @@ private fun ToolbarActionButton(
 @Composable
 private fun EmptyBooksContent(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.padding(24.dp),
+        modifier = modifier.padding(AppTheme.dimensions.paddingBig),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = Icons.Default.SearchOff,
             contentDescription = null,
-            modifier = Modifier.size(72.dp),
+            modifier = Modifier.size(AppTheme.dimensions.iconSizeHuge),
             tint = MaterialTheme.colorScheme.primary,
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(AppTheme.dimensions.paddingMedium))
 
         Text(
             text = stringResource(R.string.library_empty_title),
             style = MaterialTheme.typography.titleLarge,
         )
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(AppTheme.dimensions.paddingSmall))
 
         Text(
             text = stringResource(R.string.library_search_empty_message),

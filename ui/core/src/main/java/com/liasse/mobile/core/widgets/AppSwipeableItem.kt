@@ -33,9 +33,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.liasse.mobile.core.R
+import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import kotlin.math.roundToInt
 
@@ -56,7 +56,7 @@ fun SwipeableBookItem(
     onEndAction: () -> Unit = {},
     content: @Composable (Modifier) -> Unit,
 ) {
-    val actionWidth = 80.dp
+    val actionWidth = AppTheme.dimensions.swipeActionWidth
     val actionWidthPx = with(LocalDensity.current) { actionWidth.toPx() }
 
     val minOffset = if (endAction != null) -actionWidthPx else 0f
@@ -74,7 +74,7 @@ fun SwipeableBookItem(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp)),
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusSmall)),
     ) {
         Box(modifier = Modifier.matchParentSize()) {
             if (startAction != null && animatedOffset > 0.5f) {
@@ -209,7 +209,7 @@ private fun SwipeActionButton(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(AppTheme.dimensions.iconSizeNormal),
             )
         }
     }
