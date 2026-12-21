@@ -408,8 +408,9 @@ class SyncEngineTest {
 
         engine.sync()
 
-        val coverPath = requireNotNull(localBook("b1").coverPath)
-        assertEquals("cover", File(coverPath).readText())
+        val coverName = requireNotNull(localBook("b1").coverPath)
+        assertEquals(File(coverName).name, coverName)
+        assertEquals("cover", storedCover(coverName).readText())
         assertFalse(localBook("b1").dirty)
     }
 
@@ -424,8 +425,8 @@ class SyncEngineTest {
         remote.books["b1"] = remoteBook("b1", clientUpdatedAt = 20, coverObjectPath = "user-a/b1/new.jpg")
         engine.sync()
 
-        assertFalse(File(oldPath).exists())
-        assertEquals("new", File(requireNotNull(localBook("b1").coverPath)).readText())
+        assertFalse(storedCover(oldPath).exists())
+        assertEquals("new", storedCover(requireNotNull(localBook("b1").coverPath)).readText())
     }
 
     @Test
@@ -438,6 +439,17 @@ class SyncEngineTest {
         engine.sync()
 
         assertNotNull(localBook("b1").coverPath)
+    }
+
+    @Test
+    fun push_coverStoredWithAnOldFullPath_isStillUploaded() = runBlocking {
+        val name = coverFile("cover".toByteArray())
+        dao.saveBook(book("b1").copy(coverPath = "/data/user/10/com.liasse.mobile/files/covers/$name"), now = 100)
+
+        engine.sync()
+
+        val objectPath = requireNotNull(localBook("b1").coverObjectPath)
+        assertEquals("cover", String(remote.covers.getValue(objectPath)))
     }
 
     @Test
@@ -466,9 +478,12 @@ class SyncEngineTest {
         assertTrue(remote.covers.isEmpty())
     }
 
-    private fun coverFile(bytes: ByteArray): String {
+    private fun coverFile(bytes: ByteArray): String =
+        storedCover("${UUID.randomUUID()}.jpg").apply { writeBytes(bytes) }.name
+
+    private fun storedCover(name: String): File {
         val dir = File(RuntimeEnvironment.getApplication().filesDir, "covers").apply { mkdirs() }
-        return File(dir, "${UUID.randomUUID()}.jpg").apply { writeBytes(bytes) }.absolutePath
+        return File(dir, name)
     }
 
     private suspend fun localBook(id: String): BookEntity = requireNotNull(dao.getBookEntity(id))

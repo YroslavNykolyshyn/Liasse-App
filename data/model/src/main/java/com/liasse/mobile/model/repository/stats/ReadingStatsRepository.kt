@@ -3,6 +3,7 @@ package com.liasse.mobile.model.repository.stats
 import com.liasse.mobile.database.BookDao
 import com.liasse.mobile.database.session.ReadingSessionDao
 import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.stats.FinishedBook
 import com.liasse.mobile.model.stats.GoalPeriod
 import com.liasse.mobile.model.stats.MonthReadingStats
@@ -20,6 +21,7 @@ class ReadingStatsRepository @Inject constructor(
     private val sessionDao: ReadingSessionDao,
     private val bookDao: BookDao,
     private val time: ITimeSource,
+    private val coverStorage: BookCoverStorage,
 ) : IReadingStatsRepository {
 
     override fun observeMonth(month: YearMonth): Flow<MonthReadingStats> {
@@ -30,7 +32,7 @@ class ReadingStatsRepository @Inject constructor(
             .map { rows ->
                 ReadingDayAggregator.aggregate(
                     month = month,
-                    sessions = rows.map { it.toDomain() },
+                    sessions = rows.map { it.toDomain(coverStorage::absolutePath) },
                     zone = zone,
                     nowMillis = time.nowMillis(),
                 )
