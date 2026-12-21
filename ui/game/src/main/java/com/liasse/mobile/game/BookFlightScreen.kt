@@ -44,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -103,7 +102,7 @@ fun BookFlightScreen(
                 onClick = { onAction(BookFlightAction.OnBackClicked) },
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(16.dp),
+                    .padding(AppTheme.dimensions.paddingMedium),
             )
         }
 
@@ -158,15 +157,15 @@ private fun PlayingOverlay(
     val colors = AppTheme.colors
 
     Column(
-        modifier = modifier.padding(top = 24.dp),
+        modifier = modifier.padding(top = AppTheme.dimensions.paddingBig),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
     ) {
         // The pill keeps the score legible when a stack passes behind it.
         Column(
             modifier = Modifier
                 .background(colors.surface.copy(alpha = 0.9f), RoundedCornerShape(percent = 50))
-                .padding(horizontal = 24.dp, vertical = 4.dp),
+                .padding(horizontal = AppTheme.dimensions.paddingBig, vertical = AppTheme.dimensions.paddingTiny),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -184,8 +183,11 @@ private fun PlayingOverlay(
             Text(
                 text = stringResource(R.string.book_flight_paused),
                 modifier = Modifier
-                    .background(colors.surface, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .background(colors.surface, RoundedCornerShape(AppTheme.dimensions.cornerRadiusSmall))
+                    .padding(
+                        horizontal = AppTheme.dimensions.paddingMedium,
+                        vertical = AppTheme.dimensions.paddingSmall,
+                    ),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.textPrimary,
             )
@@ -221,7 +223,7 @@ private fun ReadyCard(
             world = world,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(120.dp),
+                .height(AppTheme.dimensions.gameIllustrationHeight),
         )
         Body(stringResource(R.string.book_flight_instruction))
         Body(stringResource(R.string.book_flight_best, uiState.bestScore))
@@ -267,19 +269,19 @@ private fun GameOverCard(
 
 @Composable
 private fun GameCard(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusLarge)
 
     Column(
         modifier = Modifier
-            .padding(32.dp)
-            .widthIn(max = 360.dp)
-            .shadow(8.dp, shape)
+            .padding(AppTheme.dimensions.paddingLarge)
+            .widthIn(max = AppTheme.dimensions.gameCardMaxWidth)
+            .shadow(AppTheme.dimensions.elevationMedium, shape)
             .background(AppTheme.colors.surface, shape)
-            .border(1.dp, AppTheme.colors.border, shape)
+            .border(AppTheme.dimensions.dividerSize, AppTheme.colors.border, shape)
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+            .padding(AppTheme.dimensions.paddingBig),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
     ) {
         content()
     }
@@ -313,9 +315,9 @@ private fun BackButton(
     IconButton(
         onClick = onClick,
         modifier = modifier
-            .size(48.dp)
+            .size(AppTheme.dimensions.minTouchTarget)
             .background(AppTheme.colors.surface, CircleShape)
-            .border(1.dp, AppTheme.colors.border, CircleShape),
+            .border(AppTheme.dimensions.dividerSize, AppTheme.colors.border, CircleShape),
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,

@@ -14,18 +14,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.liasse.mobile.core.theme.AppTheme
 import kotlin.math.abs
 
-private val BottomBarGap = 16.dp
-
 @Composable
-fun Modifier.bottomBarPadding(extra: Dp = BottomBarGap): Modifier {
+fun Modifier.bottomBarPadding(extra: Dp = AppTheme.dimensions.paddingMedium): Modifier {
     val covered = LocalBottomBarInsets.current.covered
     return if (covered > 0.dp) padding(bottom = covered + extra) else this
 }
 
 @Composable
-fun PaddingValues.plusBottomBar(extra: Dp = BottomBarGap): PaddingValues {
+fun PaddingValues.plusBottomBar(extra: Dp = AppTheme.dimensions.paddingMedium): PaddingValues {
     val covered = LocalBottomBarInsets.current.covered
     val direction = LocalLayoutDirection.current
     return PaddingValues(

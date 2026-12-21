@@ -11,7 +11,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -19,6 +18,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.liasse.mobile.core.navigation.EntryProviderInstaller
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.utils.BottomBarInsets
 import com.liasse.mobile.core.utils.LocalBottomBarInsets
 import com.liasse.mobile.nav3.NavigationLockOverlay
@@ -71,7 +71,7 @@ fun LiasseApp(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(top = 8.dp),
+                    .padding(top = AppTheme.dimensions.paddingSmall),
             )
             NavigationLockOverlay(locked = navigation.isLocked)
         }

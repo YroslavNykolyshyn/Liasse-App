@@ -71,7 +71,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.utils.bottomBarPadding
@@ -95,8 +94,8 @@ fun PreferencesScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .bottomBarPadding()
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = AppTheme.dimensions.paddingMedium, vertical = AppTheme.dimensions.paddingMedium),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
     ) {
         ProfileCard(
             account = uiState.account,
@@ -179,18 +178,18 @@ private fun SettingsNavItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium))
             .background(colors.surfaceVariant)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = AppTheme.dimensions.paddingMedium, vertical = AppTheme.dimensions.paddingRegular),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium),
     ) {
         SettingsIconBox(icon)
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingTinyExtra),
         ) {
             Text(
                 text = title,
@@ -218,8 +217,8 @@ private fun SettingsIconBox(icon: ImageVector) {
     val colors = AppTheme.colors
     Box(
         modifier = Modifier
-            .size(56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .size(AppTheme.dimensions.settingsIconBoxSize)
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusSmall))
             .background(colors.primary),
         contentAlignment = Alignment.Center,
     ) {
@@ -227,7 +226,7 @@ private fun SettingsIconBox(icon: ImageVector) {
             imageVector = icon,
             contentDescription = null,
             tint = colors.onPrimary,
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(AppTheme.dimensions.iconSizeRegular),
         )
     }
 }
@@ -254,7 +253,7 @@ private fun AppearanceCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium))
             .background(colors.surfaceVariant),
     ) {
         Row(
@@ -263,15 +262,15 @@ private fun AppearanceCard(
                 .background(headerColor)
                 .clickable(onClick = onToggle)
                 .semantics { stateDescription = expandedState }
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = AppTheme.dimensions.paddingMedium, vertical = AppTheme.dimensions.paddingRegular),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium),
         ) {
             SettingsIconBox(Icons.Outlined.Palette)
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingTinyExtra),
             ) {
                 Text(
                     text = stringResource(R.string.preferences_appearance),
@@ -298,8 +297,11 @@ private fun AppearanceCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(
+                        horizontal = AppTheme.dimensions.paddingExtraMedium,
+                        vertical = AppTheme.dimensions.paddingMedium,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium),
             ) {
                 ThemeSection(
                     selected = uiState.themeMode,
@@ -333,10 +335,10 @@ private fun ProfileAvatar(
     val colors = AppTheme.colors
     val changePhotoDescription = stringResource(R.string.change_photo)
 
-    Box(modifier = Modifier.size(104.dp)) {
+    Box(modifier = Modifier.size(AppTheme.dimensions.avatarContainerSize)) {
         Box(
             modifier = Modifier
-                .size(96.dp)
+                .size(AppTheme.dimensions.avatarSize)
                 .align(Alignment.Center)
                 .clip(CircleShape)
                 .background(colors.primary),
@@ -355,7 +357,7 @@ private fun ProfileAvatar(
                     imageVector = Icons.Outlined.AccountCircle,
                     contentDescription = null,
                     tint = colors.onPrimary,
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(AppTheme.dimensions.iconSizeMedium),
                 )
             }
             if (photo != null) {
@@ -370,11 +372,11 @@ private fun ProfileAvatar(
 
         Box(
             modifier = Modifier
-                .size(32.dp)
+                .size(AppTheme.dimensions.avatarEditButtonSize)
                 .align(Alignment.BottomEnd)
                 .clip(CircleShape)
                 .background(colors.surface)
-                .border(1.dp, colors.textSecondary.copy(alpha = 0.3f), CircleShape)
+                .border(AppTheme.dimensions.dividerSize, colors.textSecondary.copy(alpha = 0.3f), CircleShape)
                 .clickable(onClick = onEditClick)
                 .semantics { contentDescription = changePhotoDescription },
             contentAlignment = Alignment.Center,
@@ -383,7 +385,7 @@ private fun ProfileAvatar(
                 imageVector = Icons.Outlined.Edit,
                 contentDescription = null,
                 tint = colors.textPrimary,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(AppTheme.dimensions.iconSizeMini),
             )
         }
     }
@@ -394,11 +396,11 @@ private fun SignInStatus(signedIn: Boolean) {
     val colors = AppTheme.colors
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
     ) {
         Box(
             modifier = Modifier
-                .size(8.dp)
+                .size(AppTheme.dimensions.statusDotSize)
                 .clip(CircleShape)
                 .background(if (signedIn) colors.primary else colors.textSecondary),
         )
@@ -428,11 +430,11 @@ private fun ProfileCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium))
             .background(colors.surfaceVariant)
-            .padding(horizontal = 16.dp, vertical = 20.dp),
+            .padding(horizontal = AppTheme.dimensions.paddingMedium, vertical = AppTheme.dimensions.paddingExtraMedium),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
     ) {
         ProfileAvatar(
             name = displayName,
@@ -503,7 +505,7 @@ private fun ProfileCard(
 
             signedIn != null -> Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
             ) {
                 if (account.sync.otherAccountData) {
                     AppActionButton(
@@ -668,11 +670,11 @@ private fun ThemeSection(
     selected: ThemeMode,
     onSelect: (ThemeMode) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall)) {
         SectionTitle(stringResource(R.string.preferences_theme))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
         ) {
             ThemeMode.entries.forEach { mode ->
                 ThemeChip(
@@ -700,16 +702,24 @@ private fun ThemeChip(
 
     Row(
         modifier = modifier
-            .height(48.dp)
+            .height(AppTheme.dimensions.minTouchTarget)
             .clip(shape)
             .background(
                 if (selected) colors.surfaceVariant else colors.surfaceVariant.copy(alpha = 0.5f),
             )
             .then(
-                if (selected) Modifier.border(1.5.dp, colors.primary, shape) else Modifier,
+                if (selected) {
+                    Modifier.border(
+                        AppTheme.dimensions.borderWidthMedium,
+                        colors.primary,
+                        shape,
+                    )
+                } else {
+                    Modifier
+                },
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = AppTheme.dimensions.paddingSmall),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -717,9 +727,9 @@ private fun ThemeChip(
             imageVector = icon,
             contentDescription = null,
             tint = colors.primary,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(AppTheme.dimensions.iconSizeSmall),
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(AppTheme.dimensions.paddingSmall))
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
@@ -734,9 +744,9 @@ private fun AccentSection(
     selected: AccentColor,
     onSelect: (AccentColor) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall)) {
         SectionTitle(stringResource(R.string.preferences_accent_color))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall)) {
             AccentColor.entries.forEach { accent ->
                 AccentSwatch(
                     accent = accent,
@@ -762,12 +772,12 @@ private fun AccentSwatch(
 
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(AppTheme.dimensions.minTouchTarget)
             .clip(CircleShape)
             .semantics { contentDescription = accentLabel }
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .border(2.dp, ringColor, CircleShape)
-            .padding(5.dp),
+            .border(AppTheme.dimensions.borderWidthThick, ringColor, CircleShape)
+            .padding(AppTheme.dimensions.paddingMini),
     ) {
         Box(
             modifier = Modifier
@@ -791,12 +801,12 @@ private fun FontSizeSection(
         trackRange = FontScaleRange,
     )
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall)) {
         SectionTitle(stringResource(R.string.preferences_font_size))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
         ) {
             Text(
                 text = "A",

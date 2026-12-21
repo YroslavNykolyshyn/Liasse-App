@@ -17,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.utils.ProvideAppLocale
@@ -35,7 +34,7 @@ fun AppDataPickerField(
     var showFinishedDatePicker by remember { mutableStateOf(false) }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
     ) {
         Text(
             text = stringResource(R.string.select_reading_period),
@@ -45,7 +44,7 @@ fun AppDataPickerField(
         )
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
         ) {
             AppDateField(
                 value = startDate?.let(::formatDate) ?: stringResource(R.string.start_date),

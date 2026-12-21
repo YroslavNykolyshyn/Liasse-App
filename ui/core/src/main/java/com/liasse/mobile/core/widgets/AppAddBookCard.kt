@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
@@ -46,18 +45,18 @@ fun AppAddBookCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusExtraLarge))
             .background(AppTheme.colors.surfaceVariant)
             .padding(
                 horizontal = AppTheme.dimensions.paddingLarge,
-                vertical = 36.dp,
+                vertical = AppTheme.dimensions.paddingExtraWide,
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingBig),
     ) {
         Box(
             modifier = Modifier
-                .size(112.dp)
+                .size(AppTheme.dimensions.addBookIconBoxSize)
                 .clip(CircleShape)
                 .background(AppTheme.colors.background.copy(alpha = 0.5f)),
             contentAlignment = Alignment.Center,
@@ -66,13 +65,13 @@ fun AppAddBookCard(
                 imageVector = icon,
                 contentDescription = null,
                 tint = AppTheme.colors.primary,
-                modifier = Modifier.size(56.dp),
+                modifier = Modifier.size(AppTheme.dimensions.iconSizeLarge),
             )
         }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium),
         ) {
             Text(
                 text = label,
@@ -97,14 +96,14 @@ fun AppAddBookCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(72.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .height(AppTheme.dimensions.buttonHeightLarge)
+                .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium))
                 .background(AppTheme.colors.primary)
                 .clickable(
                     role = Role.Button,
                     onClick = onClick,
                 )
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = AppTheme.dimensions.paddingExtraMedium),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -112,10 +111,10 @@ fun AppAddBookCard(
                 imageVector = Icons.Default.Add,
                 contentDescription = null,
                 tint = AppTheme.colors.background,
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(AppTheme.dimensions.iconSizeRegular),
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(AppTheme.dimensions.paddingExtraSmall))
 
             Text(
                 text = buttonText,
@@ -130,14 +129,14 @@ fun AppAddBookCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(72.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .height(AppTheme.dimensions.buttonHeightLarge)
+                    .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium))
                     .background(AppTheme.colors.primary)
                     .clickable(
                         role = Role.Button,
                         onClick = secondOnClick,
                     )
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = AppTheme.dimensions.paddingExtraMedium),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -145,10 +144,10 @@ fun AppAddBookCard(
                     imageVector = Icons.Default.Add,
                     contentDescription = null,
                     tint = AppTheme.colors.background,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(AppTheme.dimensions.iconSizeRegular),
                 )
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(AppTheme.dimensions.paddingExtraSmall))
 
                 Text(
                     text = secondButtonText,

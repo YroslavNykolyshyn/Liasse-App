@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 
@@ -35,7 +34,7 @@ fun AppStarRatingBar(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
     ) {
         Text(
             text = label,
@@ -49,14 +48,14 @@ fun AppStarRatingBar(
                 .fillMaxWidth()
                 .background(
                     AppTheme.colors.inputBackground,
-                    shape = RoundedCornerShape(17.dp),
+                    shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusInput),
                 )
                 .border(
-                    width = 1.dp,
+                    width = AppTheme.dimensions.dividerSize,
                     color = AppTheme.colors.border,
-                    shape = RoundedCornerShape(17.dp),
+                    shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusInput),
                 )
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = AppTheme.dimensions.paddingExtraSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(

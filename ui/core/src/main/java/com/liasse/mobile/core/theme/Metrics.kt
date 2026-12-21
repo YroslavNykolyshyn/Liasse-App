@@ -2,6 +2,7 @@ package com.liasse.mobile.core.theme
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
 data class AppMetrics(
@@ -9,27 +10,74 @@ data class AppMetrics(
     val dividerSize: Dp = 1.dp,
     val paddingTiny: Dp = 4.dp,
     val paddingTinyExtra: Dp = 2.dp,
+    val paddingMini: Dp = 5.dp,
+    val paddingCompact: Dp = 6.dp,
     val paddingSmall: Dp = 8.dp,
+    val paddingNarrow: Dp = 10.dp,
     val paddingExtraSmall: Dp = 12.dp,
+    val paddingRegular: Dp = 14.dp,
     val paddingMedium: Dp = 16.dp,
     val paddingExtraMedium: Dp = 20.dp,
+    val paddingWide: Dp = 22.dp,
     val paddingBig: Dp = 24.dp,
     val paddingLarge: Dp = 32.dp,
+    val paddingExtraWide: Dp = 36.dp,
     val paddingExtraLarge: Dp = 40.dp,
     // Icons
+    val iconSizeMini: Dp = 16.dp,
     val iconSizeSmall: Dp = 20.dp,
+    val iconSizeNormal: Dp = 24.dp,
+    val iconSizeRegular: Dp = 28.dp,
     val iconSizeTiny: Dp = 32.dp,
     val iconSizeMedium: Dp = 48.dp,
+    val iconSizeLarge: Dp = 56.dp,
+    val iconSizeHuge: Dp = 72.dp,
     val iconSizeExtraLarge: Dp = 128.dp,
     // Shapes
+    val cornerRadiusTiny: Dp = 4.dp,
+    val cornerRadiusCover: Dp = 6.dp,
+    val cornerRadiusExtraSmall: Dp = 12.dp,
+    val cornerRadiusButton: Dp = 14.dp,
     val cornerRadiusSmall: Dp = 16.dp,
+    val cornerRadiusInput: Dp = 17.dp,
     val cornerRadiusMedium: Dp = 20.dp,
     val cornerRadiusLarge: Dp = 24.dp,
     val cornerRadiusExtraLarge: Dp = 28.dp,
+    val borderWidthMedium: Dp = 1.5.dp,
     val borderWidthThick: Dp = 2.dp,
+    val elevationNone: Dp = 0.dp,
+    val elevationSmall: Dp = 6.dp,
+    val elevationMedium: Dp = 8.dp,
     // Components
     val minTouchTarget: Dp = 48.dp,
     val progressBarHeight: Dp = 8.dp,
+    val buttonHeight: Dp = 56.dp,
+    val buttonHeightMedium: Dp = 64.dp,
+    val buttonHeightLarge: Dp = 72.dp,
+    val iconButtonSizeSmall: Dp = 36.dp,
+    val inputHeight: Dp = 56.dp,
+    val noteInputHeight: Dp = 82.dp,
+    val summaryInputHeight: Dp = 114.dp,
+    val topBarHeight: Dp = 68.dp,
+    val topBarButtonSize: Dp = 44.dp,
+    val swipeActionWidth: Dp = 80.dp,
+    val statusDotSize: Dp = 8.dp,
+    val settingsIconBoxSize: Dp = 56.dp,
+    val messageIconBoxSize: Dp = 96.dp,
+    val addBookIconBoxSize: Dp = 112.dp,
+    val avatarSize: Dp = 96.dp,
+    val avatarContainerSize: Dp = 104.dp,
+    val avatarEditButtonSize: Dp = 32.dp,
+    val gameIllustrationHeight: Dp = 120.dp,
+    val gameCardMaxWidth: Dp = 360.dp,
+    // Book covers
+    val coverAuthorMinWidth: Dp = 72.dp,
+    val coverSizeTiny: DpSize = DpSize(width = 56.dp, height = 84.dp),
+    val coverSizeSmall: DpSize = DpSize(width = 64.dp, height = 98.dp),
+    val coverSizeIsbnResult: DpSize = DpSize(width = 72.dp, height = 104.dp),
+    val coverSizeLibrary: DpSize = DpSize(width = 76.dp, height = 104.dp),
+    val coverSizeEditor: DpSize = DpSize(width = 100.dp, height = 136.dp),
+    val coverSizeLarge: DpSize = DpSize(width = 116.dp, height = 164.dp),
 )
 
 internal val LocalDimensions = staticCompositionLocalOf { AppMetrics() }

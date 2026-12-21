@@ -58,7 +58,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
@@ -132,16 +131,16 @@ fun BookGenreBottomSheet(
                 .fillMaxWidth()
                 .imePadding(),
             contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                bottom = 24.dp,
+                start = AppTheme.dimensions.paddingExtraMedium,
+                end = AppTheme.dimensions.paddingExtraMedium,
+                bottom = AppTheme.dimensions.paddingBig,
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium),
         ) {
             // Header
             item {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingTiny),
                 ) {
                     Text(
                         text = stringResource(R.string.genre_sheet_title),
@@ -162,7 +161,7 @@ fun BookGenreBottomSheet(
             // Predefined genres
             item {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
                 ) {
                     Text(
                         text = stringResource(R.string.genre_sheet_predefined),
@@ -172,8 +171,8 @@ fun BookGenreBottomSheet(
 
                     FlowRow(
                         modifier = Modifier.selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
+                        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
                     ) {
                         GenreTile(
                             label = stringResource(R.string.genre_none),
@@ -204,7 +203,7 @@ fun BookGenreBottomSheet(
             if (customGenres.isNotEmpty()) {
                 item {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
                     ) {
                         Text(
                             text = stringResource(R.string.genre_sheet_custom),
@@ -213,8 +212,8 @@ fun BookGenreBottomSheet(
                         )
 
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
+                            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
                         ) {
                             customGenres.forEach { genre ->
                                 CustomGenreTile(
@@ -270,9 +269,9 @@ fun BookGenreBottomSheet(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !isBusy,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusExtraSmall),
                         border = BorderStroke(
-                            1.dp,
+                            AppTheme.dimensions.dividerSize,
                             AppTheme.colors.border,
                         ),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -284,7 +283,7 @@ fun BookGenreBottomSheet(
                             contentDescription = null,
                         )
 
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(AppTheme.dimensions.paddingSmall))
 
                         Text(stringResource(R.string.genre_add_custom))
                     }
@@ -301,7 +300,7 @@ fun BookGenreBottomSheet(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isBusy &&
                         draftGenreId != selectedGenreId,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusButton),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AppTheme.colors.primary,
                     ),
@@ -382,7 +381,7 @@ fun GenreTile(
     leadingIcon: ImageVector? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusExtraSmall)
     val background = when {
         selected -> AppTheme.colors.primary
         else -> Color.Transparent
@@ -402,26 +401,30 @@ fun GenreTile(
             .alpha(if (enabled) 1f else 0.4f)
             .clip(shape)
             .background(background)
-            .border(1.dp, borderColor, shape)
+            .border(AppTheme.dimensions.dividerSize, borderColor, shape)
             .selectable(
                 selected = selected,
                 enabled = enabled,
                 role = Role.Checkbox,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = AppTheme.dimensions.paddingRegular, vertical = AppTheme.dimensions.paddingNarrow),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
     ) {
         when {
             selected -> Icon(
                 Icons.Default.Check,
                 contentDescription = null,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(AppTheme.dimensions.iconSizeMini),
                 tint = Color.White,
             )
 
-            leadingIcon != null -> Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(16.dp))
+            leadingIcon != null -> Icon(
+                leadingIcon,
+                contentDescription = null,
+                modifier = Modifier.size(AppTheme.dimensions.iconSizeMini),
+            )
         }
         Text(
             text = label,
@@ -473,7 +476,7 @@ fun CustomGenreTile(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusExtraSmall)
 
     Row(
         modifier = modifier
@@ -487,7 +490,7 @@ fun CustomGenreTile(
                 },
             )
             .border(
-                width = 1.dp,
+                width = AppTheme.dimensions.dividerSize,
                 color = if (selected) {
                     Color.Transparent
                 } else {
@@ -506,18 +509,18 @@ fun CustomGenreTile(
                     onClick = onClick,
                 )
                 .padding(
-                    start = 14.dp,
-                    top = 10.dp,
-                    bottom = 10.dp,
+                    start = AppTheme.dimensions.paddingRegular,
+                    top = AppTheme.dimensions.paddingNarrow,
+                    bottom = AppTheme.dimensions.paddingNarrow,
                 ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
         ) {
             if (selected) {
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(AppTheme.dimensions.iconSizeMini),
                     tint = Color.White,
                 )
             }
@@ -536,12 +539,12 @@ fun CustomGenreTile(
         IconButton(
             onClick = onDelete,
             enabled = enabled,
-            modifier = Modifier.size(36.dp),
+            modifier = Modifier.size(AppTheme.dimensions.iconButtonSizeSmall),
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
                 contentDescription = stringResource(R.string.genre_delete_description, label),
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(AppTheme.dimensions.iconSizeMini),
                 tint = if (selected) {
                     Color.White
                 } else {

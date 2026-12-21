@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 
 @Composable
@@ -30,11 +29,11 @@ fun AppNumberInput(
     isError: Boolean = false,
     errorMessage: String? = null,
 ) {
-    val fieldShape = RoundedCornerShape(17.dp)
+    val fieldShape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusInput)
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
     ) {
         Text(
             text = label,

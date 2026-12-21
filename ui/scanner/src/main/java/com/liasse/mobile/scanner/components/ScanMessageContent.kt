@@ -22,7 +22,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 
 @Composable
@@ -43,7 +42,7 @@ internal fun ScanMessageContent(
     ) {
         Box(
             modifier = Modifier
-                .size(96.dp)
+                .size(AppTheme.dimensions.messageIconBoxSize)
                 .clip(CircleShape)
                 .background(AppTheme.colors.surfaceVariant),
             contentAlignment = Alignment.Center,

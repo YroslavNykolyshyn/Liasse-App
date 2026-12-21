@@ -29,9 +29,9 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import com.liasse.mobile.core.navigation.Library
+import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.MaterialAppTheme
 import com.liasse.mobile.core.utils.LocalBottomBarInsets
@@ -88,7 +88,7 @@ private fun FloatingNavigationItem(
         Row(
             modifier = Modifier
                 .height(FloatingToolbarDefaults.ContainerSize)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = AppTheme.dimensions.paddingExtraSmall),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -104,7 +104,7 @@ private fun FloatingNavigationItem(
                 exit = fadeOut() + shrinkHorizontally(),
             ) {
                 Row {
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(AppTheme.dimensions.paddingSmall))
                     Text(
                         text = label,
                         color = colors.primary,
