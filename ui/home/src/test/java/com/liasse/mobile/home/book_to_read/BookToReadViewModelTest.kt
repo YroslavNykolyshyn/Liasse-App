@@ -2,11 +2,13 @@ package com.liasse.mobile.home.book_to_read
 
 import android.net.Uri
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.core.navigation.ScanIsbn
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.sharedapp.logger.ILogger
+import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -33,6 +35,9 @@ class BookToReadViewModelTest {
     private val bookRepository = mockk<IBookRepository>(relaxed = true)
     private val navigation = mockk<INavigation>(relaxed = true)
     private val logger = mockk<ILogger>(relaxed = true)
+    private val networkMonitor = mockk<INetworkMonitor> {
+        coEvery { isOnline() } returns true
+    }
 
     private val book = BookData(
         id = BOOK_ID,
@@ -127,8 +132,33 @@ class BookToReadViewModelTest {
         coVerify(exactly = 0) { bookRepository.saveBook(any(), any()) }
     }
 
+    @Test
+    fun `scanning an ISBN while online opens the scanner`() = runTest {
+        val viewModel = viewModel(null)
+
+        viewModel.onAction(BookToReadUIAction.OnScanIsbnClicked)
+
+        verify { navigation.replace(ScanIsbn(ReadingStatus.TO_READ)) }
+        assertFalse(viewModel.uiState.value.isOfflineDialogVisible)
+    }
+
+    @Test
+    fun `scanning an ISBN while offline shows the offline dialog instead`() = runTest {
+        coEvery { networkMonitor.isOnline() } returns false
+        val viewModel = viewModel(null)
+
+        viewModel.onAction(BookToReadUIAction.OnScanIsbnClicked)
+
+        verify(exactly = 0) { navigation.replace(any()) }
+        assertTrue(viewModel.uiState.value.isOfflineDialogVisible)
+
+        viewModel.onAction(BookToReadUIAction.OnDismissOfflineDialog)
+
+        assertFalse(viewModel.uiState.value.isOfflineDialogVisible)
+    }
+
     private fun viewModel(bookId: String?) =
-        BookToReadViewModel(bookId, navigation, bookRepository, logger)
+        BookToReadViewModel(bookId, navigation, bookRepository, networkMonitor, logger)
 
     private companion object {
         const val BOOK_ID = "book-1"

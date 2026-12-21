@@ -10,37 +10,6 @@
         <error line="10" column="51" source="standard:function-signature" />
         <error line="20" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/liasse/mobile/library/add/AddBookScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="108" column="78" source="standard:trailing-comma-on-call-site" />
-        <error line="109" column="26" source="standard:trailing-comma-on-call-site" />
-        <error line="123" column="10" source="standard:trailing-comma-on-call-site" />
-        <error line="143" column="86" source="standard:curly-spacing" />
-    </file>
-    <file name="src/main/java/com/liasse/mobile/library/add/AddBookUIAction.kt">
-        <error line="7" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="src/main/java/com/liasse/mobile/library/add/AddBookUIState.kt">
-        <error line="14" column="1" source="standard:indent" />
-        <error line="28" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/liasse/mobile/library/add/AddBookViewModel.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="46" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="105" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="108" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="111" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="195" column="46" source="standard:trailing-comma-on-call-site" />
-        <error line="242" column="9" source="standard:function-signature" />
-        <error line="242" column="56" source="standard:function-signature" />
-        <error line="250" column="9" source="standard:function-signature" />
-        <error line="251" column="9" source="standard:function-signature" />
-        <error line="251" column="22" source="standard:function-signature" />
-        <error line="251" column="22" source="standard:trailing-comma-on-declaration-site" />
-        <error line="257" column="73" source="standard:trailing-comma-on-call-site" />
-        <error line="263" column="9" source="standard:function-signature" />
-        <error line="263" column="50" source="standard:function-signature" />
-    </file>
     <file name="src/main/java/com/liasse/mobile/library/di/LibraryUIModule.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="21" column="40" source="standard:function-return-type-spacing" />

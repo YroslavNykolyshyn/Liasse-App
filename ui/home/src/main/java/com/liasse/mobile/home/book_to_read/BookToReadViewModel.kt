@@ -13,23 +13,25 @@ import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.sharedapp.logger.ILogger
+import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
-import java.util.UUID
 
 @HiltViewModel(assistedFactory = BookToReadViewModel.Factory::class)
 class BookToReadViewModel @AssistedInject constructor(
     @Assisted private val bookId: String?,
     private val navigation: INavigation,
     private val bookRepository: IBookRepository,
+    private val networkMonitor: INetworkMonitor,
     private val logger: ILogger,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(BookToReadState(isEditing = bookId != null))
@@ -82,8 +84,13 @@ class BookToReadViewModel @AssistedInject constructor(
             BookToReadUIAction.OnBackClicked -> {
                 navigation.goBack()
             }
+
             BookToReadUIAction.OnScanIsbnClicked -> {
-                navigation.replace(ScanIsbn(ReadingStatus.TO_READ))
+                openScannerIfOnline()
+            }
+
+            BookToReadUIAction.OnDismissOfflineDialog -> {
+                update { copy(isOfflineDialogVisible = false) }
             }
 
             is BookToReadUIAction.OnCoverSelected -> {
@@ -103,7 +110,8 @@ class BookToReadViewModel @AssistedInject constructor(
             }
 
             is BookToReadUIAction.OnTitleChanged -> {
-                updateTitleField(action.value)          }
+                updateTitleField(action.value)
+            }
 
             is BookToReadUIAction.OnAuthorChanged -> {
                 updateAuthorField(action.value)
@@ -122,11 +130,23 @@ class BookToReadViewModel @AssistedInject constructor(
             is BookToReadUIAction.OnDeleteCustomGenre -> {
                 deleteCustomGenre(action.value)
             }
+
             BookToReadUIAction.OnShowGenreSheet -> update {
                 copy(isGenreSheetVisible = true)
             }
+
             BookToReadUIAction.OnHideGenreSheet -> update {
                 copy(isGenreSheetVisible = false)
+            }
+        }
+    }
+
+    private fun openScannerIfOnline() {
+        viewModelScope.launch {
+            if (networkMonitor.isOnline()) {
+                navigation.replace(ScanIsbn(ReadingStatus.TO_READ))
+            } else {
+                update { copy(isOfflineDialogVisible = true) }
             }
         }
     }
@@ -195,10 +215,10 @@ class BookToReadViewModel @AssistedInject constructor(
 
     fun deleteCustomGenre(genreId: String) {
         viewModelScope.launch {
-           bookRepository.deleteGenreById(genreId)
-           updateBookItem {
-               if (genre?.id == genreId) copy(genre = null) else this
-           }
+            bookRepository.deleteGenreById(genreId)
+            updateBookItem {
+                if (genre?.id == genreId) copy(genre = null) else this
+            }
         }
     }
 
@@ -235,30 +255,23 @@ class BookToReadViewModel @AssistedInject constructor(
         }
     }
 
-    private inline fun update(
-        transform: BookToReadState.() -> BookToReadState,
-    ) {
+    private inline fun update(transform: BookToReadState.() -> BookToReadState) {
         _uiState.update { current ->
             current.transform()
         }
     }
 
-    private fun updateFieldValidation(
-        field: BookValidationField,
-        value: String
-    ) {
+    private fun updateFieldValidation(field: BookValidationField, value: String) {
         update {
             copy(
                 validationErrors = validationErrors
                     .filterNot { it.field == field }
-                    .toSet() + BookValidator.validateField(field, value)
+                    .toSet() + BookValidator.validateField(field, value),
             )
         }
     }
 
-    private inline fun updateBookItem(
-        transform: BookToReadItem.() -> BookToReadItem,
-    ) {
+    private inline fun updateBookItem(transform: BookToReadItem.() -> BookToReadItem) {
         update {
             copy(bookToReadItem = bookToReadItem.transform())
         }

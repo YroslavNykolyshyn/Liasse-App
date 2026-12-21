@@ -56,6 +56,7 @@ import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppGenreInput
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
 import com.liasse.mobile.core.widgets.AppNumberInput
+import com.liasse.mobile.core.widgets.AppOfflineDialog
 import com.liasse.mobile.core.widgets.AppScanIsbnCard
 import com.liasse.mobile.core.widgets.AppTextInput
 import com.liasse.mobile.core.widgets.AppTopBar
@@ -111,6 +112,13 @@ fun BookToReadScreen(
         }
     }
 
+    if (state.isOfflineDialogVisible) {
+        AppOfflineDialog(
+            message = stringResource(R.string.scan_isbn_offline_message),
+            onDismiss = { onAction(BookToReadUIAction.OnDismissOfflineDialog) },
+        )
+    }
+
     Scaffold(
         modifier = Modifier.imePadding(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -136,8 +144,8 @@ fun BookToReadScreen(
 
                     galleryLauncher.launch(
                         PickVisualMediaRequest(
-                            ActivityResultContracts.PickVisualMedia.ImageOnly
-                        )
+                            ActivityResultContracts.PickVisualMedia.ImageOnly,
+                        ),
                     )
                 },
                 onCameraClick = {
@@ -151,7 +159,7 @@ fun BookToReadScreen(
                     showImageSourceSheet = false
                 },
             )
-        }
+        },
     ) { paddingValues ->
         if (state.isLoading) {
             AppCircularLoadingIndicator()
@@ -286,7 +294,7 @@ fun BookToReadScreen(
                         },
                         onAddCustomGenre = { onAction(BookToReadUIAction.OnAddCustomGenre(it)) },
                         onDeleteCustomGenre = { onAction(BookToReadUIAction.OnDeleteCustomGenre(it)) },
-                        onDismiss = { onAction(BookToReadUIAction.OnHideGenreSheet)},
+                        onDismiss = { onAction(BookToReadUIAction.OnHideGenreSheet) },
                         isSaving = false,
                         isDeleting = false,
                     )

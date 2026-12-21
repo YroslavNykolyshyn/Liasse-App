@@ -15,25 +15,27 @@ import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.sharedapp.logger.ILogger
+import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
-import java.util.UUID
 
 @HiltViewModel(assistedFactory = BookInProgressViewModel.Factory::class)
 class BookInProgressViewModel @AssistedInject constructor(
     @Assisted private val bookId: String?,
     private val navigation: INavigation,
     private val bookRepository: IBookRepository,
+    private val networkMonitor: INetworkMonitor,
     private val logger: ILogger,
-): ViewModel() {
+) : ViewModel() {
     private val _uiState = MutableStateFlow(BookInProgressState(isEditing = bookId != null))
     val uiState: StateFlow<BookInProgressState> = _uiState.asStateFlow()
 
@@ -81,13 +83,19 @@ class BookInProgressViewModel @AssistedInject constructor(
     }
 
     fun onAction(action: BookInProgressUIAction) {
-        when(action) {
+        when (action) {
             BookInProgressUIAction.OnBackClicked -> {
                 navigation.goBack()
             }
+
             BookInProgressUIAction.OnScanIsbnClicked -> {
-                navigation.replace(ScanIsbn(ReadingStatus.READING))
+                openScannerIfOnline()
             }
+
+            BookInProgressUIAction.OnDismissOfflineDialog -> {
+                update { copy(isOfflineDialogVisible = false) }
+            }
+
             is BookInProgressUIAction.OnCoverSelected -> {
                 onCoverSelected(action.uri)
             }
@@ -95,15 +103,19 @@ class BookInProgressViewModel @AssistedInject constructor(
             BookInProgressUIAction.OnCoverTooLargeShown -> {
                 update { copy(isCoverTooLarge = false) }
             }
+
             is BookInProgressUIAction.OnPageChanged -> {
                 updateTotalPagesField(action.value)
             }
+
             BookInProgressUIAction.OnSaveClicked -> {
                 saveBookInProgress()
             }
+
             is BookInProgressUIAction.OnTitleChanged -> {
                 updateTitleField(action.value)
             }
+
             is BookInProgressUIAction.OnAuthorChanged -> {
                 updateAuthorField(action.value)
             }
@@ -111,10 +123,11 @@ class BookInProgressViewModel @AssistedInject constructor(
             is BookInProgressUIAction.OnAddCustomGenre -> {
                 addCustomGenre(action.value)
             }
+
             is BookInProgressUIAction.OnGenreSelected -> {
-               updateBookItem {
-                   copy(genre = action.value)
-               }
+                updateBookItem {
+                    copy(genre = action.value)
+                }
             }
 
             is BookInProgressUIAction.OnDeleteCustomGenre -> {
@@ -127,6 +140,16 @@ class BookInProgressViewModel @AssistedInject constructor(
 
             BookInProgressUIAction.OnHideGenreSheet -> update {
                 copy(isGenreSheetVisible = false)
+            }
+        }
+    }
+
+    private fun openScannerIfOnline() {
+        viewModelScope.launch {
+            if (networkMonitor.isOnline()) {
+                navigation.replace(ScanIsbn(ReadingStatus.READING))
+            } else {
+                update { copy(isOfflineDialogVisible = true) }
             }
         }
     }
@@ -165,7 +188,7 @@ class BookInProgressViewModel @AssistedInject constructor(
             totalPages = totalPages,
             currentPage = item.currentPage,
             genre = item.genre,
-            startedDate = System.currentTimeMillis()
+            startedDate = System.currentTimeMillis(),
         )
 
         viewModelScope.launch {
@@ -241,31 +264,24 @@ class BookInProgressViewModel @AssistedInject constructor(
         updateFieldValidation(BookValidationField.TOTAL_PAGES, value)
     }
 
-    private fun updateFieldValidation(
-        field: BookValidationField,
-        value: String
-    ) {
+    private fun updateFieldValidation(field: BookValidationField, value: String) {
         update {
             copy(
                 validationErrors = validationErrors
                     .filterNot { it.field == field }
-                    .toSet() + BookValidator.validateField(field, value)
+                    .toSet() + BookValidator.validateField(field, value),
             )
         }
     }
 
-    private inline fun update(
-        transform: BookInProgressState.() -> BookInProgressState,
-    ) {
+    private inline fun update(transform: BookInProgressState.() -> BookInProgressState) {
         _uiState.update { current ->
             current.transform()
         }
     }
 
-    private inline fun updateBookItem(
-        transform: BookInProgressItem.() -> BookInProgressItem,
-    ) {
-        update{
+    private inline fun updateBookItem(transform: BookInProgressItem.() -> BookInProgressItem) {
+        update {
             copy(bookInProgressItem = bookInProgressItem.transform())
         }
     }
