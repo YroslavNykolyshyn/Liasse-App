@@ -6,6 +6,7 @@ import android.net.Uri
 import io.mockk.every
 import io.mockk.mockk
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
@@ -26,7 +27,10 @@ class BookCoverStorageTest {
         every { contentResolver } returns resolver
         every { filesDir } answers { folder.root }
     }
-    private val storage = BookCoverStorage(context)
+    private val encoder = mockk<CoverEncoder> {
+        every { encode(any(), any()) } answers { secondArg<File>().writeBytes(ENCODED) }
+    }
+    private val storage = BookCoverStorage(context, encoder)
 
     @Test
     fun `an image over the limit is too large`() = runTest {
@@ -61,13 +65,19 @@ class BookCoverStorageTest {
     }
 
     @Test
-    fun `saving an image under the limit keeps all its bytes under a bare file name`() = runTest {
+    fun `saving an image under the limit encodes all its bytes under a bare file name`() = runTest {
         givenImageOf(1_000)
+        every { encoder.encode(any(), any()) } answers {
+            assertEquals(1_000L, firstArg<File>().length())
+            secondArg<File>().writeBytes(ENCODED)
+        }
 
         val name = storage.save(uri)
 
         assertEquals(File(name).name, name)
-        assertEquals(1_000L, File(storage.absolutePath(name)).length())
+        assertTrue(name.endsWith(".jpg"))
+        assertArrayEquals(ENCODED, File(storage.absolutePath(name)).readBytes())
+        assertEquals(listOf(name), File(folder.root, "covers").list().orEmpty().toList())
     }
 
     @Test
@@ -105,6 +115,20 @@ class BookCoverStorageTest {
         assertTrue(File(folder.root, "covers").exists())
     }
 
+    @Test
+    fun `saving an image that cannot be decoded fails and keeps no file`() = runTest {
+        givenImageOf(1_000)
+        every { encoder.encode(any(), any()) } answers {
+            secondArg<File>().writeBytes(ENCODED)
+            throw IOException("not an image")
+        }
+
+        val result = runCatching { storage.save(uri) }
+
+        assertTrue(result.exceptionOrNull() is IOException)
+        assertEquals(emptyList<String>(), File(folder.root, "covers").list().orEmpty().toList())
+    }
+
     private fun givenImageOf(size: Long) {
         every { resolver.query(uri, any(), any(), any(), any()) } returns null
         every { resolver.openInputStream(uri) } answers { ZeroStream(size) }
@@ -120,5 +144,9 @@ class BookCoverStorageTest {
             remaining -= count
             return count
         }
+    }
+
+    private companion object {
+        val ENCODED = byteArrayOf(1, 2, 3)
     }
 }

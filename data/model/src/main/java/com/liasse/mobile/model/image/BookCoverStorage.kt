@@ -15,23 +15,28 @@ import javax.inject.Inject
 
 class BookCoverStorage @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val encoder: CoverEncoder,
 ) {
     suspend fun save(uri: Uri): String = withContext(Dispatchers.IO) {
         val file = newCoverFile()
+        val picked = File(file.parentFile, "${file.nameWithoutExtension}.picked")
 
         try {
             context.contentResolver.openInputStream(uri).use { input ->
                 requireNotNull(input) { "Unable to open selected image" }
 
-                file.outputStream().use { output ->
+                picked.outputStream().use { output ->
                     if (input.copyAtMost(output, limit = MAX_COVER_BYTES) > MAX_COVER_BYTES) {
                         throw CoverTooLargeException()
                     }
                 }
             }
+            encoder.encode(picked, file)
         } catch (e: Exception) {
             file.delete()
             throw e
+        } finally {
+            picked.delete()
         }
 
         file.name
