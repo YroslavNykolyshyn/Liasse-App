@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
+            val isSyncingPillVisible by viewModel.isSyncingPillVisible.collectAsStateWithLifecycle()
 
             settings?.let { current ->
                 val darkTheme = current.themeMode.isDark()
@@ -71,6 +72,7 @@ class MainActivity : ComponentActivity() {
                     LiasseApp(
                         navigation = navigation,
                         entryProviderInstallers = entryProviderInstallers,
+                        isSyncingPillVisible = isSyncingPillVisible,
                     )
                 }
             }
