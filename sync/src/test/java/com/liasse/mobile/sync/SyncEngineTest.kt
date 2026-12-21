@@ -10,6 +10,7 @@ import com.liasse.mobile.database.BookEntity
 import com.liasse.mobile.database.genre.BookGenreEntity
 import com.liasse.mobile.database.session.ReadingSessionEntity
 import com.liasse.mobile.model.image.BookCoverStorage
+import com.liasse.mobile.model.image.CoverEncoder
 import com.liasse.mobile.sharedapp.logger.LogcatLogger
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -51,7 +52,7 @@ class SyncEngineTest {
             db = db,
             syncDao = db.syncDao(),
             remote = remote,
-            coverStorage = BookCoverStorage(context),
+            coverStorage = BookCoverStorage(context, CoverEncoder()),
             clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC),
             log = SyncLogger(LogcatLogger()),
         )
