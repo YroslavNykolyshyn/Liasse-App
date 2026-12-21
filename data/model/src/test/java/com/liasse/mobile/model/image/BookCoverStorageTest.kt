@@ -8,6 +8,7 @@ import io.mockk.mockk
 import java.io.File
 import java.io.InputStream
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -60,12 +61,48 @@ class BookCoverStorageTest {
     }
 
     @Test
-    fun `saving an image under the limit keeps all its bytes`() = runTest {
+    fun `saving an image under the limit keeps all its bytes under a bare file name`() = runTest {
         givenImageOf(1_000)
 
-        val path = storage.save(uri)
+        val name = storage.save(uri)
 
-        assertEquals(1_000L, File(path).length())
+        assertEquals(File(name).name, name)
+        assertEquals(1_000L, File(storage.absolutePath(name)).length())
+    }
+
+    @Test
+    fun `a cover name resolves inside the covers folder`() {
+        assertEquals(File(folder.root, "covers/a.jpg").path, storage.absolutePath("a.jpg"))
+    }
+
+    @Test
+    fun `an old full path resolves by its file name inside this covers folder`() = runTest {
+        val name = storage.saveBytes(byteArrayOf(7))
+
+        val oldPath = "/data/user/10/com.liasse.mobile/files/covers/$name"
+
+        assertEquals(storage.absolutePath(name), storage.absolutePath(oldPath))
+        assertArrayEquals(byteArrayOf(7), storage.read(oldPath))
+    }
+
+    @Test
+    fun `deleting by name removes only that cover`() = runTest {
+        val kept = storage.saveBytes(byteArrayOf(1))
+        val deleted = storage.saveBytes(byteArrayOf(2))
+
+        storage.delete(deleted)
+
+        assertEquals(listOf(kept), File(folder.root, "covers").list().orEmpty().toList())
+    }
+
+    @Test
+    fun `a name that leaves the covers folder cannot be deleted`() = runTest {
+        storage.saveBytes(byteArrayOf(1))
+
+        val result = runCatching { storage.delete("..") }
+
+        assertTrue(result.exceptionOrNull() is IllegalArgumentException)
+        assertTrue(File(folder.root, "covers").exists())
     }
 
     private fun givenImageOf(size: Long) {

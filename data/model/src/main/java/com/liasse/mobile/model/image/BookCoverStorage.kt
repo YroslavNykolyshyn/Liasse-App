@@ -17,11 +17,7 @@ class BookCoverStorage @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     suspend fun save(uri: Uri): String = withContext(Dispatchers.IO) {
-        val coversDir = File(context.filesDir, COVERS_DIR).apply {
-            mkdirs()
-        }
-
-        val file = File(coversDir, "${UUID.randomUUID()}.jpg")
+        val file = newCoverFile()
 
         try {
             context.contentResolver.openInputStream(uri).use { input ->
@@ -38,7 +34,7 @@ class BookCoverStorage @Inject constructor(
             throw e
         }
 
-        file.absolutePath
+        file.name
     }
 
     suspend fun isTooLarge(uri: Uri): Boolean = withContext(Dispatchers.IO) {
@@ -61,27 +57,25 @@ class BookCoverStorage @Inject constructor(
         }
 
     suspend fun saveBytes(bytes: ByteArray): String = withContext(Dispatchers.IO) {
-        val coversDir = File(context.filesDir, COVERS_DIR).apply {
-            mkdirs()
-        }
-
-        val file = File(coversDir, "${UUID.randomUUID()}.jpg")
+        val file = newCoverFile()
         file.writeBytes(bytes)
-        file.absolutePath
+        file.name
     }
 
-    suspend fun read(path: String): ByteArray? = withContext(Dispatchers.IO) {
-        File(path).takeIf { it.isFile }?.readBytes()
+    fun absolutePath(name: String): String = coverFile(name).path
+
+    suspend fun read(name: String): ByteArray? = withContext(Dispatchers.IO) {
+        coverFile(name).takeIf { it.isFile }?.readBytes()
     }
 
-    suspend fun delete(path: String) = withContext(Dispatchers.IO) {
-        val file = File(path)
+    suspend fun delete(name: String) = withContext(Dispatchers.IO) {
+        val file = coverFile(name)
 
         // Only allow deleting files inside the covers directory.
-        val coversDir = File(context.filesDir, COVERS_DIR).canonicalFile
+        val coversDir = coversDir().canonicalFile
         val targetFile = file.canonicalFile
 
-        require(targetFile.toPath().startsWith(coversDir.toPath())) {
+        require(targetFile.parentFile == coversDir) {
             "Cannot delete a file outside the covers directory"
         }
 
@@ -91,14 +85,22 @@ class BookCoverStorage @Inject constructor(
     }
 
     suspend fun deleteAll() = withContext(Dispatchers.IO) {
-        File(context.filesDir, COVERS_DIR).deleteRecursively()
+        coversDir().deleteRecursively()
     }
+
+    private fun coversDir() = File(context.filesDir, COVERS_DIR)
+
+    private fun coverFile(name: String) = File(coversDir(), coverName(name))
+
+    private fun newCoverFile() = File(coversDir().apply { mkdirs() }, "${UUID.randomUUID()}.jpg")
 
     companion object {
         const val MAX_COVER_BYTES = 10L * 1024 * 1024
         private const val COVERS_DIR = "covers"
     }
 }
+
+fun coverName(path: String): String = File(path).name
 
 class CoverTooLargeException : IllegalArgumentException("The cover is larger than the upload limit")
 

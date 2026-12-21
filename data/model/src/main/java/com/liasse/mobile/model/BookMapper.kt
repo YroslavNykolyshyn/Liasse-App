@@ -5,11 +5,13 @@ import com.liasse.mobile.database.BookWithGenre
 import com.liasse.mobile.database.genre.BookGenreEntity
 import com.liasse.mobile.database.session.ActiveSessionWithBook
 import com.liasse.mobile.model.BookGenres.searchTerm
+import com.liasse.mobile.model.image.coverName
 import com.liasse.mobile.model.repository.session.ReadingSession
 
-fun BookWithGenre.toDomain() = book.toDomain(genre = genre?.toDomain())
+fun BookWithGenre.toDomain(coverFile: (String) -> String) =
+    book.toDomain(genre = genre?.toDomain(), coverFile = coverFile)
 
-fun BookEntity.toDomain(genre: BookGenre?) = BookData(
+fun BookEntity.toDomain(genre: BookGenre?, coverFile: (String) -> String) = BookData(
     id = id,
     title = title,
     author = author,
@@ -20,7 +22,7 @@ fun BookEntity.toDomain(genre: BookGenre?) = BookData(
     finishedDate = finishedDate,
     summary = summary,
     note = note,
-    coverPath = coverPath,
+    coverPath = coverPath?.let(coverFile),
     isFavorite = favorite ?: false,
     totalPages = totalPages,
     currentPage = currentPage,
@@ -37,7 +39,7 @@ fun BookData.toEntity() = BookEntity(
     finishedDate = finishedDate,
     summary = summary,
     note = note,
-    coverPath = coverPath,
+    coverPath = coverPath?.let(::coverName),
     favorite = isFavorite,
     totalPages = totalPages,
     currentPage = currentPage,
@@ -68,9 +70,9 @@ fun RecommendedBook.toBookData(
     totalPages = pageCount,
 )
 
-fun ActiveSessionWithBook.toDomain() = ReadingSession(
+fun ActiveSessionWithBook.toDomain(coverFile: (String) -> String) = ReadingSession(
     id = session.id,
-    book = book.toDomain(),
+    book = book.toDomain(coverFile),
     startedAt = session.startedAt,
     startPage = session.startPage,
 )

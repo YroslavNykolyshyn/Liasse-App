@@ -5,12 +5,12 @@ import com.liasse.mobile.database.session.SessionHistoryRow
 import com.liasse.mobile.database.stats.AchievementEntity
 import com.liasse.mobile.database.stats.ReadingGoalEntity
 
-fun SessionHistoryRow.toDomain() = ReadingSessionRecord(
+fun SessionHistoryRow.toDomain(coverFile: (String) -> String) = ReadingSessionRecord(
     id = id,
     bookId = bookId,
     bookTitle = bookTitle,
     bookAuthor = bookAuthor,
-    bookCoverPath = bookCoverPath,
+    bookCoverPath = bookCoverPath?.let(coverFile),
     startedAt = startedAt,
     endedAt = endedAt,
     startPage = startPage,

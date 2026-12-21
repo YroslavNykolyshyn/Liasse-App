@@ -6,6 +6,7 @@ import com.liasse.mobile.database.BookDatabase
 import com.liasse.mobile.database.session.ReadingSessionDao
 import com.liasse.mobile.database.session.ReadingSessionEntity
 import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.toDomain
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -16,9 +17,10 @@ class ReadingSessionRepository @Inject constructor(
     private val db: BookDatabase,
     private val sessionDao: ReadingSessionDao,
     private val bookDao: BookDao,
+    private val coverStorage: BookCoverStorage,
 ) : IReadingSessionRepository {
     override val activeSession =
-        sessionDao.observeActive().map { it?.toDomain() }.distinctUntilChanged()
+        sessionDao.observeActive().map { it?.toDomain(coverStorage::absolutePath) }.distinctUntilChanged()
 
     override suspend fun setPage(page: Long) {
         val s = sessionDao.getActive() ?: return
