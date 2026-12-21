@@ -27,6 +27,7 @@ import com.liasse.mobile.core.utils.CameraImageProvider.createImageUri
 import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
+import com.liasse.mobile.core.widgets.AppOfflineDialog
 import com.liasse.mobile.core.widgets.AppScanIsbnCard
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.BookContentLayout
@@ -75,6 +76,13 @@ fun AddBookScreen(
             snackbarHostState.showSnackbar(coverTooLargeMessage)
             onAction(AddBookUIAction.OnCoverTooLargeShown)
         }
+    }
+
+    if (state.isOfflineDialogVisible) {
+        AppOfflineDialog(
+            message = stringResource(CoreR.string.scan_isbn_offline_message),
+            onDismiss = { onAction(AddBookUIAction.OnDismissOfflineDialog) },
+        )
     }
 
     Scaffold(

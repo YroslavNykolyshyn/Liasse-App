@@ -13,6 +13,7 @@ import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
@@ -28,6 +29,7 @@ import kotlinx.coroutines.withContext
 class AddBookViewModel @Inject constructor(
     private val bookRepository: IBookRepository,
     private val navigation: INavigation,
+    private val networkMonitor: INetworkMonitor,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddBookUiState())
@@ -45,7 +47,11 @@ class AddBookViewModel @Inject constructor(
             }
 
             AddBookUIAction.OnScanIsbnClicked -> {
-                navigation.replace(ScanIsbn(ReadingStatus.ALREADY_READ))
+                openScannerIfOnline()
+            }
+
+            AddBookUIAction.OnDismissOfflineDialog -> {
+                _uiState.update { it.copy(isOfflineDialogVisible = false) }
             }
 
             is AddBookUIAction.OnCoverSelected -> {
@@ -176,6 +182,16 @@ class AddBookViewModel @Inject constructor(
             Log.e(TAG, "Failed to save book", e)
         } finally {
             _uiState.update { it.copy(isSaving = false) }
+        }
+    }
+
+    private fun openScannerIfOnline() {
+        viewModelScope.launch {
+            if (networkMonitor.isOnline()) {
+                navigation.replace(ScanIsbn(ReadingStatus.ALREADY_READ))
+            } else {
+                _uiState.update { it.copy(isOfflineDialogVisible = true) }
+            }
         }
     }
 

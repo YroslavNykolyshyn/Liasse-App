@@ -1,9 +1,5 @@
 package com.liasse.mobile.home.book_to_read.list
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,32 +19,28 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.WifiOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.AppBookCover
+import com.liasse.mobile.core.widgets.AppOfflineDialog
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.core.widgets.CustomGenreField
@@ -126,8 +118,8 @@ fun BookToReadListScreen(uiState: BookToReadListUiState, onAction: (BookToReadLi
             }
         }
         if (uiState.isOfflineDialogVisible) {
-            OfflineDialog(
-                onOpenSettings = { onAction(BookToReadListUIAction.OnDismissOfflineDialog) },
+            AppOfflineDialog(
+                message = "Turn on Wi-Fi or mobile data to get book recommendations.",
                 onDismiss = { onAction(BookToReadListUIAction.OnDismissOfflineDialog) },
             )
         }
@@ -283,37 +275,6 @@ private fun RecommendedBookRow(book: RecommendedBook, onClick: () -> Unit) {
             )
             Text("${book.pageCount} pages", style = MaterialTheme.typography.labelMedium)
         }
-    }
-}
-
-@Composable
-fun OfflineDialog(onOpenSettings: () -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-
-    AlertDialog(
-        containerColor = AppTheme.colors.surface,
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.WifiOff, contentDescription = null) },
-        title = { Text("You're offline") },
-        text = { Text("Turn on Wi-Fi or mobile data to get book recommendations.") },
-        confirmButton = {
-            TextButton(onClick = {
-                context.openInternetSettings()
-                onOpenSettings()
-            }) { Text("Open settings") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Not now") }
-        },
-    )
-}
-
-private fun Context.openInternetSettings() {
-    val intent = Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY)
-    try {
-        startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
-        startActivity(Intent(Settings.ACTION_SETTINGS))
     }
 }
 

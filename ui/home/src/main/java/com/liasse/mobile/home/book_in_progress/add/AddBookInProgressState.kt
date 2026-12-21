@@ -12,6 +12,7 @@ data class BookInProgressState(
     val validationErrors: Set<BookValidationError> = emptySet(),
     val isGenreSheetVisible: Boolean = false,
     val isCoverTooLarge: Boolean = false,
+    val isOfflineDialogVisible: Boolean = false,
 )
 
 data class BookInProgressItem(

@@ -13,6 +13,7 @@ import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.sharedapp.logger.ILogger
+import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -30,6 +31,7 @@ class BookToReadViewModel @AssistedInject constructor(
     @Assisted private val bookId: String?,
     private val navigation: INavigation,
     private val bookRepository: IBookRepository,
+    private val networkMonitor: INetworkMonitor,
     private val logger: ILogger,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(BookToReadState(isEditing = bookId != null))
@@ -84,7 +86,11 @@ class BookToReadViewModel @AssistedInject constructor(
             }
 
             BookToReadUIAction.OnScanIsbnClicked -> {
-                navigation.replace(ScanIsbn(ReadingStatus.TO_READ))
+                openScannerIfOnline()
+            }
+
+            BookToReadUIAction.OnDismissOfflineDialog -> {
+                update { copy(isOfflineDialogVisible = false) }
             }
 
             is BookToReadUIAction.OnCoverSelected -> {
@@ -131,6 +137,16 @@ class BookToReadViewModel @AssistedInject constructor(
 
             BookToReadUIAction.OnHideGenreSheet -> update {
                 copy(isGenreSheetVisible = false)
+            }
+        }
+    }
+
+    private fun openScannerIfOnline() {
+        viewModelScope.launch {
+            if (networkMonitor.isOnline()) {
+                navigation.replace(ScanIsbn(ReadingStatus.TO_READ))
+            } else {
+                update { copy(isOfflineDialogVisible = true) }
             }
         }
     }

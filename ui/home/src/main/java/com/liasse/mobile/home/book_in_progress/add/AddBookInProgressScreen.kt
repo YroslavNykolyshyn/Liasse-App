@@ -56,6 +56,7 @@ import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppGenreInput
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
 import com.liasse.mobile.core.widgets.AppNumberInput
+import com.liasse.mobile.core.widgets.AppOfflineDialog
 import com.liasse.mobile.core.widgets.AppScanIsbnCard
 import com.liasse.mobile.core.widgets.AppTextInput
 import com.liasse.mobile.core.widgets.AppTopBar
@@ -110,6 +111,13 @@ fun BookInProgressScreen(
             snackbarHostState.showSnackbar(coverTooLargeMessage)
             onAction(BookInProgressUIAction.OnCoverTooLargeShown)
         }
+    }
+
+    if (state.isOfflineDialogVisible) {
+        AppOfflineDialog(
+            message = stringResource(R.string.scan_isbn_offline_message),
+            onDismiss = { onAction(BookInProgressUIAction.OnDismissOfflineDialog) },
+        )
     }
 
     Scaffold(
