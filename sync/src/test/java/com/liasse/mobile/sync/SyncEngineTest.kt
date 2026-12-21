@@ -336,6 +336,49 @@ class SyncEngineTest {
     }
 
     @Test
+    fun push_refusedCover_doesNotStopTheSync() = runBlocking {
+        remote.coverLimitBytes = 3
+        dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
+        dao.saveBook(book("b2"), now = 100)
+        remote.books["b3"] = remoteBook("b3")
+
+        val result = engine.sync()
+
+        assertEquals(SyncResult.Synced(rejectedRows = 0), result)
+        assertTrue(remote.covers.isEmpty())
+        assertEquals(null, remote.books.getValue("b1").coverObjectPath)
+        assertTrue("b2" in remote.books)
+        assertTrue(dao.getBookEntity("b3") != null)
+        assertEquals(null, localBook("b1").coverObjectPath)
+        assertTrue(localBook("b1").coverPath != null)
+        assertFalse(localBook("b1").dirty)
+    }
+
+    @Test
+    fun push_refusedCover_isTriedAgainOnTheNextSync() = runBlocking {
+        remote.coverLimitBytes = 3
+        dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
+        engine.sync()
+
+        remote.coverLimitBytes = Int.MAX_VALUE
+        engine.sync()
+
+        val objectPath = requireNotNull(remote.books.getValue("b1").coverObjectPath)
+        assertEquals("cover", String(remote.covers.getValue(objectPath)))
+    }
+
+    @Test
+    fun push_coverUploadWhileOffline_failsTheSync() = runBlocking {
+        dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
+        remote.offline = true
+
+        val failure = runCatching { engine.sync() }.exceptionOrNull()
+
+        assertTrue(failure is java.io.IOException)
+        assertTrue(localBook("b1").dirty)
+    }
+
+    @Test
     fun push_coverAlreadyUploaded_isNotUploadedAgain() = runBlocking {
         dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
         engine.sync()
