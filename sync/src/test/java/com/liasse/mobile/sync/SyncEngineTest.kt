@@ -417,6 +417,33 @@ class SyncEngineTest {
     }
 
     @Test
+    fun pull_bookWhoseGenreWasCreatedAfterTheGenrePull_keepsItsGenre() = runBlocking {
+        remote.beforeBooksChangedSince = {
+            remote.genres["late"] = remoteGenre("late", "Late genre")
+            remote.books["b1"] = remoteBook("b1", genreId = "late")
+        }
+
+        engine.sync()
+
+        assertEquals("late", localBook("b1").genreId)
+        assertEquals("Late genre", db.syncDao().getGenre("late")?.name)
+    }
+
+    @Test
+    fun pull_sessionWhoseBookWasCreatedAfterTheBookPull_isSaved() = runBlocking {
+        remote.beforeSessionsChangedSince = {
+            remote.genres["late"] = remoteGenre("late", "Late genre")
+            remote.books["b1"] = remoteBook("b1", genreId = "late")
+            remote.sessions["s1"] = remoteSession("s1", "b1", endedAt = 5)
+        }
+
+        engine.sync()
+
+        assertEquals("b1", db.syncDao().getSession("s1")?.bookId)
+        assertEquals("late", localBook("b1").genreId)
+    }
+
+    @Test
     fun pull_remoteGenreWithLocalName_takesOverLocalGenre() = runBlocking {
         dao.insertBookEnsuringGenre(book("b1"), genre("local-poetry", "Poetry"), now = 100)
         engine.sync()
