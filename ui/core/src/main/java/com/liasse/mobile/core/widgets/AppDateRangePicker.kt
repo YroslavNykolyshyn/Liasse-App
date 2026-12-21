@@ -114,6 +114,6 @@ fun AppDatePicker(
 private fun formatDate(millis: Long): String {
     return java.text.SimpleDateFormat(
         "dd MMM yyyy",
-        java.util.Locale.getDefault(),
+        com.liasse.mobile.core.utils.appLocale(),
     ).format(java.util.Date(millis))
 }
