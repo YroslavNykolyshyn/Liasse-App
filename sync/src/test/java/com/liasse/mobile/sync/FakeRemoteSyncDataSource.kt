@@ -25,6 +25,8 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     var fetchByIdsFails = false
     val fetchedIdRequestSizes = mutableListOf<Int>()
     var beforeBookUpsert: suspend () -> Unit = {}
+    var beforeBooksChangedSince: () -> Unit = {}
+    var beforeSessionsChangedSince: () -> Unit = {}
 
     private var clock = Instant.parse("2027-01-01T00:00:00Z")
 
@@ -78,11 +80,13 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
 
     override suspend fun booksChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteBook> {
         failIfUnreachable()
+        beforeBooksChangedSince().also { beforeBooksChangedSince = {} }
         return changedSince(books.values, cursor, limit, RemoteBook::updatedAt, RemoteBook::id)
     }
 
     override suspend fun sessionsChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteReadingSession> {
         failIfUnreachable()
+        beforeSessionsChangedSince().also { beforeSessionsChangedSince = {} }
         return changedSince(
             sessions.values, cursor, limit,
             RemoteReadingSession::updatedAt, RemoteReadingSession::id,
