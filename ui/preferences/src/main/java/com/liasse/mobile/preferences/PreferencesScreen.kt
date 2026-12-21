@@ -778,7 +778,7 @@ private fun FontSizeSection(
     val sliderState = rememberSliderState(
         value = fontScale,
         steps = 3,
-        trackRange = FontScaleRange
+        trackRange = FontScaleRange,
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -805,8 +805,8 @@ private fun FontSizeSection(
                     thumbColor = colors.primary,
                     activeTrackColor = colors.primary,
                     inactiveTrackColor = colors.border,
-                    activeTickColor = Color.Transparent,
-                    inactiveTickColor = Color.Transparent,
+                    activeTickColor = colors.surface,
+                    inactiveTickColor = colors.textSecondary,
                 ),
             )
 
