@@ -35,6 +35,7 @@ data class BookEntity(
     val totalPages: Long? = null,
     val currentPage: Long? = null,
     val coverObjectPath: String? = null,
+    val coverDownloadFailures: Int = 0,
     val updatedAt: Long = 0,
     val deletedAt: Long? = null,
     val dirty: Boolean = true,

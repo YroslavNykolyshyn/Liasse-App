@@ -45,7 +45,7 @@ fun BookEntity.toRemote() = RemoteBook(
     deletedAt = deletedAt?.toTimestamp(),
 )
 
-fun RemoteBook.toEntity(localCoverPath: String?) = BookEntity(
+fun RemoteBook.toEntity(localCoverPath: String?, coverDownloadFailures: Int = 0) = BookEntity(
     id = id,
     title = title,
     author = author,
@@ -61,6 +61,7 @@ fun RemoteBook.toEntity(localCoverPath: String?) = BookEntity(
     totalPages = totalPages,
     currentPage = currentPage,
     coverObjectPath = coverObjectPath,
+    coverDownloadFailures = coverDownloadFailures,
     updatedAt = clientUpdatedAt,
     deletedAt = deletedAt?.toEpochMillis(),
     dirty = false,

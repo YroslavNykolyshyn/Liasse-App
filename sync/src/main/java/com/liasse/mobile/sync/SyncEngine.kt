@@ -185,13 +185,19 @@ class SyncEngine @Inject constructor(
     }
 
     private suspend fun downloadCovers() {
-        for (book in syncDao.booksWithCoverToDownload()) {
+        for (book in syncDao.booksWithCoverToDownload(MAX_COVER_DOWNLOAD_FAILURES)) {
             val objectPath = book.coverObjectPath ?: continue
             log.start(SyncFlow.Refresh, "cover for book ${book.id}")
             val localPath = try {
                 coverStorage.saveBytes(remote.downloadCover(objectPath))
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: RemoteRejectedException) {
+                syncDao.markCoverDownloadFailed(book.id, objectPath)
+                val failures = book.coverDownloadFailures + 1
+                val next = if (failures < MAX_COVER_DOWNLOAD_FAILURES) "will retry on the next sync" else "giving up"
+                log.warn(SyncFlow.Refresh, "cover for book ${book.id} refused ($failures times), $next", e)
+                continue
             } catch (e: Exception) {
                 log.warn(SyncFlow.Refresh, "cover for book ${book.id} failed, will retry on the next sync", e)
                 continue
@@ -205,7 +211,14 @@ class SyncEngine @Inject constructor(
 
     private suspend fun removeStaleCovers(userId: String, bookId: String, keep: String?) {
         try {
-            val stale = remote.listCovers("$userId/$bookId").filter { it != keep }
+            val covers = remote.listCovers("$userId/$bookId")
+            val stale = if (keep == null) {
+                covers.map { it.objectPath }
+            } else {
+                val keptAt = covers.firstOrNull { it.objectPath == keep }?.createdAt ?: return
+                covers.filter { cover -> cover.objectPath != keep && cover.createdAt?.let { it < keptAt } == true }
+                    .map { it.objectPath }
+            }
             if (stale.isNotEmpty()) log.info(SyncFlow.Upload, "removing ${stale.size} old covers of book $bookId")
             deleteRemoteCovers(stale)
         } catch (e: CancellationException) {
@@ -416,9 +429,12 @@ class SyncEngine @Inject constructor(
             syncDao.getGenre(id)?.let { it.deletedAt == null } == true
         }
         val coverChanged = local?.coverPath != null && local.coverObjectPath != row.coverObjectPath
+        val downloadFailures = local?.takeIf { it.coverObjectPath == row.coverObjectPath }?.coverDownloadFailures ?: 0
         syncDao.upsertBook(
-            row.copy(genreId = genreId)
-                .toEntity(localCoverPath = local?.coverPath.takeUnless { coverChanged })
+            row.copy(genreId = genreId).toEntity(
+                localCoverPath = local?.coverPath.takeUnless { coverChanged },
+                coverDownloadFailures = downloadFailures,
+            )
         )
         return local?.coverPath.takeIf { coverChanged }
     }
@@ -454,6 +470,7 @@ class SyncEngine @Inject constructor(
         const val PAGE_SIZE = 500
         const val PUSH_BATCH_SIZE = 200
         const val FETCH_BATCH_SIZE = 100
+        const val MAX_COVER_DOWNLOAD_FAILURES = 3
         val PULL_OVERLAP: Duration = Duration.ofMinutes(2)
         const val GENRES_CURSOR = "pull_cursor_genres"
         const val BOOKS_CURSOR = "pull_cursor_books"
