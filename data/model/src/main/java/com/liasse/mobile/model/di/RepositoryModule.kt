@@ -35,18 +35,13 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds
+    @Singleton
+    abstract fun bindBookRepository(implementation: BookRepository): IBookRepository
 
     @Binds
     @Singleton
-    abstract fun bindBookRepository(
-        implementation: BookRepository,
-    ): IBookRepository
-
-    @Binds
-    @Singleton
-    abstract fun bindRecommendationBookRepository(
-        implementation: RecommendationRepository,
-    ): IRecommendationRepository
+    abstract fun bindRecommendationBookRepository(implementation: RecommendationRepository): IRecommendationRepository
 
     @Binds
     abstract fun bindIsbnBookRepository(implementation: IsbnBookRepository): IIsbnBookRepository

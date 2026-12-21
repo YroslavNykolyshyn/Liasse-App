@@ -120,7 +120,7 @@ fun BookContentLayout(
                                 Modifier.clickable(onClick = onCoverChange)
                             } else {
                                 Modifier
-                            }
+                            },
                         ),
                     contentAlignment = Alignment.Center,
                 ) {

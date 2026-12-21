@@ -22,7 +22,6 @@ val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(na
 class SettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) : ISettingsRepository {
-
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")

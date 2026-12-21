@@ -26,8 +26,8 @@ import com.liasse.mobile.database.sync.SyncMetaEntity
     exportSchema = true,
 )
 abstract class BookDatabase : RoomDatabase() {
-
     abstract fun bookDao(): BookDao
+
     abstract fun bookGenreDao(): BookGenreDao
 
     abstract fun readingSessionDao(): ReadingSessionDao

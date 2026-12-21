@@ -16,10 +16,16 @@ import kotlin.time.Duration.Companion.milliseconds
 @AndroidEntryPoint
 class SessionActionReceiver : BroadcastReceiver() {
     @Inject lateinit var sessions: IReadingSessionRepository
-    @Inject lateinit var notifications: ReadingSessionNotificationController
-    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
-    override fun onReceive(context: Context, intent: Intent) {
+    @Inject lateinit var notifications: ReadingSessionNotificationController
+
+    @Inject @ApplicationScope
+    lateinit var appScope: CoroutineScope
+
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         val pending = goAsync()
         appScope.launch {
             try {
@@ -50,10 +56,14 @@ class SessionActionReceiver : BroadcastReceiver() {
     }
 }
 
-
 sealed interface PageInput {
-    data class Absolute(val page: Long) : PageInput
-    data class Relative(val delta: Long) : PageInput
+    data class Absolute(
+        val page: Long,
+    ) : PageInput
+
+    data class Relative(
+        val delta: Long,
+    ) : PageInput
 
     companion object {
         fun parse(text: String): PageInput? {

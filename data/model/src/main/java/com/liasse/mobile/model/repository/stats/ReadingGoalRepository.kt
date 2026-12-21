@@ -20,26 +20,26 @@ class ReadingGoalRepository @Inject constructor(
     private val statsRepository: IReadingStatsRepository,
     private val time: ITimeSource,
 ) : IReadingGoalRepository {
-
     override fun observeGoal(period: GoalPeriod): Flow<ReadingGoal?> =
         goalDao.observeEffective(period.type.value, period.key)
             .distinctUntilChanged()
             .map { it?.toDomain(requested = period) }
 
-    override fun observeProgress(period: GoalPeriod): Flow<GoalProgress> =
-        combine(
-            observeGoal(period),
-            statsRepository.observeFinishedBooks(period),
-        ) { goal, finished ->
-            GoalProgressCalculator.progress(period, goal, finished)
-        }
+    override fun observeProgress(period: GoalPeriod): Flow<GoalProgress> = combine(
+        observeGoal(period),
+        statsRepository.observeFinishedBooks(period),
+    ) { goal, finished ->
+        GoalProgressCalculator.progress(period, goal, finished)
+    }
 
-    override fun observeAllGoals(): Flow<List<ReadingGoal>> =
-        goalDao.observeAll()
-            .distinctUntilChanged()
-            .map { rows -> rows.mapNotNull { it.toDomain() } }
+    override fun observeAllGoals(): Flow<List<ReadingGoal>> = goalDao.observeAll()
+        .distinctUntilChanged()
+        .map { rows -> rows.mapNotNull { it.toDomain() } }
 
-    override suspend fun setGoal(period: GoalPeriod, target: Int) {
+    override suspend fun setGoal(
+        period: GoalPeriod,
+        target: Int,
+    ) {
         require(target > 0) { "Goal target must be positive" }
         require(period.isEditable(time.today())) { "Past goals are read-only" }
         goalDao.setTarget(

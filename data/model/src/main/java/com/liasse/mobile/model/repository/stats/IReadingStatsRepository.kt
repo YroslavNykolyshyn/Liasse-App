@@ -8,7 +8,10 @@ import java.time.YearMonth
 
 interface IReadingStatsRepository {
     fun observeMonth(month: YearMonth): Flow<MonthReadingStats>
+
     fun observeFinishedBooks(period: GoalPeriod): Flow<List<FinishedBook>>
+
     fun observeAllFinishedBooks(): Flow<List<FinishedBook>>
+
     fun observeTotalBooksRead(): Flow<Int>
 }

@@ -7,7 +7,9 @@ import javax.inject.Inject
 
 interface ITimeSource {
     fun nowMillis(): Long
+
     fun zone(): ZoneId
+
     fun today(): LocalDate
 }
 

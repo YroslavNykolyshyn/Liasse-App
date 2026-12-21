@@ -27,7 +27,6 @@ class BookFlightViewModel @Inject constructor(
     // Saving must outlive the screen: the player may leave right after a record.
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
-
     private val engine = BookFlightEngine()
 
     private val _uiState = MutableStateFlow(BookFlightState())
@@ -57,7 +56,10 @@ class BookFlightViewModel @Inject constructor(
     }
 
     /** Called once per display frame while the screen is resumed. */
-    fun onFrame(deltaSeconds: Float, worldWidth: Float) {
+    fun onFrame(
+        deltaSeconds: Float,
+        worldWidth: Float,
+    ) {
         val state = _uiState.value
         when {
             state.phase == FlightPhase.READY ->

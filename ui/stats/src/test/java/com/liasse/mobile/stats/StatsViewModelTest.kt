@@ -209,5 +209,4 @@ class StatsViewModelTest {
         assertNotNull(editor)
         return editor!!
     }
-
 }

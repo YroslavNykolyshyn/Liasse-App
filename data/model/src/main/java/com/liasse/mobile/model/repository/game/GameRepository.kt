@@ -17,7 +17,6 @@ import javax.inject.Singleton
 class GameRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) : IGameRepository {
-
     private object Keys {
         val BOOK_FLIGHT_BEST_SCORE = intPreferencesKey("book_flight_best_score")
     }

@@ -1,13 +1,12 @@
 package com.liasse.mobile.core.utils
 
+import org.junit.Assert.assertEquals
+import org.junit.Test
 import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
-import org.junit.Assert.assertEquals
-import org.junit.Test
 
 class AppLocaleTest {
-
     @Test
     fun englishDeviceLocale_isKept() {
         assertEquals(Locale.UK, appLocale(Locale.UK))

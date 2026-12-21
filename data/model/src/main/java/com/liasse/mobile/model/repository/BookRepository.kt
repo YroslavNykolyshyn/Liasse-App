@@ -33,22 +33,16 @@ class BookRepository @Inject constructor(
     private val clock: Clock,
     @ApplicationScope appScope: CoroutineScope,
 ) : IBookRepository {
-    override fun observeBooks(
-        status: ReadingStatus,
-    ): Flow<List<BookData>> =
-        dao.observeBooksByStatus(status.value)
-            .map { entities ->
-                entities.map { it.toDomain(coverStorage::absolutePath) }
-            }
+    override fun observeBooks(status: ReadingStatus): Flow<List<BookData>> = dao.observeBooksByStatus(status.value)
+        .map { entities ->
+            entities.map { it.toDomain(coverStorage::absolutePath) }
+        }
 
-    override suspend fun observeBooksCount(status: ReadingStatus): Flow<Int> {
-        return dao.observeBookCount(status.value)
-    }
+    override suspend fun observeBooksCount(status: ReadingStatus): Flow<Int> = dao.observeBookCount(status.value)
 
     override fun observeHasBooks(): Flow<Boolean> = dao.observeHasBooks()
 
-    override suspend fun getBookById(id: String): BookData? =
-        dao.getBookById(id)?.toDomain(coverStorage::absolutePath)
+    override suspend fun getBookById(id: String): BookData? = dao.getBookById(id)?.toDomain(coverStorage::absolutePath)
 
     override suspend fun isCoverTooLarge(uri: Uri): Boolean = coverStorage.isTooLarge(uri)
 
@@ -167,7 +161,7 @@ class BookRepository @Inject constructor(
 
     override suspend fun addRecommendedBook(
         book: BookData,
-        remoteCoverUrl: String?
+        remoteCoverUrl: String?,
     ) {
         val tempCoverUri = remoteCoverUrl?.let { coverDownloader.download(it) }
         try {

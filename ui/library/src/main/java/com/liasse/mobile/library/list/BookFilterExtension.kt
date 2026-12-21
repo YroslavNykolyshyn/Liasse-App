@@ -28,16 +28,14 @@ fun List<BookData>.filterBooks(query: String): List<BookData> {
     }
 }
 
-fun BookData.toUiModel(): LibraryBookUiModel {
-    return LibraryBookUiModel(
-        id = id,
-        title = title,
-        author = author,
-        genre = genre,
-        rating = rating,
-        coverPath = coverPath,
-        bookSummary = summary ?: "",
-        bookOptionalSummary = note ?: "",
-        isFavorite = isFavorite,
-    )
-}
+fun BookData.toUiModel(): LibraryBookUiModel = LibraryBookUiModel(
+    id = id,
+    title = title,
+    author = author,
+    genre = genre,
+    rating = rating,
+    coverPath = coverPath,
+    bookSummary = summary ?: "",
+    bookOptionalSummary = note ?: "",
+    isFavorite = isFavorite,
+)

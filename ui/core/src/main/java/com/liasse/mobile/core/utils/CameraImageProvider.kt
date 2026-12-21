@@ -6,7 +6,6 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 object CameraImageProvider {
-
     fun createImageUri(context: Context): Uri {
         val directory = File(context.cacheDir, "camera").apply {
             mkdirs()

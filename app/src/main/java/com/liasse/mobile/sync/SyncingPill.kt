@@ -28,8 +28,6 @@ import androidx.compose.ui.unit.dp
 import com.liasse.mobile.R
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.MaterialAppTheme
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -37,28 +35,35 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.transformLatest
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 internal val SYNCING_PILL_DELAY: Duration = 2.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
-internal fun Flow<Boolean>.shownAfter(wait: Duration, libraryHasBooks: Flow<Boolean> = flowOf(true)): Flow<Boolean> =
-    distinctUntilChanged()
-        .transformLatest { running ->
-            if (!running) {
-                emit(false)
-            } else if (libraryHasBooks.first()) {
-                delay(wait)
-                emit(true)
-            } else {
-                emit(true)
-                libraryHasBooks.first { it }
-                emit(false)
-            }
+internal fun Flow<Boolean>.shownAfter(
+    wait: Duration,
+    libraryHasBooks: Flow<Boolean> = flowOf(true),
+): Flow<Boolean> = distinctUntilChanged()
+    .transformLatest { running ->
+        if (!running) {
+            emit(false)
+        } else if (libraryHasBooks.first()) {
+            delay(wait)
+            emit(true)
+        } else {
+            emit(true)
+            libraryHasBooks.first { it }
+            emit(false)
         }
-        .distinctUntilChanged()
+    }
+    .distinctUntilChanged()
 
 @Composable
-fun SyncingPill(visible: Boolean, modifier: Modifier = Modifier) {
+fun SyncingPill(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+) {
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,

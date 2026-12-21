@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SyncDao {
-
     @Query("SELECT * FROM book WHERE dirty = 1")
     suspend fun dirtyBooks(): List<BookEntity>
 
@@ -25,28 +24,58 @@ interface SyncDao {
     suspend fun sessionsToPush(now: Long): List<ReadingSessionEntity>
 
     @Query("UPDATE book_genres SET dirty = 0, $CLEAR_REJECTION WHERE id = :id AND updatedAt = :updatedAt")
-    suspend fun markGenreClean(id: String, updatedAt: Long)
+    suspend fun markGenreClean(
+        id: String,
+        updatedAt: Long,
+    )
 
     @Query("UPDATE book SET dirty = 0, $CLEAR_REJECTION WHERE id = :id AND updatedAt = :updatedAt")
-    suspend fun markBookClean(id: String, updatedAt: Long)
+    suspend fun markBookClean(
+        id: String,
+        updatedAt: Long,
+    )
 
     @Query("UPDATE reading_session SET dirty = 0, $CLEAR_REJECTION WHERE id = :id AND updatedAt = :updatedAt")
-    suspend fun markSessionClean(id: String, updatedAt: Long)
+    suspend fun markSessionClean(
+        id: String,
+        updatedAt: Long,
+    )
 
     @Query("UPDATE book_genres SET $SET_REJECTION WHERE id = :id AND updatedAt = :updatedAt")
-    suspend fun markGenreRejected(id: String, updatedAt: Long, attempts: Int, error: String?, nextSyncAt: Long)
+    suspend fun markGenreRejected(
+        id: String,
+        updatedAt: Long,
+        attempts: Int,
+        error: String?,
+        nextSyncAt: Long,
+    )
 
     @Query("UPDATE book SET $SET_REJECTION WHERE id = :id AND updatedAt = :updatedAt")
-    suspend fun markBookRejected(id: String, updatedAt: Long, attempts: Int, error: String?, nextSyncAt: Long)
+    suspend fun markBookRejected(
+        id: String,
+        updatedAt: Long,
+        attempts: Int,
+        error: String?,
+        nextSyncAt: Long,
+    )
 
     @Query("UPDATE reading_session SET $SET_REJECTION WHERE id = :id AND updatedAt = :updatedAt")
-    suspend fun markSessionRejected(id: String, updatedAt: Long, attempts: Int, error: String?, nextSyncAt: Long)
+    suspend fun markSessionRejected(
+        id: String,
+        updatedAt: Long,
+        attempts: Int,
+        error: String?,
+        nextSyncAt: Long,
+    )
 
     @Query("SELECT * FROM book_genres WHERE id = :id")
     suspend fun getGenre(id: String): BookGenreEntity?
 
     @Query("SELECT * FROM book_genres WHERE name = :name COLLATE NOCASE AND id != :exceptId LIMIT 1")
-    suspend fun getOtherGenreByName(name: String, exceptId: String): BookGenreEntity?
+    suspend fun getOtherGenreByName(
+        name: String,
+        exceptId: String,
+    ): BookGenreEntity?
 
     @Query("SELECT * FROM book WHERE coverPath IS NOT NULL AND coverObjectPath IS NULL AND deletedAt IS NULL")
     suspend fun booksWithCoverToUpload(): List<BookEntity>
@@ -66,23 +95,34 @@ interface SyncDao {
         WHERE id = :id AND coverObjectPath = :objectPath
         """,
     )
-    suspend fun markCoverDownloadFailed(id: String, objectPath: String)
+    suspend fun markCoverDownloadFailed(
+        id: String,
+        objectPath: String,
+    )
 
     @Query(
         """
         UPDATE book SET coverObjectPath = :objectPath, dirty = 1
         WHERE id = :id AND coverPath = :coverPath AND coverObjectPath IS NULL AND deletedAt IS NULL
-        """
+        """,
     )
-    suspend fun setCoverObjectPath(id: String, coverPath: String, objectPath: String): Int
+    suspend fun setCoverObjectPath(
+        id: String,
+        coverPath: String,
+        objectPath: String,
+    ): Int
 
     @Query(
         """
         UPDATE book SET coverPath = :coverPath
         WHERE id = :id AND coverObjectPath = :objectPath AND coverPath IS NULL AND deletedAt IS NULL
-        """
+        """,
     )
-    suspend fun setCoverPath(id: String, objectPath: String, coverPath: String): Int
+    suspend fun setCoverPath(
+        id: String,
+        objectPath: String,
+        coverPath: String,
+    ): Int
 
     @Query("SELECT * FROM book WHERE id = :id")
     suspend fun getBook(id: String): BookEntity?
@@ -115,10 +155,18 @@ interface SyncDao {
     WHERE id = :id
     """,
     )
-    suspend fun tombstoneMergedGenre(id: String, name: String, now: Long)
+    suspend fun tombstoneMergedGenre(
+        id: String,
+        name: String,
+        now: Long,
+    )
 
     @Query("UPDATE book SET genreId = :toId, updatedAt = MAX(:now, updatedAt + 1), dirty = 1 WHERE genreId = :fromId")
-    suspend fun moveBooksToGenre(fromId: String, toId: String, now: Long)
+    suspend fun moveBooksToGenre(
+        fromId: String,
+        toId: String,
+        now: Long,
+    )
 
     @Query(
         """
@@ -128,12 +176,19 @@ interface SyncDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND endedAt IS NULL
-    """
+    """,
     )
-    suspend fun endSession(id: String, now: Long)
+    suspend fun endSession(
+        id: String,
+        now: Long,
+    )
 
     @Transaction
-    suspend fun mergeGenreInto(localId: String, target: BookGenreEntity, now: Long) {
+    suspend fun mergeGenreInto(
+        localId: String,
+        target: BookGenreEntity,
+        now: Long,
+    ) {
         getGenre(localId)?.let { tombstoneMergedGenre(it.id, "${it.name} (${it.id})", now) }
         upsertGenre(target)
         moveBooksToGenre(fromId = localId, toId = target.id, now = now)
@@ -147,7 +202,7 @@ interface SyncDao {
     DELETE FROM book
     WHERE deletedAt IS NOT NULL AND dirty = 0
       AND id NOT IN (SELECT bookId FROM reading_session WHERE dirty = 1)
-    """
+    """,
     )
     suspend fun purgeDeletedBooks()
 

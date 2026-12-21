@@ -44,12 +44,11 @@ class StatsViewModel @Inject constructor(
     private val time: ITimeSource,
     private val logger: ILogger,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(StatsUIState())
     val uiState: StateFlow<StatsUIState> = _uiState.asStateFlow()
 
     private val selection = MutableStateFlow(
-        StatsSelection(month = YearMonth.from(time.today()), selectedDate = time.today())
+        StatsSelection(month = YearMonth.from(time.today()), selectedDate = time.today()),
     )
     private val firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
     private var observeJob: Job? = null
@@ -61,15 +60,23 @@ class StatsViewModel @Inject constructor(
     fun onAction(action: StatsUIAction) {
         when (action) {
             StatsUIAction.OnPreviousMonth -> changeMonth(-1)
+
             StatsUIAction.OnNextMonth -> changeMonth(1)
+
             is StatsUIAction.OnDaySelected -> selectDay(action.date)
+
             StatsUIAction.OnDayDetailsCollapsed -> selection.update { it.copy(selectedDate = null) }
+
             is StatsUIAction.OnEditGoal -> openGoalEditor(action.periodType)
+
             is StatsUIAction.OnGoalTargetChanged -> updateEditor {
                 copy(value = action.value.filter(Char::isDigit).take(MAX_TARGET_DIGITS), isError = false)
             }
+
             StatsUIAction.OnSaveGoal -> saveGoal()
+
             StatsUIAction.OnDismissGoalEditor -> _uiState.update { it.copy(goalEditor = null) }
+
             StatsUIAction.OnRetry -> observeStats()
         }
     }
@@ -104,7 +111,10 @@ class StatsViewModel @Inject constructor(
         ::MonthData,
     )
 
-    private fun render(data: MonthData, current: StatsSelection) {
+    private fun render(
+        data: MonthData,
+        current: StatsSelection,
+    ) {
         val today = time.today()
         val zone = time.zone()
         val month = current.month
@@ -162,7 +172,7 @@ class StatsViewModel @Inject constructor(
                     periodType = periodType,
                     month = selection.value.month,
                     value = if (goal.hasGoal) goal.target.toString() else "",
-                )
+                ),
             )
         }
     }

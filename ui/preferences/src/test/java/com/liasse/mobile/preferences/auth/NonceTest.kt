@@ -6,7 +6,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NonceTest {
-
     @Test
     fun `hash is lowercase hex SHA-256`() {
         assertEquals(

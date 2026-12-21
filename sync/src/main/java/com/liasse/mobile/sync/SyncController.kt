@@ -19,7 +19,6 @@ class SyncController @Inject constructor(
     private val scheduler: SyncScheduler,
     private val log: SyncLogger,
 ) : ISyncController {
-
     override val status: Flow<SyncStatus> = combine(
         syncDao.observeMeta(SyncMetaKeys.LAST_SYNCED_AT),
         engine.isSyncing,

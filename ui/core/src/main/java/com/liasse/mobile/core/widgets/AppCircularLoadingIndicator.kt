@@ -23,7 +23,7 @@ fun AppCircularLoadingIndicator() {
         contentAlignment = Alignment.Center,
     ) {
         LoadingIndicator(
-            modifier = Modifier.size(AppTheme.dimensions.iconSizeExtraLarge)
+            modifier = Modifier.size(AppTheme.dimensions.iconSizeExtraLarge),
         )
     }
 }

@@ -13,7 +13,6 @@ import javax.inject.Singleton
 
 @Singleton
 class AppLifecycleMonitor @Inject constructor() : IAppLifecycle {
-
     override val isForegroundFlow: Flow<Boolean> =
         ProcessLifecycleOwner.get().lifecycle.currentStateFlow
             .map { it.isAtLeast(Lifecycle.State.STARTED) }

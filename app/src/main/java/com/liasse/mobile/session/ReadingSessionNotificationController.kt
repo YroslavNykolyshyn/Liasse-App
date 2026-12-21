@@ -121,11 +121,11 @@ class ReadingSessionNotificationController @Inject constructor(
 
     private fun canPost(): Boolean {
         val permissionOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) ==
-                PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) ==
+            PackageManager.PERMISSION_GRANTED
         return permissionOk && manager.areNotificationsEnabled()
     }
 
@@ -168,7 +168,7 @@ class ReadingSessionNotificationController @Inject constructor(
 
         return NotificationCompat.Action.Builder(0, context.getString(R.string.session_action_set_page), pendingIntent)
             .addRemoteInput(remoteInput)
-            .setAllowGeneratedReplies(false)   // no AI smart-reply suggestions
+            .setAllowGeneratedReplies(false) // no AI smart-reply suggestions
             .setShowsUserInterface(false)
             .build()
     }

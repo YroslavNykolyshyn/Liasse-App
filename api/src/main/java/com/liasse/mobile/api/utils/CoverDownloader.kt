@@ -34,7 +34,12 @@ class CoverDownloader @Inject constructor(
                     true
                 }
             }
-            if (ok) Uri.fromFile(file) else { file.delete(); null }
+            if (ok) {
+                Uri.fromFile(file)
+            } else {
+                file.delete()
+                null
+            }
         } catch (e: CancellationException) {
             file.delete()
             throw e

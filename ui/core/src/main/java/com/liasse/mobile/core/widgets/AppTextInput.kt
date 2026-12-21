@@ -53,7 +53,7 @@ fun AppTextInput(
                         Modifier.height(height)
                     } else {
                         Modifier
-                    }
+                    },
                 ),
             placeholder = {
                 Text(
@@ -71,18 +71,13 @@ fun AppTextInput(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = AppTheme.colors.textPrimary,
                 unfocusedTextColor = AppTheme.colors.textPrimary,
-
                 focusedContainerColor = AppTheme.colors.inputBackground,
                 unfocusedContainerColor = AppTheme.colors.inputBackground,
-
                 errorContainerColor = AppTheme.colors.errorContainerColor,
-
                 focusedBorderColor = AppTheme.colors.focusedColor,
                 unfocusedBorderColor = AppTheme.colors.border,
-
                 errorBorderColor = AppTheme.colors.errorColor,
                 focusedSupportingTextColor = AppTheme.colors.errorColor,
-
                 cursorColor = AppTheme.colors.focusedColor,
             ),
             textStyle = MaterialTheme.typography.bodyLarge,

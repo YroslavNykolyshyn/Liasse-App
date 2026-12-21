@@ -87,7 +87,10 @@ fun AppDataPickerField(
 }
 
 @Composable
-fun AppDatePicker(onDateSelected: (Long?) -> Unit, onDismiss: () -> Unit) {
+fun AppDatePicker(
+    onDateSelected: (Long?) -> Unit,
+    onDismiss: () -> Unit,
+) {
     ProvideAppLocale {
         val datePickerState = rememberDatePickerState()
 

@@ -6,7 +6,11 @@ import com.liasse.mobile.api.cloud.sync.RemoteReadingSession
 import com.liasse.mobile.database.sync.SyncDao
 import java.time.Clock
 
-internal class RemoteRowApplier(private val syncDao: SyncDao, private val clock: Clock, private val log: SyncLogger) {
+internal class RemoteRowApplier(
+    private val syncDao: SyncDao,
+    private val clock: Clock,
+    private val log: SyncLogger,
+) {
     suspend fun applyGenre(row: RemoteGenre) {
         val local = syncDao.getGenre(row.id)
         if (keepsLocal(local?.dirty, local?.updatedAt, row.clientUpdatedAt)) {
@@ -79,6 +83,9 @@ internal class RemoteRowApplier(private val syncDao: SyncDao, private val clock:
         syncDao.upsertSession(row.toEntity())
     }
 
-    private fun keepsLocal(dirty: Boolean?, updatedAt: Long?, remoteTime: Long) =
-        dirty == true && updatedAt != null && updatedAt > remoteTime
+    private fun keepsLocal(
+        dirty: Boolean?,
+        updatedAt: Long?,
+        remoteTime: Long,
+    ) = dirty == true && updatedAt != null && updatedAt > remoteTime
 }

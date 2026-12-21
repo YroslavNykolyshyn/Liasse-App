@@ -11,7 +11,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object LoggerModule {
-
     @Provides
     @Singleton
     fun provideLogger(): ILogger = LogcatLogger()

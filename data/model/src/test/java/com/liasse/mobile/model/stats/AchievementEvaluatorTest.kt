@@ -10,7 +10,12 @@ class AchievementEvaluatorTest {
 
     @Test
     fun noGoals_unlockNothing() {
-        val result = AchievementEvaluator.evaluate(emptyList(), listOf(finished("a", millis(2026, 10, 1))), today, TestZone)
+        val result = AchievementEvaluator.evaluate(
+            emptyList(),
+            listOf(finished("a", millis(2026, 10, 1))),
+            today,
+            TestZone,
+        )
 
         assertTrue(result.isEmpty())
     }

@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.AddLibraryBook
 import com.liasse.mobile.core.navigation.EditLibraryBook
 import com.liasse.mobile.core.navigation.INavigation
-import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.repository.IBookRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +23,7 @@ import kotlin.collections.map
 class LibraryViewModel @Inject constructor(
     private val navigation: INavigation,
     private val bookRepository: IBookRepository,
-): ViewModel() {
+) : ViewModel() {
     private val _uiState = MutableStateFlow(LibraryUiState())
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
@@ -32,7 +32,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun onAction(action: LibraryUIAction) {
-        when(action) {
+        when (action) {
             LibraryUIAction.OnAddBookClicked -> {
                 navigation.goTo(AddLibraryBook)
             }
@@ -47,7 +47,7 @@ class LibraryViewModel @Inject constructor(
             }
 
             is LibraryUIAction.OnFavoriteBookClicked -> {
-               updateFavorite(action.id)
+                updateFavorite(action.id)
             }
 
             is LibraryUIAction.OnDeleteBook -> {

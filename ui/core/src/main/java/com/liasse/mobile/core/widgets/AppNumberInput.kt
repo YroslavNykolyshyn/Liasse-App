@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 
-
 @Composable
 fun AppNumberInput(
     label: String,
@@ -53,8 +52,11 @@ fun AppNumberInput(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (height != null) Modifier.height(height)
-                    else Modifier
+                    if (height != null) {
+                        Modifier.height(height)
+                    } else {
+                        Modifier
+                    },
                 ),
             placeholder = {
                 Text(
@@ -74,18 +76,13 @@ fun AppNumberInput(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = AppTheme.colors.textPrimary,
                 unfocusedTextColor = AppTheme.colors.textPrimary,
-
                 focusedContainerColor = AppTheme.colors.inputBackground,
                 unfocusedContainerColor = AppTheme.colors.inputBackground,
-
                 errorContainerColor = AppTheme.colors.errorContainerColor,
-
                 focusedBorderColor = AppTheme.colors.focusedColor,
                 unfocusedBorderColor = AppTheme.colors.border,
-
                 errorBorderColor = AppTheme.colors.errorColor,
                 focusedSupportingTextColor = AppTheme.colors.errorColor,
-
                 cursorColor = AppTheme.colors.focusedColor,
             ),
             textStyle = MaterialTheme.typography.bodyLarge,

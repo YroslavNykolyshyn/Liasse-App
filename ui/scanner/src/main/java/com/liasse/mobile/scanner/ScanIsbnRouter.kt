@@ -8,9 +8,7 @@ import com.liasse.mobile.core.navigation.ScanIsbn
 import com.liasse.mobile.scanner.camera.rememberCameraPermissionRequester
 
 @Composable
-fun ScanIsbnRouter(
-    data: ScanIsbn,
-) {
+fun ScanIsbnRouter(data: ScanIsbn) {
     val viewModel = hiltViewModel<ScanIsbnViewModel, ScanIsbnViewModel.Factory> { factory ->
         factory.create(data.status)
     }

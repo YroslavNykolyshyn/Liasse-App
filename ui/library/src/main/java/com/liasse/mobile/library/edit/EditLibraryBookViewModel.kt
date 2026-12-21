@@ -25,7 +25,8 @@ import kotlinx.coroutines.launch
 class EditLibraryBookViewModel @AssistedInject constructor(
     @Assisted val bookId: String,
     private val bookRepository: IBookRepository,
-    private val navigation: INavigation,) : ViewModel() {
+    private val navigation: INavigation,
+) : ViewModel() {
     private val _uiState = MutableStateFlow(EditLibraryBookUIState())
     val uiState: StateFlow<EditLibraryBookUIState> = _uiState.asStateFlow()
 
@@ -144,17 +145,21 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             is EditLibraryBookUIAction.OnCustomGenreAdded -> {
                 addCustomGenre(action.name)
             }
+
             is EditLibraryBookUIAction.OnGenreChanged -> updateBookItem {
                 copy(genre = action.genre)
             }
 
             is EditLibraryBookUIAction.OnTotalPagesChanged -> updateTotalPagesField(action.value)
+
             is EditLibraryBookUIAction.OnDeleteCustomGenre -> {
                 deleteCustomGenre(action.value)
             }
+
             EditLibraryBookUIAction.OnShowGenreSheet -> update {
                 copy(isGenreSheetVisible = true)
             }
+
             EditLibraryBookUIAction.OnHideGenreSheet -> update {
                 copy(isGenreSheetVisible = false)
             }
@@ -224,7 +229,6 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             )
 
             navigation.goBack()
-
         } catch (_: CoverTooLargeException) {
             _uiState.update {
                 it.copy(isCoverTooLarge = true, bookItem = it.bookItem.copy(selectedCoverUri = null))
@@ -241,16 +245,16 @@ class EditLibraryBookViewModel @AssistedInject constructor(
         val current = _uiState.value.bookItem
 
         return current.title != original.title ||
-                current.author != original.author ||
-                current.genre?.id != original.genre?.id ||
-                current.rating != (original.rating ?: 0f) ||
-                current.startedDate != original.startedDate ||
-                current.finishedDate != original.finishedDate ||
-                current.totalPages != (original.totalPages ?: "") ||
-                current.summary != (original.summary ?: "") ||
-                current.note != (original.note ?: "") ||
-                current.bookCover != original.coverPath ||
-                current.selectedCoverUri != null
+            current.author != original.author ||
+            current.genre?.id != original.genre?.id ||
+            current.rating != (original.rating ?: 0f) ||
+            current.startedDate != original.startedDate ||
+            current.finishedDate != original.finishedDate ||
+            current.totalPages != (original.totalPages ?: "") ||
+            current.summary != (original.summary ?: "") ||
+            current.note != (original.note ?: "") ||
+            current.bookCover != original.coverPath ||
+            current.selectedCoverUri != null
     }
 
     fun addCustomGenre(name: String) {
@@ -294,34 +298,31 @@ class EditLibraryBookViewModel @AssistedInject constructor(
 
     private fun updateFieldValidation(
         field: BookValidationField,
-        value: String
+        value: String,
     ) {
         update {
             copy(
                 validationErrors = validationErrors
                     .filterNot { it.field == field }
-                    .toSet() + BookValidator.validateField(field, value)
+                    .toSet() + BookValidator.validateField(field, value),
             )
         }
     }
 
-    private inline fun update(
-        transform: EditLibraryBookUIState.() -> EditLibraryBookUIState,
-    ) {
+    private inline fun update(transform: EditLibraryBookUIState.() -> EditLibraryBookUIState) {
         _uiState.update { current ->
             current.transform()
         }
     }
 
-    private fun updateBookItem(
-        update: EditLibraryBookItem.() -> EditLibraryBookItem,
-    ) {
+    private fun updateBookItem(update: EditLibraryBookItem.() -> EditLibraryBookItem) {
         _uiState.update { state ->
             state.copy(
                 bookItem = state.bookItem.update(),
             )
         }
     }
+
     companion object {
         private const val TAG = "EditLibraryBookViewModel"
     }

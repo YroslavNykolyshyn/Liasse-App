@@ -11,14 +11,20 @@ interface IBookRepository {
     fun observeBooks(status: ReadingStatus): Flow<List<BookData>>
 
     suspend fun observeBooksCount(status: ReadingStatus): Flow<Int>
+
     fun observeHasBooks(): Flow<Boolean>
+
     suspend fun getBookById(id: String): BookData?
+
     suspend fun isCoverTooLarge(uri: Uri): Boolean
+
     suspend fun saveBook(
         book: BookData,
         selectedCoverUri: Uri?,
     )
+
     suspend fun deleteBook(book: BookData)
+
     suspend fun deleteBookById(bookId: String)
 
     suspend fun updateBook(book: BookData)
@@ -27,13 +33,18 @@ interface IBookRepository {
 
     suspend fun toggleFavorite(bookId: String)
 
-    suspend fun addRecommendedBook(book: BookData, remoteCoverUrl: String?)
+    suspend fun addRecommendedBook(
+        book: BookData,
+        remoteCoverUrl: String?,
+    )
+
     suspend fun startReading(bookId: String)
 
     suspend fun moveToShelf(bookId: String)
 
     // Genre
     val genres: StateFlow<List<BookGenre>>
+
     suspend fun addCustomGenre(name: String): BookGenre
 
     suspend fun seedPredefinedGenres()

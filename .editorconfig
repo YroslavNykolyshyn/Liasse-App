@@ -1,8 +1,16 @@
 root = true
 
 [*.{kt,kts}]
-ktlint_code_style = android_studio
+ktlint_code_style = ktlint_official
+ktlint_function_signature_body_expression_wrapping = default
 ktlint_function_naming_ignore_when_annotated_with = Composable
+ktlint_standard_annotation = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_chain-method-continuation = disabled
+ktlint_standard_multiline-expression-wrapping = disabled
+ktlint_standard_no-wildcard-imports = disabled
+ktlint_standard_package-name = disabled
+ktlint_standard_when-entry-bracing = disabled
 ij_kotlin_allow_trailing_comma = true
 ij_kotlin_allow_trailing_comma_on_call_site = true
 max_line_length = 120

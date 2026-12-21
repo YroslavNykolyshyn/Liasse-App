@@ -34,7 +34,6 @@ class SettingsViewModel @Inject constructor(
     private val profilePhotoStorage: ProfilePhotoStorage,
     private val logger: ILogger,
 ) : ViewModel() {
-
     private val accountProgress = MutableStateFlow(AccountUiState())
 
     val googleWebClientId: String? get() = authRepository.googleWebClientId
@@ -48,11 +47,11 @@ class SettingsViewModel @Inject constructor(
         ) { settings, auth, progress, sync ->
             settings.toUiState().copy(account = progress.copy(auth = auth, sync = sync))
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = PreferencesUiState(),
-        )
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = PreferencesUiState(),
+            )
 
     fun onAction(action: PreferencesUIAction) {
         when (action) {
@@ -135,7 +134,8 @@ class SettingsViewModel @Inject constructor(
             // Navigation is handled by SettingsRoute, not here.
             PreferencesUIAction.OnPrivacyPolicyClick,
             PreferencesUIAction.OnAboutClick,
-            PreferencesUIAction.OnContactClick -> Unit
+            PreferencesUIAction.OnContactClick,
+            -> Unit
         }
     }
 
@@ -192,7 +192,10 @@ class SettingsViewModel @Inject constructor(
         profilePhotoStorage.deleteAll()
     }
 
-    private fun runAccountTask(task: AccountTask, block: suspend () -> Unit) {
+    private fun runAccountTask(
+        task: AccountTask,
+        block: suspend () -> Unit,
+    ) {
         accountProgress.update { it.copy(isBusy = true, errorMessage = null, failedTask = null) }
         navigation.setLocked(true)
         viewModelScope.launch {

@@ -32,9 +32,13 @@ interface BookDao {
         WHERE status = :status AND deletedAt IS NULL
           AND finishedDate >= :from AND finishedDate < :to
         ORDER BY finishedDate
-        """
+        """,
     )
-    fun observeFinishedBetween(status: String, from: Long, to: Long): Flow<List<FinishedBookRow>>
+    fun observeFinishedBetween(
+        status: String,
+        from: Long,
+        to: Long,
+    ): Flow<List<FinishedBookRow>>
 
     @Query("SELECT id, title, author FROM book WHERE deletedAt IS NULL")
     suspend fun getLibraryBooks(): List<LibraryBookRow>
@@ -46,7 +50,10 @@ interface BookDao {
     suspend fun upsertBook(bookEntity: BookEntity)
 
     @Transaction
-    suspend fun saveBook(book: BookEntity, now: Long) {
+    suspend fun saveBook(
+        book: BookEntity,
+        now: Long,
+    ) {
         val existing = getBookEntity(book.id)
         val coverObjectPath = existing?.coverObjectPath
             ?.takeIf { existing.coverPath == book.coverPath }
@@ -58,19 +65,25 @@ interface BookDao {
                 updatedAt = existing?.let { maxOf(now, it.updatedAt + 1) } ?: now,
                 deletedAt = null,
                 dirty = true,
-            )
+            ),
         )
     }
 
     @Transaction
-    suspend fun updateBook(book: BookEntity, now: Long) {
+    suspend fun updateBook(
+        book: BookEntity,
+        now: Long,
+    ) {
         val existing = getBookEntity(book.id)
         if (existing == null || existing.deletedAt != null) return
         saveBook(book, now)
     }
 
     @Transaction
-    suspend fun finishBook(book: BookEntity, now: Long) {
+    suspend fun finishBook(
+        book: BookEntity,
+        now: Long,
+    ) {
         updateBook(book, now)
         endActiveSessionOfBook(book.id, now)
     }
@@ -83,15 +96,22 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE bookId = :bookId AND endedAt IS NULL AND deletedAt IS NULL
-    """
+    """,
     )
-    suspend fun endActiveSessionOfBook(bookId: String, now: Long)
+    suspend fun endActiveSessionOfBook(
+        bookId: String,
+        now: Long,
+    )
 
     @Transaction
-    suspend fun insertBookEnsuringGenre(book: BookEntity, genre: BookGenreEntity?, now: Long) {
+    suspend fun insertBookEnsuringGenre(
+        book: BookEntity,
+        genre: BookGenreEntity?,
+        now: Long,
+    ) {
         val genreId = genre?.let { g ->
-            val row = getGenreById(g.id)    // already there
-                ?: getGenreByName(g.name)   // same name under another id: reuse that row
+            val row = getGenreById(g.id) // already there
+                ?: getGenreByName(g.name) // same name under another id: reuse that row
                 ?: g.copy(updatedAt = now, deletedAt = null, dirty = true)
                     .also { insertGenre(it) } // genuinely new
 
@@ -102,7 +122,10 @@ interface BookDao {
     }
 
     @Transaction
-    suspend fun deleteBook(id: String, now: Long) {
+    suspend fun deleteBook(
+        id: String,
+        now: Long,
+    ) {
         tombstoneBook(id, now)
         tombstoneSessionsOfBook(id, now)
     }
@@ -112,27 +135,36 @@ interface BookDao {
     UPDATE book
     SET deletedAt = :now, coverPath = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
-    suspend fun tombstoneBook(id: String, now: Long)
+    suspend fun tombstoneBook(
+        id: String,
+        now: Long,
+    )
 
     @Query(
         """
     UPDATE reading_session
     SET deletedAt = :now, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE bookId = :bookId AND deletedAt IS NULL
-    """
+    """,
     )
-    suspend fun tombstoneSessionsOfBook(bookId: String, now: Long)
+    suspend fun tombstoneSessionsOfBook(
+        bookId: String,
+        now: Long,
+    )
 
     @Query(
         """
     UPDATE book
     SET favorite = NOT COALESCE(favorite, 0), updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :bookId AND deletedAt IS NULL
-    """
+    """,
     )
-    suspend fun toggleFavorite(bookId: String, now: Long): Int
+    suspend fun toggleFavorite(
+        bookId: String,
+        now: Long,
+    ): Int
 
     @Query(
         """
@@ -143,9 +175,13 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
-    suspend fun markAsReading(id: String, status: String, now: Long)
+    suspend fun markAsReading(
+        id: String,
+        status: String,
+        now: Long,
+    )
 
     @Query(
         """
@@ -155,9 +191,13 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
-    suspend fun moveToShelf(id: String, status: String, now: Long)
+    suspend fun moveToShelf(
+        id: String,
+        status: String,
+        now: Long,
+    )
 
     @Query(
         """
@@ -167,9 +207,13 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
-    suspend fun changeCurrentPage(id: String, delta: Long, now: Long)
+    suspend fun changeCurrentPage(
+        id: String,
+        delta: Long,
+        now: Long,
+    )
 
     @Query(
         """
@@ -178,9 +222,13 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
-    suspend fun setCurrentPageClamped(id: String, page: Long, now: Long)
+    suspend fun setCurrentPageClamped(
+        id: String,
+        page: Long,
+        now: Long,
+    )
 
     @Query("SELECT * FROM book_genres WHERE id = :id LIMIT 1")
     suspend fun getGenreById(id: String): BookGenreEntity?
@@ -196,12 +244,18 @@ interface BookDao {
     UPDATE book_genres
     SET deletedAt = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND deletedAt IS NOT NULL
-    """
+    """,
     )
-    suspend fun restoreGenre(id: String, now: Long)
+    suspend fun restoreGenre(
+        id: String,
+        now: Long,
+    )
 
     @Transaction
-    suspend fun addCustomGenre(genre: BookGenreEntity, now: Long): BookGenreEntity {
+    suspend fun addCustomGenre(
+        genre: BookGenreEntity,
+        now: Long,
+    ): BookGenreEntity {
         getGenreByName(genre.name)?.let { existing ->
             if (existing.deletedAt != null) restoreGenre(existing.id, now)
             return existing.copy(deletedAt = null)
@@ -213,49 +267,78 @@ interface BookDao {
     }
 
     @Transaction
-    suspend fun deleteGenre(id: String, now: Long) {
+    suspend fun deleteGenre(
+        id: String,
+        now: Long,
+    ) {
         clearGenreOfBooks(id, now)
         tombstoneGenre(id, now)
     }
 
     @Query("UPDATE book SET genreId = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1 WHERE genreId = :genreId")
-    suspend fun clearGenreOfBooks(genreId: String, now: Long)
+    suspend fun clearGenreOfBooks(
+        genreId: String,
+        now: Long,
+    )
 
     @Query(
         """
     UPDATE book_genres
     SET deletedAt = :now, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
-    suspend fun tombstoneGenre(id: String, now: Long)
+    suspend fun tombstoneGenre(
+        id: String,
+        now: Long,
+    )
 
     @Query(
         """
     UPDATE book_genres
     SET name = :name, isCustom = :isCustom, deletedAt = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND (name != :name OR isCustom != :isCustom OR deletedAt IS NOT NULL)
-    """
+    """,
     )
-    suspend fun updateGenreDetails(id: String, name: String, isCustom: Boolean, now: Long)
+    suspend fun updateGenreDetails(
+        id: String,
+        name: String,
+        isCustom: Boolean,
+        now: Long,
+    )
 
     @Query("UPDATE book_genres SET name = :name, updatedAt = MAX(:now, updatedAt + 1), dirty = 1 WHERE id = :id")
-    suspend fun renameGenre(id: String, name: String, now: Long)
+    suspend fun renameGenre(
+        id: String,
+        name: String,
+        now: Long,
+    )
 
     @Query("UPDATE book SET genreId = :toId, updatedAt = MAX(:now, updatedAt + 1), dirty = 1 WHERE genreId = :fromId")
-    suspend fun moveBooksToGenre(fromId: String, toId: String, now: Long)
+    suspend fun moveBooksToGenre(
+        fromId: String,
+        toId: String,
+        now: Long,
+    )
 
     @Query(
         """
     UPDATE book_genres
     SET isCustom = 1, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id NOT IN (:predefinedIds) AND isCustom = 0
-    """
+    """,
     )
-    suspend fun markCustomGenres(predefinedIds: List<String>, now: Long)
+    suspend fun markCustomGenres(
+        predefinedIds: List<String>,
+        now: Long,
+    )
 
     @Transaction
-    suspend fun syncBuiltInGenres(catalog: List<BookGenreEntity>, seedIds: Set<String>, now: Long) {
+    suspend fun syncBuiltInGenres(
+        catalog: List<BookGenreEntity>,
+        seedIds: Set<String>,
+        now: Long,
+    ) {
         for (genre in catalog) {
             val existing = getGenreById(genre.id)
             if (existing == null && genre.id !in seedIds) continue

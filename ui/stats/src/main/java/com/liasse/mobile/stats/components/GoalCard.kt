@@ -43,11 +43,12 @@ fun GoalCard(
         when (goal.periodType) {
             GoalPeriodType.MONTH -> goal.month.format(StatsFormats.monthYear(locale))
                 .replaceFirstChar { it.titlecase(locale) }
+
             GoalPeriodType.YEAR -> goal.month.year.toString()
         }
     }
     val title = stringResource(
-        if (goal.periodType == GoalPeriodType.MONTH) R.string.stats_monthly_goal else R.string.stats_yearly_goal
+        if (goal.periodType == GoalPeriodType.MONTH) R.string.stats_monthly_goal else R.string.stats_yearly_goal,
     )
 
     Column(

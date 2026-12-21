@@ -1,9 +1,14 @@
 package com.liasse.mobile.model.isbn
 
 sealed interface IsbnValidation {
-    data class Valid(val isbn: Isbn) : IsbnValidation
+    data class Valid(
+        val isbn: Isbn,
+    ) : IsbnValidation
+
     data object InvalidChecksum : IsbnValidation
+
     data object NotAnIsbn : IsbnValidation
+
     data object InvalidFormat : IsbnValidation
 }
 
@@ -23,8 +28,7 @@ object IsbnValidator {
 
     fun parse(raw: String): Isbn? = (validate(raw) as? IsbnValidation.Valid)?.isbn
 
-    fun normalize(raw: String): String =
-        raw.filterNot { it.isWhitespace() || it == '-' }.uppercase()
+    fun normalize(raw: String): String = raw.filterNot { it.isWhitespace() || it == '-' }.uppercase()
 
     fun isValidIsbn13(value: String): Boolean =
         value.length == 13 && value.all(Char::isDigit) && isbn13CheckDigit(value.take(12)) == value.last()

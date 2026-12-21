@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.utils.BookValidator
 import com.liasse.mobile.model.BookGenre
-import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.repository.IBookRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -23,7 +23,6 @@ class FinishBookViewModel @AssistedInject constructor(
     private val bookRepository: IBookRepository,
     private val navigation: INavigation,
 ) : ViewModel() {
-
     @AssistedFactory
     interface Factory {
         fun create(bookId: String): FinishBookViewModel
@@ -49,7 +48,9 @@ class FinishBookViewModel @AssistedInject constructor(
                 update { copy(note = action.note) }
 
             FinishBookUIAction.OnConfirm -> finishBook()
+
             FinishBookUIAction.OnBackPressed -> navigation.goBack()
+
             is FinishBookUIAction.OnCustomGenreAdded -> {
                 addCustomGenre(action.name)
             }
@@ -80,9 +81,7 @@ class FinishBookViewModel @AssistedInject constructor(
         }
     }
 
-    private fun update(
-        transform: FinishBookUIState.() -> FinishBookUIState,
-    ) {
+    private fun update(transform: FinishBookUIState.() -> FinishBookUIState) {
         _uiState.update { it.transform() }
     }
 
@@ -138,7 +137,7 @@ class FinishBookViewModel @AssistedInject constructor(
                         summary = state.summary.trim(),
                         note = state.note.trim(),
                         finishedDate = System.currentTimeMillis(),
-                    )
+                    ),
                 )
             }.onSuccess {
                 navigation.goBack()

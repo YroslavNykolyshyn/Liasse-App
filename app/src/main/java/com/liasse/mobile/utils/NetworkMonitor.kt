@@ -27,7 +27,6 @@ class NetworkMonitor @Inject constructor(
     @ApplicationContext private val appContext: Context,
     @IoDispatcher ioDispatcher: CoroutineDispatcher,
 ) : INetworkMonitor {
-
     private val connectivityManager: ConnectivityManager by lazy {
         requireNotNull(appContext.getSystemService<ConnectivityManager>())
     }
@@ -36,7 +35,10 @@ class NetworkMonitor @Inject constructor(
 
     override val isOnlineFlow: Flow<Boolean> = callbackFlow {
         val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+            override fun onCapabilitiesChanged(
+                network: Network,
+                caps: NetworkCapabilities,
+            ) {
                 trySend(caps.isUsable())
             }
 
@@ -66,9 +68,10 @@ class NetworkMonitor @Inject constructor(
     private fun ConnectivityManager.isCurrentlyConnected(): Boolean =
         activeNetwork?.let(::getNetworkCapabilities)?.isUsable() ?: false
 
-    private fun NetworkCapabilities.isUsable(): Boolean =
-        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    private fun NetworkCapabilities.isUsable(): Boolean = hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 
-    private companion object { const val TAG = "NetworkMonitor" }
+    private companion object {
+        const val TAG = "NetworkMonitor"
+    }
 }

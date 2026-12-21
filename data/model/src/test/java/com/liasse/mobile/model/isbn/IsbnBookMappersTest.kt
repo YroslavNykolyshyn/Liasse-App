@@ -10,7 +10,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class IsbnBookMappersTest {
-
     @Test
     fun `Google volume is mapped`() {
         val item = GoogleVolumeItem(
@@ -58,7 +57,9 @@ class IsbnBookMappersTest {
 
     @Test
     fun `book to read has no start date and falls back to unknown author`() {
-        val data = isbnBook(authors = emptyList()).toBookData(id = "id", status = ReadingStatus.TO_READ, totalPages = 250L, now = 42L)
+        val data = isbnBook(
+            authors = emptyList(),
+        ).toBookData(id = "id", status = ReadingStatus.TO_READ, totalPages = 250L, now = 42L)
 
         assertNull(data.startedDate)
         assertNull(data.currentPage)

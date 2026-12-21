@@ -6,9 +6,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun StatsRouter(
-    viewModel: StatsViewModel = hiltViewModel(),
-) {
+fun StatsRouter(viewModel: StatsViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     StatsScreen(uiState = uiState, onAction = viewModel::onAction)
 }

@@ -145,15 +145,19 @@ private fun ScanningContent(
                         R.string.scan_isbn_camera_permission_settings_message
                     } else {
                         R.string.scan_isbn_camera_permission_message
-                    }
+                    },
                 ),
             ) {
                 AppActionButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(
-                        if (isPermanentlyDenied) R.string.scan_isbn_open_settings else R.string.scan_isbn_allow_camera
+                        if (isPermanentlyDenied) R.string.scan_isbn_open_settings else R.string.scan_isbn_allow_camera,
                     ),
-                    onClick = if (isPermanentlyDenied) permissionRequester.openSettings else permissionRequester.request,
+                    onClick = if (isPermanentlyDenied) {
+                        permissionRequester.openSettings
+                    } else {
+                        permissionRequester.request
+                    },
                 )
                 ManualFallbackActions(onAction)
             }

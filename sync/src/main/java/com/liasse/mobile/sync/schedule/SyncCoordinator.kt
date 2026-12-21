@@ -5,17 +5,17 @@ import com.liasse.mobile.model.repository.auth.AuthState
 import com.liasse.mobile.model.repository.auth.IAuthRepository
 import com.liasse.mobile.sharedapp.lifecycle.IAppLifecycle
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
-import com.liasse.mobile.sync.SyncMetaKeys
 import com.liasse.mobile.sync.SyncFlow
 import com.liasse.mobile.sync.SyncLogger
+import com.liasse.mobile.sync.SyncMetaKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -79,8 +79,10 @@ class SyncCoordinator @Inject constructor(
                 val ageMillis = lastSyncedAt?.let { clock.millis() - it }
                 when {
                     !network.isOnline() -> log.info(SyncFlow.Trigger, "app returned, offline, not refreshing")
+
                     ageMillis != null && ageMillis < foregroundRefreshMillis ->
                         log.info(SyncFlow.Trigger, "app returned, synced ${ageMillis / 1000}s ago, not refreshing")
+
                     else -> {
                         log.info(SyncFlow.Trigger, "app returned, refreshing")
                         scheduler.syncNow()

@@ -8,9 +8,15 @@ import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 
-internal data class GoogleSignInResult(val idToken: String, val rawNonce: String)
+internal data class GoogleSignInResult(
+    val idToken: String,
+    val rawNonce: String,
+)
 
-internal suspend fun requestGoogleIdToken(context: Context, webClientId: String): GoogleSignInResult {
+internal suspend fun requestGoogleIdToken(
+    context: Context,
+    webClientId: String,
+): GoogleSignInResult {
     val rawNonce = newRawNonce()
     val option = GetSignInWithGoogleOption.Builder(webClientId)
         .setNonce(sha256Hex(rawNonce))

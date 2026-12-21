@@ -5,8 +5,8 @@ import com.liasse.mobile.api.cloud.sync.RemoteSyncDataSource
 import com.liasse.mobile.database.BookEntity
 import com.liasse.mobile.database.sync.SyncDao
 import com.liasse.mobile.model.image.BookCoverStorage
-import java.util.UUID
 import kotlinx.coroutines.CancellationException
+import java.util.UUID
 
 internal class SyncCovers(
     private val syncDao: SyncDao,
@@ -61,7 +61,10 @@ internal class SyncCovers(
         }
     }
 
-    suspend fun removeForDeletedBooks(userId: String, deletedBooks: List<BookEntity>) {
+    suspend fun removeForDeletedBooks(
+        userId: String,
+        deletedBooks: List<BookEntity>,
+    ) {
         deletedBooks.filter { syncDao.getBook(it.id) == null }.forEach { book ->
             deleteRemote(listOfNotNull(book.coverObjectPath))
             removeStale(userId, book.id, keep = null)
@@ -75,7 +78,11 @@ internal class SyncCovers(
         }
     }
 
-    private suspend fun removeStale(userId: String, bookId: String, keep: String?) {
+    private suspend fun removeStale(
+        userId: String,
+        bookId: String,
+        keep: String?,
+    ) {
         try {
             val covers = remote.listCovers("$userId/$bookId")
             val stale = if (keep == null) {

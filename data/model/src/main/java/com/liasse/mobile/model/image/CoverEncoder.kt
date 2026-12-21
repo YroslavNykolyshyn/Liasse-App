@@ -10,7 +10,10 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 class CoverEncoder @Inject constructor() {
-    fun encode(source: File, target: File) {
+    fun encode(
+        source: File,
+        target: File,
+    ) {
         val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(source)) { decoder, info, _ ->
             val (width, height) = coverSize(info.size.width, info.size.height)
             decoder.setTargetSize(width, height)
@@ -39,7 +42,11 @@ class CoverEncoder @Inject constructor() {
     }
 }
 
-internal fun coverSize(width: Int, height: Int, maxSide: Int = CoverEncoder.MAX_COVER_SIDE): Pair<Int, Int> {
+internal fun coverSize(
+    width: Int,
+    height: Int,
+    maxSide: Int = CoverEncoder.MAX_COVER_SIDE,
+): Pair<Int, Int> {
     val longSide = max(width, height)
     if (longSide <= maxSide) return width to height
     val scale = maxSide.toDouble() / longSide

@@ -498,6 +498,7 @@ private fun ProfileCard(
             account.isBusy || auth == AuthState.Loading -> CircularProgressIndicator(
                 color = colors.primary,
             )
+
             signedIn != null -> Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -516,7 +517,9 @@ private fun ProfileCard(
                     onClick = { onAction(PreferencesUIAction.OnSignOutClick) },
                 )
             }
+
             auth == AuthState.Unavailable -> Unit
+
             else -> AppActionButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.account_sign_in),
@@ -599,7 +602,11 @@ private fun DeleteAccountDialog(
 }
 
 @Composable
-private fun AccountTaskFailedDialog(@StringRes message: Int, onRetry: () -> Unit, onDismiss: () -> Unit) {
+private fun AccountTaskFailedDialog(
+    @StringRes message: Int,
+    onRetry: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.account_error_title)) },

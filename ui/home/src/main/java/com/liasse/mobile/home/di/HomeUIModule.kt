@@ -24,8 +24,8 @@ import dagger.multibindings.IntoSet
 class HomeUIModule {
     @IntoSet
     @Provides
-    fun provideEntryProviderInstaller() : EntryProviderInstaller = {
-        entry<Home>{
+    fun provideEntryProviderInstaller(): EntryProviderInstaller = {
+        entry<Home> {
             HomeRouter()
         }
         entry<AddBookInProgress> {

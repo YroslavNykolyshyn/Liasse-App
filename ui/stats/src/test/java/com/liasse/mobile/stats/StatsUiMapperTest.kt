@@ -40,7 +40,12 @@ class StatsUiMapperTest {
 
     @Test
     fun calendar_flagsReadingTodaySelectionAndFuture() {
-        val calendar = StatsUiMapper.calendar(stats, selectedDate = readDay, today = today, firstDayOfWeek = DayOfWeek.MONDAY)
+        val calendar = StatsUiMapper.calendar(
+            stats,
+            selectedDate = readDay,
+            today = today,
+            firstDayOfWeek = DayOfWeek.MONDAY,
+        )
         val days = calendar.cells.filterIsInstance<CalendarCellUi.Day>().associateBy { it.date.dayOfMonth }
 
         assertTrue(days.getValue(5).hasReading)
@@ -50,7 +55,9 @@ class StatsUiMapperTest {
         assertTrue(days.getValue(20).isFuture)
         assertFalse(days.getValue(6).hasReading)
         assertFalse(calendar.canGoNext)
-        assertTrue(StatsUiMapper.calendar(stats.copy(month = october.minusMonths(1)), null, today, DayOfWeek.MONDAY).canGoNext)
+        assertTrue(
+            StatsUiMapper.calendar(stats.copy(month = october.minusMonths(1)), null, today, DayOfWeek.MONDAY).canGoNext,
+        )
     }
 
     @Test
@@ -82,7 +89,13 @@ class StatsUiMapperTest {
         val monthly = progress(GoalPeriod.Month(october), target = 1)
         val unlocked = Achievement(AchievementType.MONTHLY_GOAL, "2026-10", GoalMetric.BOOKS_FINISHED, 1, 1_000)
 
-        val result = StatsUiMapper.achievements(listOf(unlocked), october, monthly, progress(GoalPeriod.Year(2026), null), ZoneOffset.UTC)
+        val result = StatsUiMapper.achievements(
+            listOf(unlocked),
+            october,
+            monthly,
+            progress(GoalPeriod.Year(2026), null),
+            ZoneOffset.UTC,
+        )
 
         assertTrue(result.current.single().isUnlocked)
         assertTrue(result.earlier.isEmpty())
@@ -90,7 +103,11 @@ class StatsUiMapperTest {
 
     @Test
     fun goal_pastPeriodIsReadOnly() {
-        val past = StatsUiMapper.goal(progress(GoalPeriod.Month(october.minusMonths(1)), 2), october.minusMonths(1), today)
+        val past = StatsUiMapper.goal(
+            progress(GoalPeriod.Month(october.minusMonths(1)), 2),
+            october.minusMonths(1),
+            today,
+        )
         val current = StatsUiMapper.goal(progress(GoalPeriod.Month(october), null), october, today)
 
         assertFalse(past.isEditable)
@@ -99,7 +116,10 @@ class StatsUiMapperTest {
         assertNull(StatsUiMapper.dayDetails(today, null, ZoneOffset.UTC, 0).sessions.firstOrNull())
     }
 
-    private fun progress(period: GoalPeriod, target: Int?) = GoalProgress(
+    private fun progress(
+        period: GoalPeriod,
+        target: Int?,
+    ) = GoalProgress(
         period = period,
         goal = target?.let { ReadingGoal(period, GoalMetric.BOOKS_FINISHED, it, createdAt = 0) },
         current = 0,

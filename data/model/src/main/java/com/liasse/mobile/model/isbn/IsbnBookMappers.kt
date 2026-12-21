@@ -52,8 +52,6 @@ fun IsbnBook.toBookData(
     )
 }
 
-private fun List<String?>?.cleaned(): List<String> =
-    orEmpty().mapNotNull { it?.trim()?.ifEmpty { null } }.distinct()
+private fun List<String?>?.cleaned(): List<String> = orEmpty().mapNotNull { it?.trim()?.ifEmpty { null } }.distinct()
 
-private fun parseYear(date: String?): Int? =
-    date?.let { YEAR_REGEX.find(it)?.groupValues?.get(1)?.toIntOrNull() }
+private fun parseYear(date: String?): Int? = date?.let { YEAR_REGEX.find(it)?.groupValues?.get(1)?.toIntOrNull() }

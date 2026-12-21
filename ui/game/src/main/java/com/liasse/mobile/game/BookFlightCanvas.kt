@@ -17,11 +17,11 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.LocalDarkTheme
-import com.liasse.mobile.game.engine.BookFlightConfig as Config
 import com.liasse.mobile.game.engine.BookFlightWorld
 import com.liasse.mobile.game.engine.Obstacle
 import kotlin.math.PI
 import kotlin.math.sin
+import com.liasse.mobile.game.engine.BookFlightConfig as Config
 
 /** Game colours, all taken from the app theme. */
 @Immutable
@@ -135,7 +135,11 @@ private fun DrawScope.drawFlyingBook(
 }
 
 /** Draws the book centred on the origin. */
-private fun DrawScope.drawBook(wingAngle: Float, palette: BookFlightPalette, wing: Path) {
+private fun DrawScope.drawBook(
+    wingAngle: Float,
+    palette: BookFlightPalette,
+    wing: Path,
+) {
     val halfWidth = Config.BOOK_WIDTH / 2f
     val halfHeight = Config.BOOK_HEIGHT / 2f
     val corner = CornerRadius(8f, 8f)
@@ -166,7 +170,12 @@ private fun DrawScope.drawBook(wingAngle: Float, palette: BookFlightPalette, win
     drawWing(wingAngle, Offset(-14f, -6f), palette, wing)
 }
 
-private fun DrawScope.drawWing(angle: Float, root: Offset, palette: BookFlightPalette, wing: Path) {
+private fun DrawScope.drawWing(
+    angle: Float,
+    root: Offset,
+    palette: BookFlightPalette,
+    wing: Path,
+) {
     translate(left = root.x, top = root.y) {
         rotate(degrees = angle, pivot = Offset.Zero) {
             drawPath(wing, palette.paper)
@@ -185,7 +194,11 @@ private fun wingPath() = Path().apply {
     close()
 }
 
-private fun DrawScope.drawObstacle(obstacle: Obstacle, distance: Float, palette: BookFlightPalette) {
+private fun DrawScope.drawObstacle(
+    obstacle: Obstacle,
+    distance: Float,
+    palette: BookFlightPalette,
+) {
     val x = obstacle.x - distance
     drawStack(x, fromY = obstacle.gapTop, direction = -1f, seed = obstacle.id * 2, palette = palette)
     drawStack(x, fromY = obstacle.gapBottom, direction = 1f, seed = obstacle.id * 2 + 1, palette = palette)
@@ -232,7 +245,11 @@ private fun DrawScope.drawStack(
 }
 
 /** Faint bookshelves that scroll slowly behind the stacks. */
-private fun DrawScope.drawShelves(distance: Float, worldWidth: Float, palette: BookFlightPalette) {
+private fun DrawScope.drawShelves(
+    distance: Float,
+    worldWidth: Float,
+    palette: BookFlightPalette,
+) {
     val color = palette.shelf.copy(alpha = 0.6f)
     val offset = (distance * SHELF_PARALLAX) % SHELF_BOOK_PITCH
     val skipped = (distance * SHELF_PARALLAX / SHELF_BOOK_PITCH).toInt()

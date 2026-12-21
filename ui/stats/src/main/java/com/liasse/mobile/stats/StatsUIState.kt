@@ -43,7 +43,9 @@ data class CalendarMonthUi(
 sealed interface CalendarCellUi {
     val key: String
 
-    data class Blank(val index: Int) : CalendarCellUi {
+    data class Blank(
+        val index: Int,
+    ) : CalendarCellUi {
         override val key: String = "blank-$index"
     }
 

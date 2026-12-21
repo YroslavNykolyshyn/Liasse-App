@@ -11,7 +11,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RemoteRowsJsonTest {
-
     private val json = SupabaseModule.cloudJson
 
     @Test
@@ -35,11 +34,12 @@ class RemoteRowsJsonTest {
 
     @Test
     fun serverRow_isReadIgnoringUnknownColumns() {
-        val row = """
+        val row =
+            """
             {"user_id":"u1","id":"g1","name":"Poetry","is_custom":true,
              "client_updated_at":5,"deleted_at":null,
              "created_at":"2026-12-16T19:00:00+00:00","updated_at":"2026-12-16T19:40:02.387496+00:00"}
-        """.trimIndent()
+            """.trimIndent()
 
         val genre = json.decodeFromString<RemoteGenre>(row)
 

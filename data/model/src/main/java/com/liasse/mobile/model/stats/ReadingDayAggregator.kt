@@ -5,7 +5,6 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 object ReadingDayAggregator {
-
     fun aggregate(
         month: YearMonth,
         sessions: List<ReadingSessionRecord>,

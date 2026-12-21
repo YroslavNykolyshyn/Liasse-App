@@ -24,7 +24,9 @@ class GoalProgressCalculatorTest {
     @Test
     fun partialProgress_reportsPercentAndRemaining() {
         val progress = GoalProgressCalculator.progress(
-            period, monthGoal(2026, 10, target = 4), listOf(finished("a", 1)),
+            period,
+            monthGoal(2026, 10, target = 4),
+            listOf(finished("a", 1)),
         )
 
         assertEquals(25, progress.percent)

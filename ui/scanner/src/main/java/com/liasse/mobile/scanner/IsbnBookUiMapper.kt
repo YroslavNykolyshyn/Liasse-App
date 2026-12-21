@@ -5,8 +5,10 @@ import com.liasse.mobile.model.isbn.IsbnBook
 import com.liasse.mobile.model.isbn.IsbnValidation
 
 internal object IsbnBookUiMapper {
-
-    fun toUiModel(book: IsbnBook, scanned: Isbn): IsbnBookUiModel = IsbnBookUiModel(
+    fun toUiModel(
+        book: IsbnBook,
+        scanned: Isbn,
+    ): IsbnBookUiModel = IsbnBookUiModel(
         id = book.id,
         title = book.title,
         authors = book.authors.joinToString(", ").ifBlank { null },
@@ -19,9 +21,12 @@ internal object IsbnBookUiMapper {
 
     fun toScanHint(validation: IsbnValidation): ScanHint? = when (validation) {
         is IsbnValidation.Valid -> null
+
         IsbnValidation.InvalidChecksum -> ScanHint.INVALID_CHECKSUM
+
         IsbnValidation.NotAnIsbn,
-        IsbnValidation.InvalidFormat -> ScanHint.NOT_AN_ISBN
+        IsbnValidation.InvalidFormat,
+        -> ScanHint.NOT_AN_ISBN
     }
 
     fun toInputError(validation: IsbnValidation): IsbnInputError? = when (validation) {

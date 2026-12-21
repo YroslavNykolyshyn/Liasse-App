@@ -45,7 +45,11 @@ import java.time.LocalTime
 import java.time.YearMonth
 
 @Composable
-fun StatsScreen(uiState: StatsUIState, onAction: (StatsUIAction) -> Unit, modifier: Modifier = Modifier) {
+fun StatsScreen(
+    uiState: StatsUIState,
+    onAction: (StatsUIAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     when (val calendar = uiState.calendar) {
         null if uiState.error != null -> StatsError(
             message = stringResource(uiState.error),
@@ -192,7 +196,11 @@ private fun OverviewRow(overview: StatsOverviewUi) {
 }
 
 @Composable
-private fun StatsError(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+private fun StatsError(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val dimensions = AppTheme.dimensions
     Column(
         modifier = modifier
@@ -267,13 +275,31 @@ private fun previewState(): StatsUIState {
             ),
         ),
         monthlyGoal = GoalUi(
-            GoalPeriodType.MONTH, month, hasGoal = true, current = 1, target = 2, percent = 50,
-            remaining = 1, overTarget = 0, fraction = 0.5f, isCompleted = false, isInherited = false,
+            GoalPeriodType.MONTH,
+            month,
+            hasGoal = true,
+            current = 1,
+            target = 2,
+            percent = 50,
+            remaining = 1,
+            overTarget = 0,
+            fraction = 0.5f,
+            isCompleted = false,
+            isInherited = false,
             isEditable = true,
         ),
         yearlyGoal = GoalUi(
-            GoalPeriodType.YEAR, month, hasGoal = true, current = 3, target = 12, percent = 25,
-            remaining = 9, overTarget = 0, fraction = 0.25f, isCompleted = false, isInherited = true,
+            GoalPeriodType.YEAR,
+            month,
+            hasGoal = true,
+            current = 3,
+            target = 12,
+            percent = 25,
+            remaining = 9,
+            overTarget = 0,
+            fraction = 0.25f,
+            isCompleted = false,
+            isInherited = true,
             isEditable = true,
         ),
         achievements = AchievementsUi(

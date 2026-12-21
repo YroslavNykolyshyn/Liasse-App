@@ -10,9 +10,9 @@ import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.BookGenres
 import com.liasse.mobile.model.BookGenres.searchTerm
-import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.RecommendedBook
+import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.repository.recommendation.IRecommendationRepository
 import com.liasse.mobile.model.toBookData
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
-
 
 @HiltViewModel
 class BookToReadListViewModel @Inject constructor(
@@ -75,7 +74,9 @@ class BookToReadListViewModel @Inject constructor(
             }
 
             is BookToReadListUIAction.OnRecommendedBookPicked -> pickBook(action.book)
+
             BookToReadListUIAction.OnSearchRecommendations -> searchRecommendations()
+
             BookToReadListUIAction.OnAddRecommendationBook -> {
                 if (_uiState.value.isOnline) {
                     openRecommendations()
@@ -85,27 +86,29 @@ class BookToReadListViewModel @Inject constructor(
             }
 
             is BookToReadListUIAction.OnGenreToggled -> updateRecommendation { toggleGenre(action.genre) }
+
             BookToReadListUIAction.OnAddCustomGenreClicked -> updateRecommendation {
                 copy(
-                    isAddingCustomGenre = true
+                    isAddingCustomGenre = true,
                 )
             }
 
             is BookToReadListUIAction.OnCustomGenreInputChanged -> updateRecommendation {
                 copy(
-                    customGenreInput = action.value
+                    customGenreInput = action.value,
                 )
             }
 
             BookToReadListUIAction.OnConfirmCustomGenre -> updateRecommendation { addCustomGenre() }
+
             BookToReadListUIAction.OnCancelCustomGenre -> updateRecommendation {
                 copy(isAddingCustomGenre = false, customGenreInput = "")
             }
 
             BookToReadListUIAction.OnDismissRecommendations -> closeRecommendations()
+
             BookToReadListUIAction.OnDismissOfflineDialog ->
                 _uiState.update { it.copy(isOfflineDialogVisible = false) }
-
         }
     }
 
@@ -114,7 +117,7 @@ class BookToReadListViewModel @Inject constructor(
             bookRepository.observeBooks(ReadingStatus.TO_READ).collect { books ->
                 _uiState.update {
                     it.copy(
-                        books = books
+                        books = books,
                     )
                 }
             }
@@ -143,7 +146,7 @@ class BookToReadListViewModel @Inject constructor(
                         copy(
                             isLoading = false,
                             hasSearched = true,
-                            books = books
+                            books = books,
                         )
                     }
                 }
@@ -154,14 +157,16 @@ class BookToReadListViewModel @Inject constructor(
                             isLoading = false,
                             hasSearched = true,
                             books = emptyList(),
-                            error = if (offline) "You're offline. Connect to the internet to get recommendations."
-                            else "Couldn't load recommendations. Please try again.",
+                            error = if (offline) {
+                                "You're offline. Connect to the internet to get recommendations."
+                            } else {
+                                "Couldn't load recommendations. Please try again."
+                            },
                         )
                     }
                 }
         }
     }
-
 
     private fun openRecommendations() {
         updateRecommendation { RecommendationUIState(isVisible = true) }
@@ -193,7 +198,7 @@ class BookToReadListViewModel @Inject constructor(
                 updateRecommendation {
                     copy(
                         isSaving = false,
-                        error = "Couldn't save the book. Please try again. Message: {${e.message}}"
+                        error = "Couldn't save the book. Please try again. Message: {${e.message}}",
                     )
                 }
             }
@@ -205,6 +210,7 @@ class BookToReadListViewModel @Inject constructor(
             copy(selectedGenres = selectedGenres.filterNot { it.id == genre.id })
 
         selectedGenres.size >= MAX_GENRES -> this
+
         else -> copy(selectedGenres = selectedGenres + genre)
     }
 

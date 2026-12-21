@@ -1,8 +1,12 @@
 package com.liasse.mobile.model.stats
 
-enum class AchievementType(val value: String, val periodType: GoalPeriodType) {
+enum class AchievementType(
+    val value: String,
+    val periodType: GoalPeriodType,
+) {
     MONTHLY_GOAL("monthly_goal", GoalPeriodType.MONTH),
-    YEARLY_GOAL("yearly_goal", GoalPeriodType.YEAR);
+    YEARLY_GOAL("yearly_goal", GoalPeriodType.YEAR),
+    ;
 
     companion object {
         fun fromValue(value: String): AchievementType? = entries.firstOrNull { it.value == value }
@@ -21,6 +25,9 @@ data class Achievement(
     val id: String get() = idFor(type, periodKey)
 
     companion object {
-        fun idFor(type: AchievementType, periodKey: String): String = "${type.value}:$periodKey"
+        fun idFor(
+            type: AchievementType,
+            periodKey: String,
+        ): String = "${type.value}:$periodKey"
     }
 }

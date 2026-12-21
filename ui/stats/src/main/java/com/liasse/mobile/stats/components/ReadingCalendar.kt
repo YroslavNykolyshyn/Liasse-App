@@ -210,7 +210,7 @@ private fun CalendarDayCell(
             .clip(CircleShape)
             .background(fill)
             .then(
-                if (ring != null) Modifier.border(dimensions.borderWidthThick, ring, CircleShape) else Modifier
+                if (ring != null) Modifier.border(dimensions.borderWidthThick, ring, CircleShape) else Modifier,
             )
             .clickable(enabled = !day.isFuture, role = Role.Button, onClick = onClick)
             .semantics {
@@ -249,7 +249,10 @@ private fun CalendarLegend() {
 }
 
 @Composable
-private fun LegendItem(label: String, marker: @Composable () -> Modifier) {
+private fun LegendItem(
+    label: String,
+    marker: @Composable () -> Modifier,
+) {
     val dimensions = AppTheme.dimensions
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(dimensions.paddingExtraSmall).then(marker()))

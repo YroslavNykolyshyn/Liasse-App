@@ -1,6 +1,5 @@
 package com.liasse.mobile.game.engine
 
-import com.liasse.mobile.game.engine.BookFlightConfig as Config
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -8,9 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
 import kotlin.random.Random
+import com.liasse.mobile.game.engine.BookFlightConfig as Config
 
 class BookFlightEngineTest {
-
     private val engine = BookFlightEngine(Random(seed = 1))
 
     @Test

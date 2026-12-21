@@ -7,10 +7,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.liasse.mobile.core.navigation.EditLibraryBook
 
 @Composable
-fun EditLibraryBookRouter(
-    data: EditLibraryBook,
-) {
-    val viewModel = hiltViewModel<EditLibraryBookViewModel, EditLibraryBookViewModel.Factory> {factory ->
+fun EditLibraryBookRouter(data: EditLibraryBook) {
+    val viewModel = hiltViewModel<EditLibraryBookViewModel, EditLibraryBookViewModel.Factory> { factory ->
         factory.create(data.id)
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()

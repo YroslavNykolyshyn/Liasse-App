@@ -6,7 +6,6 @@ import com.liasse.mobile.database.genre.BookGenreEntity
 
 data class BookWithGenre(
     @Embedded val book: BookEntity,
-
     @Relation(
         parentColumn = "genreId",
         entityColumn = "id",

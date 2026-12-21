@@ -18,12 +18,14 @@ interface ReadingSessionDao {
     @Query("SELECT * FROM reading_session WHERE endedAt IS NULL AND deletedAt IS NULL LIMIT 1")
     suspend fun getActive(): ReadingSessionEntity?
 
-    @Query("""UPDATE reading_session
+    @Query(
+        """UPDATE reading_session
               SET endedAt = :now,
                   endPage = (SELECT COALESCE(currentPage, 0) FROM book WHERE book.id = reading_session.bookId),
                   updatedAt = MAX(:now, updatedAt + 1),
                   dirty = 1
-              WHERE endedAt IS NULL AND deletedAt IS NULL""")
+              WHERE endedAt IS NULL AND deletedAt IS NULL""",
+    )
     suspend fun finishActive(now: Long): Int
 
     @Query(
@@ -35,7 +37,10 @@ interface ReadingSessionDao {
         JOIN book b ON b.id = s.bookId
         WHERE s.deletedAt IS NULL AND s.startedAt >= :from AND s.startedAt < :to
         ORDER BY s.startedAt
-        """
+        """,
     )
-    fun observeHistoryBetween(from: Long, to: Long): Flow<List<SessionHistoryRow>>
+    fun observeHistoryBetween(
+        from: Long,
+        to: Long,
+    ): Flow<List<SessionHistoryRow>>
 }

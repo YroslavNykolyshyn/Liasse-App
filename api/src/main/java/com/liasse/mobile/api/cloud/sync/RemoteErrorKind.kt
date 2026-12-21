@@ -2,7 +2,10 @@ package com.liasse.mobile.api.cloud.sync
 
 internal enum class RemoteErrorKind { RowRejected, NotAllowed, Temporary }
 
-internal fun postgrestErrorKind(code: String?, statusCode: Int): RemoteErrorKind = when {
+internal fun postgrestErrorKind(
+    code: String?,
+    statusCode: Int,
+): RemoteErrorKind = when {
     isNotAllowedStatus(statusCode) || isNotAllowedCode(code) -> RemoteErrorKind.NotAllowed
     isBadRowCode(code) -> RemoteErrorKind.RowRejected
     else -> RemoteErrorKind.Temporary

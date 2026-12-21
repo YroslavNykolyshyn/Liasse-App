@@ -19,7 +19,6 @@ import javax.inject.Singleton
 class WorkManagerSyncScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : SyncScheduler {
-
     private val workManager get() = WorkManager.getInstance(context)
 
     private val needsNetwork = Constraints.Builder()

@@ -12,11 +12,9 @@ import javax.inject.Inject
 class AchievementRepository @Inject constructor(
     private val achievementDao: AchievementDao,
 ) : IAchievementRepository {
-
-    override fun observeAchievements(): Flow<List<Achievement>> =
-        achievementDao.observeAll()
-            .distinctUntilChanged()
-            .map { rows -> rows.mapNotNull { it.toDomain() } }
+    override fun observeAchievements(): Flow<List<Achievement>> = achievementDao.observeAll()
+        .distinctUntilChanged()
+        .map { rows -> rows.mapNotNull { it.toDomain() } }
 
     override suspend fun unlockIfAbsent(achievement: Achievement): Boolean =
         achievementDao.insert(achievement.toEntity()) != -1L

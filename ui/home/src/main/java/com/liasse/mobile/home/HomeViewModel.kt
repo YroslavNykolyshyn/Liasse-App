@@ -39,7 +39,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onAction(action: HomeUIAction) {
-        when(action) {
+        when (action) {
             HomeUIAction.OnAddBookInProgress -> {
                 navigation.goTo(AddBookInProgress)
             }
@@ -47,6 +47,7 @@ class HomeViewModel @Inject constructor(
             is HomeUIAction.OnCurrentPageChanged -> {
                 updateReadingProgress(action.value)
             }
+
             is HomeUIAction.OnFinishBookInProgress -> {
                 navigation.goTo(FinishBook(action.id))
             }
@@ -70,9 +71,13 @@ class HomeViewModel @Inject constructor(
             is HomeUIAction.OnDeleteBookToRead -> {
                 deleteBook(action.book)
             }
+
             HomeUIAction.OnPickFromShelf -> _uiState.update { it.copy(isShelfPickerVisible = true) }
+
             HomeUIAction.OnDismissShelfPicker -> _uiState.update { it.copy(isShelfPickerVisible = false) }
+
             is HomeUIAction.OnStartBookFromShelf -> startBookFromShelf(action.bookId)
+
             is HomeUIAction.OnMoveToShelf -> {
                 moveToShelfFromInProgress(action.book)
             }
@@ -120,12 +125,13 @@ class HomeViewModel @Inject constructor(
                 }
         }
     }
+
     private fun updateReadingProgress(currentPage: Long) {
         val book = _uiState.value.bookInProgress ?: return
 
         viewModelScope.launch {
             bookRepository.updateBook(
-                book.copy(currentPage = currentPage)
+                book.copy(currentPage = currentPage),
             )
         }
     }

@@ -20,7 +20,6 @@ class RecommendationRepository internal constructor(
     private val logger: ILogger,
     private val random: Random,
 ) : IRecommendationRepository {
-
     @Inject
     constructor(
         api: GoogleBooksApi,
@@ -73,17 +72,22 @@ class RecommendationRepository internal constructor(
         return if (books.isEmpty() && startIndex > 0) searchGenre(genre, startIndex = 0) else books
     }
 
-    private suspend fun searchGenre(genre: String, startIndex: Int): List<RecommendedBook> =
-        api.searchVolumes(
-            query = "subject:\"${genre.replace("\"", "")}\"",
-            apiKey = config.apiKey,
-            maxResults = RESULTS_PER_GENRE,
-            startIndex = startIndex,
-        )
-            .items.orEmpty()
-            .mapNotNull { it.toRecommendedBook(searchedGenre = genre) }
+    private suspend fun searchGenre(
+        genre: String,
+        startIndex: Int,
+    ): List<RecommendedBook> = api.searchVolumes(
+        query = "subject:\"${genre.replace("\"", "")}\"",
+        apiKey = config.apiKey,
+        maxResults = RESULTS_PER_GENRE,
+        startIndex = startIndex,
+    )
+        .items.orEmpty()
+        .mapNotNull { it.toRecommendedBook(searchedGenre = genre) }
 
-    private fun editionKey(title: String, author: String) = "${title.trim().lowercase()}|${author.trim().lowercase()}"
+    private fun editionKey(
+        title: String,
+        author: String,
+    ) = "${title.trim().lowercase()}|${author.trim().lowercase()}"
 
     private fun <T> List<List<T>>.interleave(): List<T> {
         val longest = maxOfOrNull { it.size } ?: 0

@@ -40,7 +40,6 @@ class ScanIsbnViewModel @AssistedInject constructor(
     private val time: ITimeSource,
     private val logger: ILogger,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(ScanIsbnUIState(targetStatus = entryStatus))
     val uiState: StateFlow<ScanIsbnUIState> = _uiState.asStateFlow()
 
@@ -57,7 +56,8 @@ class ScanIsbnViewModel @AssistedInject constructor(
     fun onAction(action: ScanIsbnUIAction) {
         when (action) {
             ScanIsbnUIAction.OnBackClicked,
-            ScanIsbnUIAction.OnDoneClicked -> navigation.goBack()
+            ScanIsbnUIAction.OnDoneClicked,
+            -> navigation.goBack()
 
             ScanIsbnUIAction.OnAddManuallyClicked -> navigation.replace(manualFormFor(entryStatus))
 
@@ -77,7 +77,12 @@ class ScanIsbnViewModel @AssistedInject constructor(
             }
 
             is ScanIsbnUIAction.OnManualIsbnChanged -> update {
-                copy(manualEntry = manualEntry?.copy(value = action.value.filter(::isIsbnInputChar).take(MAX_INPUT), error = null))
+                copy(
+                    manualEntry = manualEntry?.copy(
+                        value = action.value.filter(::isIsbnInputChar).take(MAX_INPUT),
+                        error = null,
+                    ),
+                )
             }
 
             ScanIsbnUIAction.OnManualIsbnSubmitted -> submitManualIsbn()
@@ -121,6 +126,7 @@ class ScanIsbnViewModel @AssistedInject constructor(
 
         when (val validation = IsbnValidator.validate(rawValue)) {
             is IsbnValidation.Valid -> lookUp(validation.isbn)
+
             else -> {
                 lastRejectedBarcode = rawValue
                 update { copy(scanHint = IsbnBookUiMapper.toScanHint(validation)) }
@@ -135,6 +141,7 @@ class ScanIsbnViewModel @AssistedInject constructor(
                 update { copy(manualEntry = null) }
                 lookUp(validation.isbn)
             }
+
             else -> update {
                 copy(manualEntry = entry.copy(error = IsbnBookUiMapper.toInputError(validation)))
             }
@@ -160,7 +167,7 @@ class ScanIsbnViewModel @AssistedInject constructor(
                                     isbn = isbn.isbn13,
                                     books = books.map { IsbnBookUiMapper.toUiModel(it, isbn) },
                                 )
-                            }
+                            },
                         )
                     }
                 }
@@ -238,13 +245,15 @@ class ScanIsbnViewModel @AssistedInject constructor(
 
     private fun manualFormFor(status: ReadingStatus) = when (status) {
         ReadingStatus.READING -> AddBookInProgress
+
         ReadingStatus.TO_READ -> AddBookToRead
+
         ReadingStatus.ALREADY_READ,
-        ReadingStatus.NONE -> AddLibraryBook
+        ReadingStatus.NONE,
+        -> AddLibraryBook
     }
 
-    private fun isIsbnInputChar(c: Char): Boolean =
-        c.isDigit() || c == '-' || c == ' ' || c == 'x' || c == 'X'
+    private fun isIsbnInputChar(c: Char): Boolean = c.isDigit() || c == '-' || c == ' ' || c == 'x' || c == 'X'
 
     private inline fun update(transform: ScanIsbnUIState.() -> ScanIsbnUIState) {
         _uiState.update { it.transform() }

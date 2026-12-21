@@ -5,6 +5,5 @@ class RemoteRejectedException(
     message: String?,
     cause: Throwable,
 ) : Exception(message, cause) {
-
     val isUniqueViolation: Boolean get() = code == "23505"
 }

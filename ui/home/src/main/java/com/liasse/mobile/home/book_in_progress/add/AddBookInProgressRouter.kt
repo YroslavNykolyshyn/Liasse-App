@@ -7,9 +7,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.liasse.mobile.home.book_in_progress.BookInProgressViewModel
 
 @Composable
-fun BookInProgressRouter(
-    bookId: String? = null,
-) {
+fun BookInProgressRouter(bookId: String? = null) {
     val viewModel = hiltViewModel<BookInProgressViewModel, BookInProgressViewModel.Factory> { factory ->
         factory.create(bookId)
     }

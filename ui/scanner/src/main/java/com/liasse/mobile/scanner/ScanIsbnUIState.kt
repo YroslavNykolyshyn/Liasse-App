@@ -44,7 +44,9 @@ enum class IsbnInputError {
 sealed interface ScanPhase {
     data object Scanning : ScanPhase
 
-    data class Loading(val isbn: String) : ScanPhase
+    data class Loading(
+        val isbn: String,
+    ) : ScanPhase
 
     data class Results(
         val isbn: String,
@@ -52,9 +54,13 @@ sealed interface ScanPhase {
         val selection: BookSelection? = null,
     ) : ScanPhase
 
-    data class Empty(val isbn: String) : ScanPhase
+    data class Empty(
+        val isbn: String,
+    ) : ScanPhase
 
-    data class Error(val isbn: String) : ScanPhase
+    data class Error(
+        val isbn: String,
+    ) : ScanPhase
 
     data class Success(
         val title: String,

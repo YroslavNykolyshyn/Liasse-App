@@ -33,7 +33,8 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `empty result when Google Books has no suitable result`() = runTest {
-        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any(), any()) } returns googleResponse("9791032305690")
+        coEvery { googleBooksApi.searchVolumes(any(), any(), any(), any(), any()) } returns
+            googleResponse("9791032305690")
 
         val result = repository(apiKey = "key").findByIsbn(isbn)
 
@@ -51,7 +52,8 @@ class IsbnBookRepositoryTest {
 
     @Test
     fun `Google Books is asked without a key when none is configured`() = runTest {
-        coEvery { googleBooksApi.searchVolumes(any(), null, any(), any(), any()) } returns googleResponse("9780306406157")
+        coEvery { googleBooksApi.searchVolumes(any(), null, any(), any(), any()) } returns
+            googleResponse("9780306406157")
 
         val result = repository(apiKey = null).findByIsbn(isbn).getOrThrow()
 
@@ -74,7 +76,7 @@ class IsbnBookRepositoryTest {
                     title = "Title",
                     industryIdentifiers = listOf(GoogleIndustryIdentifier("ISBN_13", isbn13)),
                 ),
-            )
+            ),
         ),
     )
 }

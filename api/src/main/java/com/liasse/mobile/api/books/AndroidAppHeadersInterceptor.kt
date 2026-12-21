@@ -9,7 +9,6 @@ import java.security.MessageDigest
 class AndroidAppHeadersInterceptor(
     private val context: Context,
 ) : Interceptor {
-
     private val certificateSha1: String? by lazy { readSigningCertificateSha1() }
 
     override fun intercept(chain: Interceptor.Chain): Response {

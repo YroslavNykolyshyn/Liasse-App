@@ -21,9 +21,14 @@ import javax.inject.Singleton
 
 sealed interface SyncResult {
     data object NotSignedIn : SyncResult
+
     data object OtherAccountData : SyncResult
+
     data object NotAllowed : SyncResult
-    data class Synced(val rejectedRows: Int) : SyncResult
+
+    data class Synced(
+        val rejectedRows: Int,
+    ) : SyncResult
 }
 
 @Singleton

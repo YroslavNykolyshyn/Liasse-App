@@ -32,7 +32,6 @@ class AuthRepository @Inject constructor(
     private val config: CloudConfig,
     private val client: Lazy<SupabaseClient>,
 ) : IAuthRepository {
-
     private val auth: Auth get() = client.get().auth
 
     override val googleWebClientId: String?
@@ -50,7 +49,10 @@ class AuthRepository @Inject constructor(
                 }
         }
 
-    override suspend fun signInWithGoogle(googleIdToken: String, rawNonce: String) {
+    override suspend fun signInWithGoogle(
+        googleIdToken: String,
+        rawNonce: String,
+    ) {
         auth.signInWith(IDToken) {
             idToken = googleIdToken
             provider = Google
@@ -82,9 +84,12 @@ class AuthRepository @Inject constructor(
 
     private fun SessionStatus.toAuthState(): AuthState = when (this) {
         is SessionStatus.Initializing -> AuthState.Loading
+
         is SessionStatus.NotAuthenticated -> AuthState.SignedOut
+
         is SessionStatus.Authenticated,
-        is SessionStatus.RefreshFailure -> signedIn()
+        is SessionStatus.RefreshFailure,
+        -> signedIn()
     }
 
     private fun signedIn(): AuthState.SignedIn {

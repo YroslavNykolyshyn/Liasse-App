@@ -10,7 +10,6 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class SyncModule {
-
     @Binds
     abstract fun bindRemoteSyncDataSource(impl: SupabaseSyncDataSource): RemoteSyncDataSource
 }

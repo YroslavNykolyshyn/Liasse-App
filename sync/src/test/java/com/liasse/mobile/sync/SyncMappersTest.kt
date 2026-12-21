@@ -8,7 +8,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class SyncMappersTest {
-
     @Test
     fun book_roundTripsThroughRemoteRow() {
         val local = BookEntity(
@@ -55,8 +54,12 @@ class SyncMappersTest {
     @Test
     fun genre_roundTripsThroughRemoteRow() {
         val local = BookGenreEntity(
-            id = "g1", name = "Poetry", isCustom = true,
-            updatedAt = 5, deletedAt = 1_700_000_000_000, dirty = true,
+            id = "g1",
+            name = "Poetry",
+            isCustom = true,
+            updatedAt = 5,
+            deletedAt = 1_700_000_000_000,
+            dirty = true,
         )
 
         assertEquals(local.copy(dirty = false), local.toRemote().toEntity())
@@ -65,8 +68,15 @@ class SyncMappersTest {
     @Test
     fun session_roundTripsThroughRemoteRow() {
         val local = ReadingSessionEntity(
-            id = "s1", bookId = "OL1W", startedAt = 1, endedAt = 2,
-            startPage = 0, endPage = 30, updatedAt = 3, deletedAt = null, dirty = true,
+            id = "s1",
+            bookId = "OL1W",
+            startedAt = 1,
+            endedAt = 2,
+            startPage = 0,
+            endPage = 30,
+            updatedAt = 3,
+            deletedAt = null,
+            dirty = true,
         )
 
         assertEquals(local.copy(dirty = false), local.toRemote().toEntity())

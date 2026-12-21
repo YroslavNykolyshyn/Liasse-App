@@ -9,11 +9,11 @@ import com.liasse.mobile.model.repository.sync.ISyncController
 import com.liasse.mobile.sync.SYNCING_PILL_DELAY
 import com.liasse.mobile.sync.shownAfter
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(

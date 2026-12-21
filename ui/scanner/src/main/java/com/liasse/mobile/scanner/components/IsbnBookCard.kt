@@ -20,8 +20,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.theme.AppTheme
+import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.scanner.IsbnBookUiModel
 import com.liasse.mobile.scanner.R
 
@@ -99,7 +99,7 @@ internal fun BookDetails(
         DetailText(stringResource(R.string.scan_isbn_isbn_label, book.isbn))
         DetailText(
             book.pageCount?.let { stringResource(R.string.scan_isbn_pages, it) }
-                ?: stringResource(R.string.scan_isbn_pages_unknown)
+                ?: stringResource(R.string.scan_isbn_pages_unknown),
         )
     }
 }

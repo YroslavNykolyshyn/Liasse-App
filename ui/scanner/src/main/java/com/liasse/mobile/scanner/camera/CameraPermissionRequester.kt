@@ -43,6 +43,7 @@ fun rememberCameraPermissionRequester(
     LaunchedEffect(Unit) {
         when {
             context.hasCameraPermission() -> currentOnResult(true, true)
+
             !hasRequested -> {
                 hasRequested = true
                 launcher.launch(Manifest.permission.CAMERA)
@@ -66,6 +67,6 @@ private fun Context.hasCameraPermission(): Boolean =
 private fun Context.openAppSettings() {
     startActivity(
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 }

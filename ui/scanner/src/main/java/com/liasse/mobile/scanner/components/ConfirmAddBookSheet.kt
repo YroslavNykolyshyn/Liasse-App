@@ -141,7 +141,10 @@ internal fun ConfirmAddBookSheet(
 
 internal fun ReadingStatus.shelfLabelRes(): Int = when (this) {
     ReadingStatus.READING -> R.string.scan_isbn_status_reading
+
     ReadingStatus.TO_READ -> R.string.scan_isbn_status_to_read
+
     ReadingStatus.ALREADY_READ,
-    ReadingStatus.NONE -> R.string.scan_isbn_status_library
+    ReadingStatus.NONE,
+    -> R.string.scan_isbn_status_library
 }

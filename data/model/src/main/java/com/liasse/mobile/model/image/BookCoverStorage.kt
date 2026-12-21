@@ -109,7 +109,10 @@ fun coverName(path: String): String = File(path).name
 
 class CoverTooLargeException : IllegalArgumentException("The cover is larger than the upload limit")
 
-private fun InputStream.copyAtMost(output: OutputStream, limit: Long): Long {
+private fun InputStream.copyAtMost(
+    output: OutputStream,
+    limit: Long,
+): Long {
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     var copied = 0L
     while (copied <= limit) {

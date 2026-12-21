@@ -1,7 +1,6 @@
 package com.liasse.mobile.model.stats
 
 object GoalProgressCalculator {
-
     fun progress(
         period: GoalPeriod,
         goal: ReadingGoal?,

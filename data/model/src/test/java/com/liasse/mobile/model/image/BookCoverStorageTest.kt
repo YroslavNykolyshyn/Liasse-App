@@ -5,9 +5,6 @@ import android.content.Context
 import android.net.Uri
 import io.mockk.every
 import io.mockk.mockk
-import java.io.File
-import java.io.IOException
-import java.io.InputStream
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -16,6 +13,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
 
 class BookCoverStorageTest {
     @get:Rule
@@ -134,10 +134,16 @@ class BookCoverStorageTest {
         every { resolver.openInputStream(uri) } answers { ZeroStream(size) }
     }
 
-    private class ZeroStream(private var remaining: Long) : InputStream() {
+    private class ZeroStream(
+        private var remaining: Long,
+    ) : InputStream() {
         override fun read(): Int = if (remaining-- > 0) 0 else -1
 
-        override fun read(b: ByteArray, off: Int, len: Int): Int {
+        override fun read(
+            b: ByteArray,
+            off: Int,
+            len: Int,
+        ): Int {
             if (remaining <= 0) return -1
             val count = minOf(len.toLong(), remaining).toInt()
             b.fill(0, off, off + count)

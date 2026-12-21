@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IsbnValidatorTest {
-
     @Test
     fun `valid ISBN-13 is accepted`() {
         val result = IsbnValidator.validate("9780306406157")

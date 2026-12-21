@@ -13,12 +13,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 class IsbnBarcodeAnalyzer(
     private val onBarcodeDetected: (String) -> Unit,
-) : ImageAnalysis.Analyzer, Closeable {
-
+) : ImageAnalysis.Analyzer,
+    Closeable {
     private val scanner = BarcodeScanning.getClient(
         BarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8)
-            .build()
+            .build(),
     )
     private val isClosed = AtomicBoolean(false)
 

@@ -30,7 +30,6 @@ import java.time.ZoneOffset
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SyncControllerTest {
-
     private lateinit var db: BookDatabase
     private lateinit var dao: BookDao
     private lateinit var remote: FakeRemoteSyncDataSource
@@ -55,8 +54,13 @@ class SyncControllerTest {
         )
         val scheduler = object : SyncScheduler {
             override fun requestSync() = Unit
-            override fun syncNow() { scheduledNow += "syncNow" }
+
+            override fun syncNow() {
+                scheduledNow += "syncNow"
+            }
+
             override fun schedulePeriodic() = Unit
+
             override fun cancelAll() = Unit
         }
         controller = SyncController(engine, db.syncDao(), scheduler, SyncLogger(LogcatLogger()))

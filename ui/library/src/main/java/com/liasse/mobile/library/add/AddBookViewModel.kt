@@ -15,8 +15,6 @@ import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.util.UUID
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
+import javax.inject.Inject
 
 @HiltViewModel
 class AddBookViewModel @Inject constructor(
@@ -31,7 +31,6 @@ class AddBookViewModel @Inject constructor(
     private val navigation: INavigation,
     private val networkMonitor: INetworkMonitor,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(AddBookUiState())
     val uiState: StateFlow<AddBookUiState> = _uiState.asStateFlow()
     val genres: StateFlow<List<BookGenre>> = bookRepository.genres
@@ -264,7 +263,10 @@ class AddBookViewModel @Inject constructor(
         }
     }
 
-    private fun updateFieldValidation(field: BookValidationField, value: String) {
+    private fun updateFieldValidation(
+        field: BookValidationField,
+        value: String,
+    ) {
         update {
             copy(
                 validationErrors = validationErrors

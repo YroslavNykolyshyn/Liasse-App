@@ -30,12 +30,20 @@ object BookGenres {
         BookGenre(HISTORY, "History"),
         BookGenre(BIOGRAPHY, "Biography"),
         BookGenre(SELF_HELP, "Self Help"),
-
         // Other genres
     )
 
     val ordered = listOf(
-        FICTION, FANTASY, SCIENCE_FICTION, MYSTERY, THRILLER, ROMANCE, HORROR, HISTORY, BIOGRAPHY, SELF_HELP
+        FICTION,
+        FANTASY,
+        SCIENCE_FICTION,
+        MYSTERY,
+        THRILLER,
+        ROMANCE,
+        HORROR,
+        HISTORY,
+        BIOGRAPHY,
+        SELF_HELP,
     )
 
     val BookGenre.searchTerm: String

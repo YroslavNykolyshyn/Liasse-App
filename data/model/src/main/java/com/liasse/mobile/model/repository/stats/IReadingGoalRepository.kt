@@ -7,7 +7,13 @@ import kotlinx.coroutines.flow.Flow
 
 interface IReadingGoalRepository {
     fun observeGoal(period: GoalPeriod): Flow<ReadingGoal?>
+
     fun observeProgress(period: GoalPeriod): Flow<GoalProgress>
+
     fun observeAllGoals(): Flow<List<ReadingGoal>>
-    suspend fun setGoal(period: GoalPeriod, target: Int)
+
+    suspend fun setGoal(
+        period: GoalPeriod,
+        target: Int,
+    )
 }

@@ -42,7 +42,7 @@ class ReadingSessionRepository @Inject constructor(
                 startPage = book.currentPage ?: 0,
                 updatedAt = now,
                 dirty = true,
-            )
+            ),
         )
     }
 

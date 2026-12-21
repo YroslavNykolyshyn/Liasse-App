@@ -1,11 +1,13 @@
 package com.liasse.mobile.model.stats
 
-enum class GoalMetric(val value: String) {
-    BOOKS_FINISHED("books_finished");
+enum class GoalMetric(
+    val value: String,
+) {
+    BOOKS_FINISHED("books_finished"),
+    ;
 
     companion object {
-        fun fromValue(value: String): GoalMetric =
-            entries.firstOrNull { it.value == value } ?: BOOKS_FINISHED
+        fun fromValue(value: String): GoalMetric = entries.firstOrNull { it.value == value } ?: BOOKS_FINISHED
     }
 }
 

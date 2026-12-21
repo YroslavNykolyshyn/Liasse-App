@@ -76,7 +76,10 @@ class ReadingGoalRepositoryTest {
         repository.setGoal(october, target = 0)
     }
 
-    private fun entity(key: String, target: Int) = ReadingGoalEntity(
+    private fun entity(
+        key: String,
+        target: Int,
+    ) = ReadingGoalEntity(
         period = "month",
         periodKey = key,
         metric = "books_finished",

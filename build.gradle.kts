@@ -16,7 +16,6 @@ subprojects {
 
     extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
         version.set(rootProject.libs.versions.ktlint.get())
-        baseline.set(file("ktlint-baseline.xml"))
         filter {
             exclude { it.file.path.contains("${File.separator}build${File.separator}") }
         }

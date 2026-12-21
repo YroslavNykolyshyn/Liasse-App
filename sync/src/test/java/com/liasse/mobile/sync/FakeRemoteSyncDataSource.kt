@@ -74,23 +74,35 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
         }
     }
 
-    override suspend fun genresChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteGenre> {
+    override suspend fun genresChangedSince(
+        cursor: SyncCursor?,
+        limit: Int,
+    ): List<RemoteGenre> {
         failIfUnreachable()
         return changedSince(genres.values, cursor, limit, RemoteGenre::updatedAt, RemoteGenre::id)
     }
 
-    override suspend fun booksChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteBook> {
+    override suspend fun booksChangedSince(
+        cursor: SyncCursor?,
+        limit: Int,
+    ): List<RemoteBook> {
         failIfUnreachable()
         beforeBooksChangedSince().also { beforeBooksChangedSince = {} }
         return changedSince(books.values, cursor, limit, RemoteBook::updatedAt, RemoteBook::id)
     }
 
-    override suspend fun sessionsChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteReadingSession> {
+    override suspend fun sessionsChangedSince(
+        cursor: SyncCursor?,
+        limit: Int,
+    ): List<RemoteReadingSession> {
         failIfUnreachable()
         beforeSessionsChangedSince().also { beforeSessionsChangedSince = {} }
         return changedSince(
-            sessions.values, cursor, limit,
-            RemoteReadingSession::updatedAt, RemoteReadingSession::id,
+            sessions.values,
+            cursor,
+            limit,
+            RemoteReadingSession::updatedAt,
+            RemoteReadingSession::id,
         )
     }
 
@@ -100,7 +112,10 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
 
     override suspend fun sessionsByIds(ids: Collection<String>) = byIds(sessions, ids)
 
-    private fun <T> byIds(table: Map<String, T>, ids: Collection<String>): List<T> {
+    private fun <T> byIds(
+        table: Map<String, T>,
+        ids: Collection<String>,
+    ): List<T> {
         failIfUnreachable()
         if (fetchByIdsFails) throw java.io.IOException("fetch failed")
         fetchedIdRequestSizes += ids.size
@@ -115,7 +130,10 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     val downloadedCovers = mutableListOf<String>()
     var afterCoverUpload: (String) -> Unit = {}
 
-    override suspend fun uploadCover(objectPath: String, bytes: ByteArray) {
+    override suspend fun uploadCover(
+        objectPath: String,
+        bytes: ByteArray,
+    ) {
         failIfUnreachable()
         if (bytes.size > coverLimitBytes) throw rejected("413")
         covers[objectPath] = bytes

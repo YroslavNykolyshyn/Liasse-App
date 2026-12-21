@@ -27,7 +27,12 @@ class ReadingDayAggregatorTest {
             record("s3", start + 200 * minute, start + 210 * minute, 20, 30),
         )
 
-        val day = ReadingDayAggregator.aggregate(october, sessions, TestZone, 0).days.getValue(LocalDate.of(2026, 10, 19))
+        val day = ReadingDayAggregator.aggregate(
+            october,
+            sessions,
+            TestZone,
+            0,
+        ).days.getValue(LocalDate.of(2026, 10, 19))
 
         assertEquals(listOf("s1", "s2", "s3"), day.sessions.map { it.id })
         assertEquals(70 * minute, day.totalDurationMillis)
