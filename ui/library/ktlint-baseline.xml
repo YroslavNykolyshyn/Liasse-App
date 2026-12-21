@@ -12,34 +12,34 @@
     </file>
     <file name="src/main/java/com/liasse/mobile/library/add/AddBookScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="94" column="78" source="standard:trailing-comma-on-call-site" />
-        <error line="95" column="26" source="standard:trailing-comma-on-call-site" />
-        <error line="109" column="10" source="standard:trailing-comma-on-call-site" />
-        <error line="129" column="86" source="standard:curly-spacing" />
+        <error line="108" column="78" source="standard:trailing-comma-on-call-site" />
+        <error line="109" column="26" source="standard:trailing-comma-on-call-site" />
+        <error line="123" column="10" source="standard:trailing-comma-on-call-site" />
+        <error line="143" column="86" source="standard:curly-spacing" />
     </file>
     <file name="src/main/java/com/liasse/mobile/library/add/AddBookUIAction.kt">
         <error line="7" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/com/liasse/mobile/library/add/AddBookUIState.kt">
-        <error line="13" column="1" source="standard:indent" />
-        <error line="27" column="1" source="standard:final-newline" />
+        <error line="14" column="1" source="standard:indent" />
+        <error line="28" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/library/add/AddBookViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="45" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="100" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="103" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="106" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="180" column="46" source="standard:trailing-comma-on-call-site" />
-        <error line="227" column="9" source="standard:function-signature" />
-        <error line="227" column="56" source="standard:function-signature" />
-        <error line="235" column="9" source="standard:function-signature" />
-        <error line="236" column="9" source="standard:function-signature" />
-        <error line="236" column="22" source="standard:function-signature" />
-        <error line="236" column="22" source="standard:trailing-comma-on-declaration-site" />
-        <error line="242" column="73" source="standard:trailing-comma-on-call-site" />
-        <error line="248" column="9" source="standard:function-signature" />
-        <error line="248" column="50" source="standard:function-signature" />
+        <error line="46" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="105" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="108" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="111" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="195" column="46" source="standard:trailing-comma-on-call-site" />
+        <error line="242" column="9" source="standard:function-signature" />
+        <error line="242" column="56" source="standard:function-signature" />
+        <error line="250" column="9" source="standard:function-signature" />
+        <error line="251" column="9" source="standard:function-signature" />
+        <error line="251" column="22" source="standard:function-signature" />
+        <error line="251" column="22" source="standard:trailing-comma-on-declaration-site" />
+        <error line="257" column="73" source="standard:trailing-comma-on-call-site" />
+        <error line="263" column="9" source="standard:function-signature" />
+        <error line="263" column="50" source="standard:function-signature" />
     </file>
     <file name="src/main/java/com/liasse/mobile/library/di/LibraryUIModule.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -55,51 +55,51 @@
         <error line="19" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/library/edit/EditLibraryBookScreen.kt">
-        <error line="71" column="46" source="standard:multiline-if-else" />
-        <error line="71" column="92" source="standard:multiline-if-else" />
-        <error line="72" column="45" source="standard:trailing-comma-on-call-site" />
-        <error line="99" column="82" source="standard:trailing-comma-on-call-site" />
-        <error line="100" column="30" source="standard:trailing-comma-on-call-site" />
-        <error line="115" column="10" source="standard:trailing-comma-on-call-site" />
-        <error line="158" column="64" source="standard:trailing-comma-on-call-site" />
-        <error line="162" column="1" source="standard:final-newline" />
+        <error line="85" column="46" source="standard:multiline-if-else" />
+        <error line="85" column="92" source="standard:multiline-if-else" />
+        <error line="86" column="45" source="standard:trailing-comma-on-call-site" />
+        <error line="113" column="82" source="standard:trailing-comma-on-call-site" />
+        <error line="114" column="30" source="standard:trailing-comma-on-call-site" />
+        <error line="129" column="10" source="standard:trailing-comma-on-call-site" />
+        <error line="172" column="64" source="standard:trailing-comma-on-call-site" />
+        <error line="176" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/library/edit/EditLibraryBookUIAction.kt">
-        <error line="27" column="1" source="standard:final-newline" />
+        <error line="28" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/library/edit/EditLibraryBookUIState.kt">
-        <error line="12" column="1" source="standard:indent" />
-        <error line="27" column="1" source="standard:final-newline" />
+        <error line="13" column="1" source="standard:indent" />
+        <error line="28" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/library/edit/EditLibraryBookViewModel.kt">
-        <error line="27" column="40" source="standard:wrapping" />
-        <error line="27" column="41" source="standard:parameter-list-wrapping" />
-        <error line="27" column="41" source="standard:class-signature" />
-        <error line="142" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="28" column="40" source="standard:wrapping" />
+        <error line="28" column="41" source="standard:parameter-list-wrapping" />
+        <error line="28" column="41" source="standard:class-signature" />
         <error line="147" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="150" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="153" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="216" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="229" column="1" source="standard:indent" />
-        <error line="230" column="1" source="standard:indent" />
-        <error line="231" column="1" source="standard:indent" />
-        <error line="232" column="1" source="standard:indent" />
-        <error line="233" column="1" source="standard:indent" />
-        <error line="234" column="1" source="standard:indent" />
-        <error line="235" column="1" source="standard:indent" />
-        <error line="236" column="1" source="standard:indent" />
-        <error line="237" column="1" source="standard:indent" />
-        <error line="238" column="1" source="standard:indent" />
-        <error line="281" column="9" source="standard:function-signature" />
-        <error line="282" column="9" source="standard:function-signature" />
-        <error line="282" column="22" source="standard:function-signature" />
-        <error line="282" column="22" source="standard:trailing-comma-on-declaration-site" />
-        <error line="288" column="73" source="standard:trailing-comma-on-call-site" />
-        <error line="294" column="9" source="standard:function-signature" />
-        <error line="294" column="72" source="standard:function-signature" />
-        <error line="302" column="9" source="standard:function-signature" />
-        <error line="302" column="63" source="standard:function-signature" />
-        <error line="313" column="1" source="standard:final-newline" />
+        <error line="152" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="155" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="158" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="227" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="244" column="1" source="standard:indent" />
+        <error line="245" column="1" source="standard:indent" />
+        <error line="246" column="1" source="standard:indent" />
+        <error line="247" column="1" source="standard:indent" />
+        <error line="248" column="1" source="standard:indent" />
+        <error line="249" column="1" source="standard:indent" />
+        <error line="250" column="1" source="standard:indent" />
+        <error line="251" column="1" source="standard:indent" />
+        <error line="252" column="1" source="standard:indent" />
+        <error line="253" column="1" source="standard:indent" />
+        <error line="296" column="9" source="standard:function-signature" />
+        <error line="297" column="9" source="standard:function-signature" />
+        <error line="297" column="22" source="standard:function-signature" />
+        <error line="297" column="22" source="standard:trailing-comma-on-declaration-site" />
+        <error line="303" column="73" source="standard:trailing-comma-on-call-site" />
+        <error line="309" column="9" source="standard:function-signature" />
+        <error line="309" column="72" source="standard:function-signature" />
+        <error line="317" column="9" source="standard:function-signature" />
+        <error line="317" column="63" source="standard:function-signature" />
+        <error line="328" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/library/list/BookFilterExtension.kt">
         <error line="31" column="46" source="standard:function-expression-body" />

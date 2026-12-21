@@ -10,6 +10,7 @@ sealed interface AddBookUIAction {
     data object OnScanIsbnClicked : AddBookUIAction
 
     data class OnCoverSelected(val uri: Uri) : AddBookUIAction
+    data object OnCoverTooLargeShown : AddBookUIAction
     data object OnSaveClicked : AddBookUIAction
 
     data class OnTitleChanged(val value: String) : AddBookUIAction

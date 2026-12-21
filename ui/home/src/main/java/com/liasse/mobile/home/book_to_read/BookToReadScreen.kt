@@ -26,8 +26,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,8 +102,18 @@ fun BookToReadScreen(
     val authorError = state.validationErrors.getErrorMessage(BookValidationField.AUTHOR)
     val totalPagesError = state.validationErrors.getErrorMessage(BookValidationField.TOTAL_PAGES)
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coverTooLargeMessage = stringResource(R.string.cover_too_large)
+    LaunchedEffect(state.isCoverTooLarge) {
+        if (state.isCoverTooLarge) {
+            snackbarHostState.showSnackbar(coverTooLargeMessage)
+            onAction(BookToReadUIAction.OnCoverTooLargeShown)
+        }
+    }
+
     Scaffold(
         modifier = Modifier.imePadding(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             AppTopBar(
                 title = stringResource(if (state.isEditing) R.string.edit_book else R.string.add_book_to_read),

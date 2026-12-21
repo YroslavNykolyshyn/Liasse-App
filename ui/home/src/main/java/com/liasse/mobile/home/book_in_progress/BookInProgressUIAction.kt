@@ -8,6 +8,7 @@ sealed interface BookInProgressUIAction {
     data object OnScanIsbnClicked : BookInProgressUIAction
 
     data class OnCoverSelected(val uri: Uri) : BookInProgressUIAction
+    data object OnCoverTooLargeShown : BookInProgressUIAction
     data object OnSaveClicked : BookInProgressUIAction
 
     data class OnTitleChanged(val value: String) : BookInProgressUIAction

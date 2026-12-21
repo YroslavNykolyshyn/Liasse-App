@@ -12,6 +12,7 @@ import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.image.CoverTooLargeException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +49,10 @@ class AddBookViewModel @Inject constructor(
 
             is AddBookUIAction.OnCoverSelected -> {
                 onCoverSelected(action.uri)
+            }
+
+            AddBookUIAction.OnCoverTooLargeShown -> {
+                _uiState.update { it.copy(isCoverTooLarge = false) }
             }
 
             AddBookUIAction.OnSaveClicked -> {
@@ -159,6 +164,10 @@ class AddBookViewModel @Inject constructor(
                 )
             }
             navigation.goBack()
+        } catch (_: CoverTooLargeException) {
+            _uiState.update {
+                it.copy(isCoverTooLarge = true, bookItem = it.bookItem.copy(selectedCoverUri = null))
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to save book", e)
         } finally {
@@ -167,8 +176,14 @@ class AddBookViewModel @Inject constructor(
     }
 
     private fun onCoverSelected(uri: Uri) {
-        updateBookItem {
-            copy(selectedCoverUri = uri.toString())
+        viewModelScope.launch {
+            if (bookRepository.isCoverTooLarge(uri)) {
+                _uiState.update { it.copy(isCoverTooLarge = true) }
+            } else {
+                updateBookItem {
+                    copy(selectedCoverUri = uri.toString())
+                }
+            }
         }
     }
 

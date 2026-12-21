@@ -7,6 +7,7 @@ sealed interface EditLibraryBookUIAction {
     data object BackClicked : EditLibraryBookUIAction
 
     data class OnCoverSelected(val uri: Uri) : EditLibraryBookUIAction
+    data object OnCoverTooLargeShown : EditLibraryBookUIAction
     data object OnEditClicked : EditLibraryBookUIAction
     data object OnSaveClicked : EditLibraryBookUIAction
 
