@@ -59,13 +59,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.DMSerifDisplay
@@ -76,7 +76,9 @@ import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.SwipeItemType
 import com.liasse.mobile.core.widgets.SwipeableBookItem
+import com.liasse.mobile.library.R
 import com.liasse.mobile.model.BookGenre
+import com.liasse.mobile.core.R as CoreR
 
 @Composable
 fun LibraryScreen(
@@ -123,10 +125,10 @@ fun LibraryScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     AppAddBookCard(
-                        label = "Your library is empty.",
-                        description = "Add your first book or start tracking your reading journey.",
-                        buttonText = "Add book to library",
-                        icon = ImageVector.vectorResource(R.drawable.ic_library),
+                        label = stringResource(R.string.library_empty_title),
+                        description = stringResource(R.string.library_empty_message),
+                        buttonText = stringResource(R.string.library_add_first_book),
+                        icon = ImageVector.vectorResource(CoreR.drawable.ic_library),
                         onClick = {
                             onAction(LibraryUIAction.OnAddBookClicked)
                         },
@@ -163,7 +165,7 @@ fun LibraryScreen(
                             verticalAlignment = Alignment.Top,
                         ) {
                             Text(
-                                text = "Already read",
+                                text = stringResource(R.string.library_title),
                                 style = MaterialTheme.typography.displaySmall.copy(
                                     fontFamily = DMSerifDisplay,
                                 ),
@@ -273,7 +275,7 @@ private fun LibraryBookItem(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Star,
-                    contentDescription = "Rating",
+                    contentDescription = stringResource(R.string.library_rating_description),
                     tint = colors.primary,
                 )
 
@@ -359,7 +361,7 @@ fun LibraryToolbar(
                 ) {
                     if (textFieldState.text.isEmpty()) {
                         Text(
-                            text = "Search books, authors...",
+                            text = stringResource(R.string.library_search_hint),
                             color = colors.textHint,
                             style = MaterialTheme.typography.bodyLarge,
                             maxLines = 1,
@@ -381,7 +383,7 @@ fun LibraryToolbar(
             if (isSearching) {
                 ToolbarActionButton(
                     icon = Icons.Default.Close,
-                    description = "Clear search",
+                    description = stringResource(R.string.library_clear_search),
                     onClick = {
                         onQueryChange("")
                         onSearchStopped()
@@ -390,7 +392,7 @@ fun LibraryToolbar(
             } else {
                 ToolbarActionButton(
                     icon = Icons.Outlined.Add,
-                    description = "Add book",
+                    description = stringResource(R.string.add_book_title),
                     onClick = onAddBookClick,
                 )
             }
@@ -435,14 +437,14 @@ private fun EmptyBooksContent(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "Your library is empty.",
+            text = stringResource(R.string.library_empty_title),
             style = MaterialTheme.typography.titleLarge,
         )
 
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "Try another title or author.",
+            text = stringResource(R.string.library_search_empty_message),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

@@ -15,7 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.liasse.mobile.core.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,7 +41,7 @@ fun AppModalBottomSheet(
                     .padding(bottom = 24.dp),
             ) {
                 Text(
-                    text = "Add book cover",
+                    text = stringResource(R.string.add_book_cover),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
@@ -49,8 +51,8 @@ fun AppModalBottomSheet(
                     leadingContent = {
                         Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                     },
-                    supportingContent = { Text("Select an existing image") },
-                    content = { Text("Choose from gallery") },
+                    supportingContent = { Text(stringResource(R.string.cover_gallery_description)) },
+                    content = { Text(stringResource(R.string.cover_gallery)) },
                 )
 
                 ListItem(
@@ -58,8 +60,8 @@ fun AppModalBottomSheet(
                     leadingContent = {
                         Icon(Icons.Outlined.CameraAlt, contentDescription = null)
                     },
-                    supportingContent = { Text("Use your camera") },
-                    content = { Text("Take a photo") },
+                    supportingContent = { Text(stringResource(R.string.cover_camera_description)) },
+                    content = { Text(stringResource(R.string.cover_camera)) },
                 )
             }
         }

@@ -210,7 +210,7 @@ fun BookInProgressScreen(
                         if (!coverModel.isNullOrBlank()) {
                             AsyncImage(
                                 model = coverModel,
-                                contentDescription = "Book cover",
+                                contentDescription = stringResource(R.string.book_cover_description),
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop,
                             )

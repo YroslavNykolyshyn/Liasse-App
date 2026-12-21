@@ -16,15 +16,13 @@
     <string name="reading_started_placeholder">12 Jan 2025</string>
     <string name="reading_finished_placeholder">28 Jan 2025</string>
 
-    <!-- Summary and notes -->
-    <string name="book_summary_label">Summary</string>
-    <string name="book_summary_placeholder">What did you think about this book?</string>
-    <string name="book_note_label">A note for later · optional</string>
-    <string name="book_note_placeholder">A thought to revisit later...</string>
-
-    <!-- Actions -->
-    <string name="save_book">Finish and save</string>
-
-    <!-- Accessibility -->
-    <string name="navigate_back">Go back</string>
+    <!-- Library list -->
+    <string name="library_title">Already read</string>
+    <string name="library_empty_title">Your library is empty.</string>
+    <string name="library_empty_message">Add your first book or start tracking your reading journey.</string>
+    <string name="library_add_first_book">Add book to library</string>
+    <string name="library_search_hint">Search books, authors...</string>
+    <string name="library_clear_search">Clear search</string>
+    <string name="library_search_empty_message">Try another title or author.</string>
+    <string name="library_rating_description">Rating</string>
 </resources>

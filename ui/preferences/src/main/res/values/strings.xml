@@ -28,4 +28,30 @@
     <string name="account_error_replace_local_data">Couldn\'t replace the books on this device. Check your connection and try again.</string>
     <string name="account_error_title">Something went wrong</string>
     <string name="account_try_again">Try again</string>
+
+    <string name="preferences_contact">Contact</string>
+    <string name="preferences_contact_description">Send feedback or report an issue.</string>
+    <string name="feedback_email_subject">Liasse App - Feedback</string>
+    <string name="no_email_app">No email app found. Write to %1$s</string>
+    <string name="preferences_privacy">Privacy Policy</string>
+    <string name="preferences_privacy_description">Learn how your data is handled.</string>
+    <string name="preferences_terms">Terms of Use</string>
+    <string name="preferences_terms_description">Please review the terms of use.</string>
+    <string name="change_photo">Change photo</string>
+
+    <string name="preferences_appearance">Appearance</string>
+    <string name="preferences_appearance_description">Customize the look and feel.</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+    <string name="preferences_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="preferences_accent_color">Accent color</string>
+    <string name="accent_brown">Brown</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_pink">Pink</string>
+    <string name="accent_purple">Purple</string>
+    <string name="preferences_font_size">Font size</string>
 </resources>

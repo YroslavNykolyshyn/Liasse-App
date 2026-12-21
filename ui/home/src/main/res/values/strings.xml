@@ -5,9 +5,48 @@
     <string name="update_progress">Update book</string>
     <string name="finish_book">Finish book</string>
     <string name="start_book">Start book</string>
-    <string name="book_cover_description">%1$s cover</string>
 
     <string name="start_session">Start</string>
     <string name="end_session">End</string>
     <string name="session_pages_read">+%1$d pages</string>
+
+    <plurals name="book_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <string name="reading_progress_percent">%1$d%%</string>
+
+    <!-- Current book -->
+    <string name="home_current_title">Your current chapter</string>
+    <string name="home_current_empty_title">Your next chapter starts here.</string>
+    <string name="home_current_empty_message">Add what you’re reading now.</string>
+    <string name="home_add_book">Add a book</string>
+    <string name="home_add_book_from_shelf">Add a book from shelf</string>
+    <string name="home_error_start_book">Couldn\'t start this book. Please try again.</string>
+    <string name="home_error_start_session">Couldn\'t start a reading session. Please try again.</string>
+
+    <!-- To-read shelf -->
+    <string name="home_shelf_title">Your to-read shelf</string>
+    <string name="home_view_all">View all</string>
+    <string name="home_view_all_description">View all books</string>
+    <string name="home_shelf_empty_title">Add a future book.</string>
+    <string name="home_shelf_empty_message">Find your next chapter.</string>
+    <string name="home_add_book_to_read">Add book to read</string>
+    <string name="home_add_future_book">Add a future book</string>
+    <string name="home_footer">A few pages. A little more room for yourself.</string>
+    <string name="shelf_picker_title">What are you starting?</string>
+    <string name="shelf_picker_empty">Your shelf is empty.</string>
+    <string name="to_read_list_title">Your to read shelf</string>
+    <string name="to_read_list_find">Find next read</string>
+
+    <!-- Recommendations -->
+    <string name="recommendations_title">What do you feel like reading?</string>
+    <string name="recommendations_genre_limit">Pick up to %1$d genres · %2$d/%1$d</string>
+    <string name="recommendations_add_genre">Add new genre</string>
+    <string name="recommendations_search">Find books</string>
+    <string name="recommendations_empty">No books found. Try different or broader genres.</string>
+    <string name="recommendations_offline_message">Turn on Wi-Fi or mobile data to get book recommendations.</string>
+    <string name="recommendations_error_offline">You\'re offline. Connect to the internet to get recommendations.</string>
+    <string name="recommendations_error_load">Couldn\'t load recommendations. Please try again.</string>
+    <string name="recommendations_error_save">Couldn\'t save the book. Please try again.</string>
 </resources>

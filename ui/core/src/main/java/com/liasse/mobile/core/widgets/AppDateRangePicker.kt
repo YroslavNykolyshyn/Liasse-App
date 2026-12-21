@@ -48,7 +48,7 @@ fun AppDataPickerField(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AppDateField(
-                value = startDate?.let(::formatDate) ?: "Start date",
+                value = startDate?.let(::formatDate) ?: stringResource(R.string.start_date),
                 valueColor = if (startDate == null) AppTheme.colors.textHint else AppTheme.colors.textPrimary,
                 onClick = { showStartedDatePicker = true },
                 modifier = Modifier.weight(1f),
@@ -56,7 +56,7 @@ fun AppDataPickerField(
             )
 
             AppDateField(
-                value = endDate?.let(::formatDate) ?: "End date",
+                value = endDate?.let(::formatDate) ?: stringResource(R.string.end_date),
                 valueColor = if (endDate == null) AppTheme.colors.textHint else AppTheme.colors.textPrimary,
                 onClick = { showFinishedDatePicker = true },
                 modifier = Modifier.weight(1f),
@@ -101,12 +101,12 @@ fun AppDatePicker(
                     onDateSelected(datePickerState.selectedDateMillis)
                     onDismiss()
                 }) {
-                    Text("OK")
+                    Text(stringResource(R.string.action_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         ) {

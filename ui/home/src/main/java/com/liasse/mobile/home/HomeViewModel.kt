@@ -163,7 +163,7 @@ class HomeViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e("HomeViewModel", "Failed to start book $bookId", e)
                 _uiState.update {
-                    it.copy(isStartingBook = false, error = "Couldn't start this book. Please try again.")
+                    it.copy(isStartingBook = false, error = R.string.home_error_start_book)
                 }
             }
         }
@@ -181,7 +181,7 @@ class HomeViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.e("TAG", "Failed to start reading session for $bookId", e)
-                _uiState.update { it.copy(error = "Couldn't start a reading session. Please try again.") }
+                _uiState.update { it.copy(error = R.string.home_error_start_session) }
             } finally {
                 _uiState.update { it.copy(isStartingSession = false) }
             }

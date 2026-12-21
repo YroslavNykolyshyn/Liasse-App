@@ -50,6 +50,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -108,7 +109,7 @@ fun HomeScreen(
             item {
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Your current chapter",
+                        text = stringResource(R.string.home_current_title),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontFamily = DMSerifDisplay,
                         ),
@@ -122,10 +123,14 @@ fun HomeScreen(
                             onAction(HomeUIAction.OnAddBookInProgress)
                         },
                         icon = Icons.Default.AutoStories,
-                        label = "Your next chapter starts here.",
-                        description = "Add what you’re reading now.",
-                        buttonText = "Add a book",
-                        secondButtonText = if (uiState.booksToRead.isEmpty()) null else "Add a book from shelf",
+                        label = stringResource(R.string.home_current_empty_title),
+                        description = stringResource(R.string.home_current_empty_message),
+                        buttonText = stringResource(R.string.home_add_book),
+                        secondButtonText = if (uiState.booksToRead.isEmpty()) {
+                            null
+                        } else {
+                            stringResource(R.string.home_add_book_from_shelf)
+                        },
                         secondOnClick = {
                             onAction(HomeUIAction.OnPickFromShelf)
                         },
@@ -163,7 +168,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.Top,
                     ) {
                         Text(
-                            text = "Your to-read shelf",
+                            text = stringResource(R.string.home_shelf_title),
                             style = MaterialTheme.typography.headlineSmall.copy(
                                 fontFamily = DMSerifDisplay,
                             ),
@@ -190,7 +195,7 @@ fun HomeScreen(
                             contentPadding = PaddingValues(0.dp),
                         ) {
                             Text(
-                                text = "View all",
+                                text = stringResource(R.string.home_view_all),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = colors.primary,
                             )
@@ -199,7 +204,7 @@ fun HomeScreen(
 
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = "View all books",
+                                contentDescription = stringResource(R.string.home_view_all_description),
                                 tint = colors.primary,
                             )
                         }
@@ -214,9 +219,9 @@ fun HomeScreen(
                             onAction(HomeUIAction.OnAddBookToRead)
                         },
                         icon = Icons.AutoMirrored.Default.MenuBook,
-                        label = "Add a future book.",
-                        description = "Find your next chapter.",
-                        buttonText = "Add book to read",
+                        label = stringResource(R.string.home_shelf_empty_title),
+                        description = stringResource(R.string.home_shelf_empty_message),
+                        buttonText = stringResource(R.string.home_add_book_to_read),
                     )
                 }
             } else {
@@ -244,7 +249,7 @@ fun HomeScreen(
                 item {
                     AppActionButton(
                         modifier = Modifier.fillMaxWidth(),
-                        text = "Add a future book",
+                        text = stringResource(R.string.home_add_future_book),
                         icon = Icons.Default.Add,
                         onClick = {
                             onAction(HomeUIAction.OnAddBookToRead)
@@ -260,7 +265,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = "A few pages. A little more room for yourself.",
+                        text = stringResource(R.string.home_footer),
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.secondary,
                     )
@@ -401,7 +406,7 @@ private fun BookInProgressItem(
                 )
 
                 Text(
-                    text = "${(progress * 100).roundToInt()}%",
+                    text = stringResource(R.string.reading_progress_percent, (progress * 100).roundToInt()),
                     style = MaterialTheme.typography.titleLarge,
                     color = colors.textPrimary,
                     fontWeight = FontWeight.Bold,
@@ -567,14 +572,16 @@ fun BookToReadUIItem(
             }
         }
 
-        Text(
-            text = "${book.totalPages} pages",
-            style = MaterialTheme.typography.bodyLarge,
-            color = colors.textPrimary,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Clip,
-        )
+        book.totalPages?.toInt()?.let { pages ->
+            Text(
+                text = pluralStringResource(R.plurals.book_pages, pages, pages),
+                style = MaterialTheme.typography.bodyLarge,
+                color = colors.textPrimary,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+            )
+        }
     }
 }
 
@@ -602,14 +609,14 @@ fun ShelfPickerSheet(
         ) {
             item {
                 Text(
-                    text = "What are you starting?",
+                    text = stringResource(R.string.shelf_picker_title),
                     style = MaterialTheme.typography.headlineSmall.copy(fontFamily = DMSerifDisplay),
                 )
             }
             if (isStarting) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
 
             if (books.isEmpty()) {
-                item { Text("Your shelf is empty.") }
+                item { Text(stringResource(R.string.shelf_picker_empty)) }
             } else {
                 items(books, key = { it.id }) { book ->
                     ShelfBookRow(
@@ -654,8 +661,11 @@ private fun ShelfBookRow(
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.secondary,
             )
-            book.totalPages?.takeIf { it > 0 }?.let {
-                Text("$it pages", style = MaterialTheme.typography.labelMedium)
+            book.totalPages?.toInt()?.takeIf { it > 0 }?.let { pages ->
+                Text(
+                    pluralStringResource(R.plurals.book_pages, pages, pages),
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
     }
