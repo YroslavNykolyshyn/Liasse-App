@@ -21,7 +21,7 @@ interface ReadingSessionDao {
     @Query("""UPDATE reading_session
               SET endedAt = :now,
                   endPage = (SELECT COALESCE(currentPage, 0) FROM book WHERE book.id = reading_session.bookId),
-                  updatedAt = :now,
+                  updatedAt = MAX(:now, updatedAt + 1),
                   dirty = 1
               WHERE endedAt IS NULL AND deletedAt IS NULL""")
     suspend fun finishActive(now: Long): Int

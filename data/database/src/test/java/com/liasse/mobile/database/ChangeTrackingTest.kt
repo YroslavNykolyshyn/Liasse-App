@@ -43,6 +43,20 @@ class ChangeTrackingTest {
     }
 
     @Test
+    fun localWrites_whenTheClockGoesBack_stillGetALaterTime() = runBlocking {
+        dao.saveBook(book(totalPages = 50), now = 1_000)
+
+        dao.toggleFavorite("b1", now = 500)
+        assertEquals(1_001L, dao.getBookEntity("b1")?.updatedAt)
+
+        dao.saveBook(requireNotNull(dao.getBookEntity("b1")).copy(title = "Edited"), now = 400)
+        assertEquals(1_002L, dao.getBookEntity("b1")?.updatedAt)
+
+        dao.changeCurrentPage("b1", delta = 5, now = 2_000)
+        assertEquals(2_000L, dao.getBookEntity("b1")?.updatedAt)
+    }
+
+    @Test
     fun localWrites_markDirty() = runBlocking {
         dao.saveBook(book(totalPages = 50), now = 100)
 

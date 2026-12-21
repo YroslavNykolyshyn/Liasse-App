@@ -249,6 +249,19 @@ class SyncEngineTest {
     }
 
     @Test
+    fun push_editAfterPullingANewerServerVersion_winsEvenWhenTheClockIsBehind() = runBlocking {
+        remote.books["b1"] = remoteBook("b1", title = "Server title", clientUpdatedAt = 500)
+        engine.sync()
+
+        dao.saveBook(localBook("b1").copy(title = "My edit"), now = 300)
+        engine.sync()
+
+        assertEquals("My edit", remote.books["b1"]?.title)
+        assertEquals("My edit", localBook("b1").title)
+        assertFalse(localBook("b1").dirty)
+    }
+
+    @Test
     fun push_newerLocalChangeOverwritesServer() = runBlocking {
         remote.books["b1"] = remoteBook("b1", title = "Old title", clientUpdatedAt = 100)
         dao.saveBook(book("b1", title = "New title"), now = 300)
