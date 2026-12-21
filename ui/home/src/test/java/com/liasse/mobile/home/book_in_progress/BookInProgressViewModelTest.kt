@@ -5,6 +5,7 @@ import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.sharedapp.logger.ILogger
 import io.mockk.coEvery
@@ -12,8 +13,8 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
 import io.mockk.slot
+import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -112,6 +113,42 @@ class BookInProgressViewModelTest {
             viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
 
             coVerify { bookRepository.saveBook(book, uri) }
+        } finally {
+            unmockkStatic(Uri::class)
+        }
+    }
+
+    @Test
+    fun `a cover that is too large is not selected and shows the message`() = runTest {
+        val uri = mockk<Uri>()
+        coEvery { bookRepository.isCoverTooLarge(uri) } returns true
+        val viewModel = viewModel(BOOK_ID)
+
+        viewModel.onAction(BookInProgressUIAction.OnCoverSelected(uri))
+
+        assertTrue(viewModel.uiState.value.isCoverTooLarge)
+        assertEquals(null, viewModel.uiState.value.bookInProgressItem.selectedCoverUri)
+
+        viewModel.onAction(BookInProgressUIAction.OnCoverTooLargeShown)
+
+        assertFalse(viewModel.uiState.value.isCoverTooLarge)
+    }
+
+    @Test
+    fun `a cover refused while saving clears it and shows the message`() = runTest {
+        val uri = mockk<Uri>()
+        mockkStatic(Uri::class)
+        every { Uri.parse(any()) } returns uri
+        coEvery { bookRepository.saveBook(any(), any()) } throws CoverTooLargeException()
+        try {
+            val viewModel = viewModel(BOOK_ID)
+
+            viewModel.onAction(BookInProgressUIAction.OnCoverSelected(uri))
+            viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
+
+            assertTrue(viewModel.uiState.value.isCoverTooLarge)
+            assertEquals(null, viewModel.uiState.value.bookInProgressItem.selectedCoverUri)
+            verify(exactly = 0) { navigation.goBack() }
         } finally {
             unmockkStatic(Uri::class)
         }

@@ -39,9 +39,9 @@
     </file>
     <file name="src/main/java/com/liasse/mobile/model/image/BookCoverStorage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="13" column="5" source="standard:class-signature" />
-        <error line="13" column="54" source="standard:class-signature" />
-        <error line="70" column="1" source="standard:final-newline" />
+        <error line="17" column="5" source="standard:class-signature" />
+        <error line="17" column="54" source="standard:class-signature" />
+        <error line="126" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/model/image/ProfilePhotoStorage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -72,20 +72,20 @@
         <error line="36" column="30" source="standard:function-signature" />
         <error line="42" column="78" source="standard:function-expression-body" />
         <error line="46" column="62" source="standard:function-signature" />
-        <error line="50" column="9" source="standard:function-signature" />
-        <error line="51" column="9" source="standard:function-signature" />
-        <error line="51" column="32" source="standard:function-signature" />
-        <error line="163" column="9" source="standard:function-signature" />
-        <error line="164" column="9" source="standard:function-signature" />
-        <error line="164" column="32" source="standard:function-signature" />
-        <error line="164" column="32" source="standard:trailing-comma-on-declaration-site" />
-        <error line="196" column="1" source="standard:final-newline" />
+        <error line="52" column="9" source="standard:function-signature" />
+        <error line="53" column="9" source="standard:function-signature" />
+        <error line="53" column="32" source="standard:function-signature" />
+        <error line="165" column="9" source="standard:function-signature" />
+        <error line="166" column="9" source="standard:function-signature" />
+        <error line="166" column="32" source="standard:function-signature" />
+        <error line="166" column="32" source="standard:trailing-comma-on-declaration-site" />
+        <error line="198" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/model/repository/IBookRepository.kt">
-        <error line="16" column="9" source="standard:function-signature" />
         <error line="17" column="9" source="standard:function-signature" />
-        <error line="17" column="32" source="standard:function-signature" />
-        <error line="40" column="1" source="standard:final-newline" />
+        <error line="18" column="9" source="standard:function-signature" />
+        <error line="18" column="32" source="standard:function-signature" />
+        <error line="41" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/model/repository/auth/AuthRepository.kt">
         <error line="3" column="1" source="standard:import-ordering" />

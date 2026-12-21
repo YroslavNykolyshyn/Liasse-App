@@ -2,10 +2,14 @@ package com.liasse.mobile.model.image
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 import javax.inject.Inject
 
@@ -19,16 +23,42 @@ class BookCoverStorage @Inject constructor(
 
         val file = File(coversDir, "${UUID.randomUUID()}.jpg")
 
-        context.contentResolver.openInputStream(uri).use { input ->
-            requireNotNull(input) { "Unable to open selected image" }
+        try {
+            context.contentResolver.openInputStream(uri).use { input ->
+                requireNotNull(input) { "Unable to open selected image" }
 
-            file.outputStream().use { output ->
-                input.copyTo(output)
+                file.outputStream().use { output ->
+                    if (input.copyAtMost(output, limit = MAX_COVER_BYTES) > MAX_COVER_BYTES) {
+                        throw CoverTooLargeException()
+                    }
+                }
             }
+        } catch (e: Exception) {
+            file.delete()
+            throw e
         }
 
         file.absolutePath
     }
+
+    suspend fun isTooLarge(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        val size = try {
+            declaredSize(uri) ?: context.contentResolver.openInputStream(uri)?.use { input ->
+                input.countBytes(limit = MAX_COVER_BYTES + 1)
+            }
+        } catch (_: IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
+        size != null && size > MAX_COVER_BYTES
+    }
+
+    private fun declaredSize(uri: Uri): Long? =
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+            val column = cursor.getColumnIndex(OpenableColumns.SIZE)
+            if (column >= 0 && cursor.moveToFirst() && !cursor.isNull(column)) cursor.getLong(column) else null
+        }
 
     suspend fun saveBytes(bytes: ByteArray): String = withContext(Dispatchers.IO) {
         val coversDir = File(context.filesDir, COVERS_DIR).apply {
@@ -65,6 +95,32 @@ class BookCoverStorage @Inject constructor(
     }
 
     companion object {
+        const val MAX_COVER_BYTES = 10L * 1024 * 1024
         private const val COVERS_DIR = "covers"
     }
+}
+
+class CoverTooLargeException : IllegalArgumentException("The cover is larger than the upload limit")
+
+private fun InputStream.copyAtMost(output: OutputStream, limit: Long): Long {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var copied = 0L
+    while (copied <= limit) {
+        val read = read(buffer)
+        if (read < 0) break
+        output.write(buffer, 0, read)
+        copied += read
+    }
+    return copied
+}
+
+private fun InputStream.countBytes(limit: Long): Long {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var counted = 0L
+    while (counted < limit) {
+        val read = read(buffer)
+        if (read < 0) break
+        counted += read
+    }
+    return counted
 }

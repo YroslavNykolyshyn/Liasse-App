@@ -12,6 +12,7 @@ import com.liasse.mobile.home.book_in_progress.add.BookInProgressState
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
+import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.sharedapp.logger.ILogger
 import dagger.assisted.Assisted
@@ -89,6 +90,10 @@ class BookInProgressViewModel @AssistedInject constructor(
             }
             is BookInProgressUIAction.OnCoverSelected -> {
                 onCoverSelected(action.uri)
+            }
+
+            BookInProgressUIAction.OnCoverTooLargeShown -> {
+                update { copy(isCoverTooLarge = false) }
             }
             is BookInProgressUIAction.OnPageChanged -> {
                 updateTotalPagesField(action.value)
@@ -173,6 +178,10 @@ class BookInProgressViewModel @AssistedInject constructor(
                 navigation.goBack()
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: CoverTooLargeException) {
+                update {
+                    copy(isCoverTooLarge = true, bookInProgressItem = bookInProgressItem.copy(selectedCoverUri = null))
+                }
             } catch (e: Exception) {
                 logger.e(TAG, "Failed to save book ${book.id}", e)
             } finally {
@@ -200,8 +209,14 @@ class BookInProgressViewModel @AssistedInject constructor(
     }
 
     private fun onCoverSelected(uri: Uri) {
-        updateBookItem {
-            copy(selectedCoverUri = uri.toString())
+        viewModelScope.launch {
+            if (bookRepository.isCoverTooLarge(uri)) {
+                update { copy(isCoverTooLarge = true) }
+            } else {
+                updateBookItem {
+                    copy(selectedCoverUri = uri.toString())
+                }
+            }
         }
     }
 

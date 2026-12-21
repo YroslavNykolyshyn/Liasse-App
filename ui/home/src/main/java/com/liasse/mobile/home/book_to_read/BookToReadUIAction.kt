@@ -8,6 +8,7 @@ sealed interface BookToReadUIAction {
     data object OnScanIsbnClicked : BookToReadUIAction
 
     data class OnCoverSelected(val uri: Uri) : BookToReadUIAction
+    data object OnCoverTooLargeShown : BookToReadUIAction
     data object OnSaveClicked : BookToReadUIAction
 
     data class OnTitleChanged(val value: String) : BookToReadUIAction
