@@ -296,7 +296,10 @@ class SyncEngineTest {
 
         engine.sync()
 
-        assertNull(db.syncDao().getGenre("local-poetry"))
+        val merged = requireNotNull(db.syncDao().getGenre("local-poetry"))
+        assertEquals("Poetry (local-poetry)", merged.name)
+        assertNotNull(merged.deletedAt)
+        assertTrue(merged.dirty)
         assertEquals("remote-poetry", localBook("b1").genreId)
         assertEquals("remote-poetry", remote.books["b1"]?.genreId)
         assertNull(remote.genres["local-poetry"])
@@ -367,7 +370,10 @@ class SyncEngineTest {
 
         engine.sync()
 
-        assertNull(db.syncDao().getGenre("local-poetry"))
+        val merged = requireNotNull(db.syncDao().getGenre("local-poetry"))
+        assertEquals("Poetry (local-poetry)", merged.name)
+        assertNotNull(merged.deletedAt)
+        assertTrue(merged.dirty)
         assertEquals("remote-poetry", localBook("b1").genreId)
     }
 

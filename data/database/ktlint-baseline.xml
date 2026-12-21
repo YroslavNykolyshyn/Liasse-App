@@ -40,7 +40,7 @@
         <error line="6" column="24" source="standard:class-signature" />
     </file>
     <file name="src/main/java/com/liasse/mobile/database/genre/BookGenreEntity.kt">
-        <error line="22" column="1" source="standard:final-newline" />
+        <error line="23" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/database/session/ReadingSessionDao.kt">
         <error line="21" column="12" source="standard:wrapping" />
@@ -64,7 +64,7 @@
         <error line="61" column="12" source="standard:trailing-comma-on-call-site" />
         <error line="69" column="12" source="standard:trailing-comma-on-call-site" />
         <error line="111" column="8" source="standard:trailing-comma-on-call-site" />
-        <error line="131" column="8" source="standard:trailing-comma-on-call-site" />
+        <error line="130" column="8" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/liasse/mobile/database/sync/SyncMetaEntity.kt">
         <error line="8" column="5" source="standard:class-signature" />
