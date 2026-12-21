@@ -6,7 +6,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalProvidableLocaleList
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.intl.LocaleList
 import java.util.Locale
 
 private val AppLanguage: String = Locale.ENGLISH.language
@@ -33,6 +35,7 @@ fun ProvideAppLocale(content: @Composable () -> Unit) {
             LocalConfiguration provides localizedContext.resources.configuration,
             LocalContext provides localizedContext,
             LocalResources provides localizedContext.resources,
+            LocalProvidableLocaleList provides LocaleList(locale.toLanguageTag()),
             content = content,
         )
     }
