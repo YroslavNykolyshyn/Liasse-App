@@ -3,6 +3,7 @@ package com.liasse.mobile.sync
 import androidx.room.withTransaction
 import com.liasse.mobile.api.cloud.sync.RemoteBook
 import com.liasse.mobile.api.cloud.sync.RemoteGenre
+import com.liasse.mobile.api.cloud.sync.RemoteNotAllowedException
 import com.liasse.mobile.api.cloud.sync.RemoteReadingSession
 import com.liasse.mobile.api.cloud.sync.RemoteRejectedException
 import com.liasse.mobile.api.cloud.sync.RemoteSyncDataSource
@@ -35,6 +36,7 @@ import javax.inject.Singleton
 sealed interface SyncResult {
     data object NotSignedIn : SyncResult
     data object OtherAccountData : SyncResult
+    data object NotAllowed : SyncResult
     data class Synced(val rejectedRows: Int) : SyncResult
 }
 
@@ -85,6 +87,9 @@ class SyncEngine @Inject constructor(
             log.end(SyncFlow.Refresh, "all tables")
             syncDao.putMeta(SyncMetaEntity(SyncMetaKeys.LAST_SYNCED_AT, clock.millis().toString()))
             SyncResult.Synced(rejected)
+        } catch (e: RemoteNotAllowedException) {
+            log.warn(SyncFlow.Upload, "STOP the server does not allow this account to sync", e)
+            SyncResult.NotAllowed
         } finally {
             _isSyncing.value = false
         }

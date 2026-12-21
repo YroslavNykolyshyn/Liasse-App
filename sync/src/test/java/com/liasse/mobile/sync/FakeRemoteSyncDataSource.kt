@@ -2,6 +2,7 @@ package com.liasse.mobile.sync
 
 import com.liasse.mobile.api.cloud.sync.RemoteBook
 import com.liasse.mobile.api.cloud.sync.RemoteGenre
+import com.liasse.mobile.api.cloud.sync.RemoteNotAllowedException
 import com.liasse.mobile.api.cloud.sync.RemoteReadingSession
 import com.liasse.mobile.api.cloud.sync.RemoteRejectedException
 import com.liasse.mobile.api.cloud.sync.RemoteSyncDataSource
@@ -20,6 +21,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     val pushedBookIds = mutableListOf<String>()
     var coverLimitBytes = Int.MAX_VALUE
     var offline = false
+    var notAllowed = false
     var beforeBookUpsert: suspend () -> Unit = {}
 
     private var clock = Instant.parse("2027-01-01T00:00:00Z")
@@ -34,7 +36,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     }
 
     override suspend fun upsertGenres(rows: List<RemoteGenre>): Set<String> {
-        failIfOffline()
+        failIfUnreachable()
         val stamp = nextTimestamp()
         for (row in rows) {
             val clash = genres.values.any {
@@ -46,7 +48,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     }
 
     override suspend fun upsertBooks(rows: List<RemoteBook>): Set<String> {
-        failIfOffline()
+        failIfUnreachable()
         beforeBookUpsert()
         rows.mapTo(pushedBookIds) { it.id }
         if (rows.any { it.id in rejectedBookIds }) throw rejected("23514")
@@ -55,7 +57,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     }
 
     override suspend fun upsertSessions(rows: List<RemoteReadingSession>): Set<String> {
-        failIfOffline()
+        failIfUnreachable()
         val after = sessions + rows.associateBy { it.id }
         if (after.values.count { it.endedAt == null && it.deletedAt == null } > 1) throw rejected("23505")
         val stamp = nextTimestamp()
@@ -65,17 +67,17 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     }
 
     override suspend fun genresChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteGenre> {
-        failIfOffline()
+        failIfUnreachable()
         return changedSince(genres.values, cursor, limit, RemoteGenre::updatedAt, RemoteGenre::id)
     }
 
     override suspend fun booksChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteBook> {
-        failIfOffline()
+        failIfUnreachable()
         return changedSince(books.values, cursor, limit, RemoteBook::updatedAt, RemoteBook::id)
     }
 
     override suspend fun sessionsChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteReadingSession> {
-        failIfOffline()
+        failIfUnreachable()
         return changedSince(
             sessions.values, cursor, limit,
             RemoteReadingSession::updatedAt, RemoteReadingSession::id,
@@ -94,23 +96,23 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     val covers = mutableMapOf<String, ByteArray>()
 
     override suspend fun uploadCover(objectPath: String, bytes: ByteArray) {
-        failIfOffline()
+        failIfUnreachable()
         if (bytes.size > coverLimitBytes) throw rejected("413")
         covers[objectPath] = bytes
     }
 
     override suspend fun downloadCover(objectPath: String): ByteArray {
-        failIfOffline()
+        failIfUnreachable()
         return covers.getValue(objectPath)
     }
 
     override suspend fun listCovers(folder: String): List<String> {
-        failIfOffline()
+        failIfUnreachable()
         return covers.keys.filter { it.startsWith("$folder/") }
     }
 
     override suspend fun deleteCovers(objectPaths: List<String>) {
-        failIfOffline()
+        failIfUnreachable()
         objectPaths.forEach(covers::remove)
     }
 
@@ -147,8 +149,9 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
         }
         .take(limit)
 
-    private fun failIfOffline() {
+    private fun failIfUnreachable() {
         if (offline) throw java.io.IOException("offline")
+        if (notAllowed) throw RemoteNotAllowedException("JWT expired", RuntimeException())
     }
 
     private fun rejected(code: String) = RemoteRejectedException(code, "rejected $code", RuntimeException())

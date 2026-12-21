@@ -49,7 +49,7 @@ class SupabaseSyncDataSource @Inject constructor(
     override suspend fun sessionsByIds(ids: Collection<String>): List<RemoteReadingSession> =
         byIds(SESSIONS, ids)
 
-    override suspend fun findGenreByName(name: String): RemoteGenre? =
+    override suspend fun findGenreByName(name: String): RemoteGenre? = postgrest(rejectsRows = false) {
         client.get().from(GENRES).select {
             filter {
                 eq("name", name)
@@ -57,13 +57,14 @@ class SupabaseSyncDataSource @Inject constructor(
             }
             limit(1)
         }.decodeSingleOrNull()
+    }
 
     override suspend fun uploadCover(objectPath: String, bytes: ByteArray) {
-        rejectingRefusedObjects { covers().upload(objectPath, bytes) { upsert = true } }
+        objectStorage { covers().upload(objectPath, bytes) { upsert = true } }
     }
 
     override suspend fun downloadCover(objectPath: String): ByteArray =
-        rejectingRefusedObjects { covers().downloadAuthenticated(objectPath) }
+        objectStorage { covers().downloadAuthenticated(objectPath) }
 
     override suspend fun listCovers(folder: String): List<String> =
         covers().list(folder).filter { it.id != null }.map { "$folder/${it.name}" }
@@ -74,22 +75,22 @@ class SupabaseSyncDataSource @Inject constructor(
 
     private suspend inline fun <reified T : Any> upsert(table: String, rows: List<T>): Set<String> {
         if (rows.isEmpty()) return emptySet()
-        return try {
+        return postgrest(rejectsRows = true) {
             client.get().from(table).upsert(rows) {
                 onConflict = "user_id,id"
                 defaultToNull = false
                 select(Columns.list("id"))
             }.decodeList<RowId>().mapTo(mutableSetOf()) { it.id }
-        } catch (e: PostgrestRestException) {
-            throw RemoteRejectedException(e.code, e.message, e)
         }
     }
 
     private suspend inline fun <reified T : Any> byIds(table: String, ids: Collection<String>): List<T> {
         if (ids.isEmpty()) return emptyList()
-        return client.get().from(table).select {
-            filter { isIn("id", ids.toList()) }
-        }.decodeList()
+        return postgrest(rejectsRows = false) {
+            client.get().from(table).select {
+                filter { isIn("id", ids.toList()) }
+            }.decodeList()
+        }
     }
 
     @Serializable
@@ -99,7 +100,7 @@ class SupabaseSyncDataSource @Inject constructor(
         table: String,
         cursor: SyncCursor?,
         limit: Int,
-    ): List<T> =
+    ): List<T> = postgrest(rejectsRows = false) {
         client.get().from(table).select {
             if (cursor != null) filter {
                 or {
@@ -114,14 +115,37 @@ class SupabaseSyncDataSource @Inject constructor(
             order("id", Order.ASCENDING)
             limit(limit.toLong())
         }.decodeList()
+    }
 
     private fun covers() = client.get().storage.from(COVERS_BUCKET)
 
-    private inline fun <T> rejectingRefusedObjects(block: () -> T): T = try {
+    private inline fun <T> objectStorage(block: () -> T): T = try {
         block()
     } catch (e: RestException) {
-        if (!isRefusedObjectStatus(e.statusCode)) throw e
-        throw RemoteRejectedException((e as? StorageRestException)?.code ?: e.statusCode.toString(), e.message, e)
+        when (storageErrorKind(e.statusCode)) {
+            RemoteErrorKind.NotAllowed -> throw RemoteNotAllowedException(e.message, e)
+
+            RemoteErrorKind.RowRejected -> throw RemoteRejectedException(
+                (e as? StorageRestException)?.code ?: e.statusCode.toString(),
+                e.message,
+                e,
+            )
+
+            RemoteErrorKind.Temporary -> throw e
+        }
+    }
+
+    private inline fun <T> postgrest(rejectsRows: Boolean, block: () -> T): T = try {
+        block()
+    } catch (e: PostgrestRestException) {
+        when (postgrestErrorKind(e.code, e.statusCode)) {
+            RemoteErrorKind.NotAllowed -> throw RemoteNotAllowedException(e.message, e)
+
+            RemoteErrorKind.RowRejected ->
+                if (rejectsRows) throw RemoteRejectedException(e.code, e.message, e) else throw e
+
+            RemoteErrorKind.Temporary -> throw e
+        }
     }
 
     private companion object {

@@ -440,6 +440,49 @@ class SyncEngineTest {
     }
 
     @Test
+    fun push_notAllowed_stopsTheSyncWithoutMarkingRows() = runBlocking {
+        dao.insertBookEnsuringGenre(book("b1"), genre("poetry", "Poetry"), now = 100)
+        remote.notAllowed = true
+
+        val result = engine.sync()
+
+        assertEquals(SyncResult.NotAllowed, result)
+        assertEquals(emptyList<String>(), remote.pushedBookIds)
+        val local = localBook("b1")
+        assertTrue(local.dirty)
+        assertEquals(0, local.syncAttempts)
+        assertNull(local.syncError)
+        assertNull(local.nextSyncAt)
+        assertNull(db.syncDao().getMeta("last_synced_at"))
+    }
+
+    @Test
+    fun pull_notAllowed_stopsTheSync() = runBlocking {
+        engine.sync()
+        remote.notAllowed = true
+
+        assertEquals(SyncResult.NotAllowed, engine.sync())
+    }
+
+    @Test
+    fun push_serverOutage_failsTheSyncWithoutMarkingRows() = runBlocking {
+        dao.saveBook(book("b1"), now = 100)
+        remote.offline = true
+
+        val failure = runCatching { engine.sync() }.exceptionOrNull()
+
+        assertTrue(failure is java.io.IOException)
+        assertEquals(0, localBook("b1").syncAttempts)
+        assertNull(localBook("b1").nextSyncAt)
+
+        remote.offline = false
+        engine.sync()
+
+        assertFalse(localBook("b1").dirty)
+        assertNotNull(remote.books["b1"])
+    }
+
+    @Test
     fun push_coverAlreadyUploaded_isNotUploadedAgain() = runBlocking {
         dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
         engine.sync()
