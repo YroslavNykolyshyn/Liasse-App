@@ -149,8 +149,10 @@ Done when: case-only duplicates converge to one genre on every device.
 
 - `removeStaleCovers`: delete only objects older than the one being kept (the storage list
   returns creation times), so a cover uploaded by another device at the same moment survives.
-- `downloadCovers`: after several failed downloads of a missing object, clear the book's
-  `coverObjectPath` locally instead of retrying on every sync.
+- `downloadCovers`: after three refused downloads of a missing object, stop downloading it
+  (`book.coverDownloadFailures`) instead of retrying on every sync. The book keeps its
+  `coverObjectPath`, so a pull does not bring the same path back and restart the retries; a new
+  path from the server resets the count. Network errors are not counted.
 
 ### Step 9 (P3) — Show sync problems
 

@@ -711,6 +711,46 @@ class SyncEngineTest {
     }
 
     @Test
+    fun push_coverUploadedByAnotherDeviceMeanwhile_isNotRemoved() = runBlocking {
+        dao.saveBook(book("b1").copy(coverPath = coverFile("old".toByteArray())), now = 100)
+        engine.sync()
+        val oldObject = requireNotNull(localBook("b1").coverObjectPath)
+        remote.afterCoverUpload = { uploaded ->
+            remote.covers["user-a/b1/other-device.jpg"] = "other".toByteArray()
+            remote.coverCreatedAt["user-a/b1/other-device.jpg"] = remote.coverCreatedAt.getValue(uploaded) + 1
+        }
+
+        dao.saveBook(localBook("b1").copy(coverPath = coverFile("new".toByteArray())), now = 200)
+        engine.sync()
+
+        val newObject = requireNotNull(localBook("b1").coverObjectPath)
+        assertEquals(setOf(newObject, "user-a/b1/other-device.jpg"), remote.covers.keys)
+        assertFalse(oldObject in remote.covers)
+    }
+
+    @Test
+    fun pull_coverMissingOnServer_isNotDownloadedAgainAfterThreeRefusals() = runBlocking {
+        remote.books["b1"] = remoteBook("b1", coverObjectPath = "user-a/b1/missing.jpg")
+
+        repeat(4) { engine.sync() }
+
+        assertEquals(List(3) { "user-a/b1/missing.jpg" }, remote.downloadedCovers)
+        assertNull(localBook("b1").coverPath)
+    }
+
+    @Test
+    fun pull_newCoverAfterRefusedDownloads_isDownloaded() = runBlocking {
+        remote.books["b1"] = remoteBook("b1", coverObjectPath = "user-a/b1/missing.jpg")
+        repeat(3) { engine.sync() }
+
+        remote.covers["user-a/b1/new.jpg"] = "new".toByteArray()
+        remote.books["b1"] = remoteBook("b1", clientUpdatedAt = 20, coverObjectPath = "user-a/b1/new.jpg")
+        engine.sync()
+
+        assertEquals("new", storedCover(requireNotNull(localBook("b1").coverPath)).readText())
+    }
+
+    @Test
     fun push_deletedBook_removesOrphanedRemoteCovers() = runBlocking {
         dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
         engine.sync()

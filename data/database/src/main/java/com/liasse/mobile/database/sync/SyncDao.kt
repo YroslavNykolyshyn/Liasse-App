@@ -51,8 +51,22 @@ interface SyncDao {
     @Query("SELECT * FROM book WHERE coverPath IS NOT NULL AND coverObjectPath IS NULL AND deletedAt IS NULL")
     suspend fun booksWithCoverToUpload(): List<BookEntity>
 
-    @Query("SELECT * FROM book WHERE coverObjectPath IS NOT NULL AND coverPath IS NULL AND deletedAt IS NULL")
-    suspend fun booksWithCoverToDownload(): List<BookEntity>
+    @Query(
+        """
+        SELECT * FROM book
+        WHERE coverObjectPath IS NOT NULL AND coverPath IS NULL AND deletedAt IS NULL
+          AND coverDownloadFailures < :maxFailures
+        """,
+    )
+    suspend fun booksWithCoverToDownload(maxFailures: Int): List<BookEntity>
+
+    @Query(
+        """
+        UPDATE book SET coverDownloadFailures = coverDownloadFailures + 1
+        WHERE id = :id AND coverObjectPath = :objectPath
+        """,
+    )
+    suspend fun markCoverDownloadFailed(id: String, objectPath: String)
 
     @Query(
         """

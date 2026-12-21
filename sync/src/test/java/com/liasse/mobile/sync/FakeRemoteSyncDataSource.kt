@@ -1,6 +1,7 @@
 package com.liasse.mobile.sync
 
 import com.liasse.mobile.api.cloud.sync.RemoteBook
+import com.liasse.mobile.api.cloud.sync.RemoteCover
 import com.liasse.mobile.api.cloud.sync.RemoteGenre
 import com.liasse.mobile.api.cloud.sync.RemoteNotAllowedException
 import com.liasse.mobile.api.cloud.sync.RemoteReadingSession
@@ -110,21 +111,27 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
         genres.values.firstOrNull { it.name.equals(name, ignoreCase = true) && it.deletedAt == null }
 
     val covers = mutableMapOf<String, ByteArray>()
+    val coverCreatedAt = mutableMapOf<String, Long>()
+    val downloadedCovers = mutableListOf<String>()
+    var afterCoverUpload: (String) -> Unit = {}
 
     override suspend fun uploadCover(objectPath: String, bytes: ByteArray) {
         failIfUnreachable()
         if (bytes.size > coverLimitBytes) throw rejected("413")
         covers[objectPath] = bytes
+        coverCreatedAt[objectPath] = Instant.parse(nextTimestamp()).toEpochMilli()
+        afterCoverUpload(objectPath)
     }
 
     override suspend fun downloadCover(objectPath: String): ByteArray {
         failIfUnreachable()
-        return covers.getValue(objectPath)
+        downloadedCovers += objectPath
+        return covers[objectPath] ?: throw rejected("404")
     }
 
-    override suspend fun listCovers(folder: String): List<String> {
+    override suspend fun listCovers(folder: String): List<RemoteCover> {
         failIfUnreachable()
-        return covers.keys.filter { it.startsWith("$folder/") }
+        return covers.keys.filter { it.startsWith("$folder/") }.map { RemoteCover(it, coverCreatedAt[it]) }
     }
 
     override suspend fun deleteCovers(objectPaths: List<String>) {

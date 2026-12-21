@@ -2,6 +2,8 @@ package com.liasse.mobile.api.cloud.sync
 
 data class SyncCursor(val updatedAt: String, val afterId: String = "")
 
+data class RemoteCover(val objectPath: String, val createdAt: Long?)
+
 interface RemoteSyncDataSource {
     val isAvailable: Boolean
 
@@ -31,7 +33,7 @@ interface RemoteSyncDataSource {
 
     suspend fun downloadCover(objectPath: String): ByteArray
 
-    suspend fun listCovers(folder: String): List<String>
+    suspend fun listCovers(folder: String): List<RemoteCover>
 
     suspend fun deleteCovers(objectPaths: List<String>)
 }
