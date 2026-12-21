@@ -10,6 +10,10 @@ typealias EntryProviderInstaller = EntryProviderScope<NavKey>.() -> Unit
 interface INavigation {
     val mainBackStack: List<NavKey>
 
+    val isLocked: Boolean
+
+    fun setLocked(locked: Boolean)
+
     fun goTo(destination: NavKey)
 
     fun replace(destination: NavKey)

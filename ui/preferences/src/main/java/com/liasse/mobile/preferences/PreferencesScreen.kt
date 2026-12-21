@@ -1,5 +1,6 @@
 package com.liasse.mobile.preferences
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -477,6 +478,14 @@ private fun ProfileCard(
             )
         }
 
+        account.failedTask?.let { task ->
+            AccountTaskFailedDialog(
+                message = task.errorMessage,
+                onRetry = { onAction(PreferencesUIAction.OnFailedTaskRetry) },
+                onDismiss = { onAction(PreferencesUIAction.OnFailedTaskDismissed) },
+            )
+        }
+
         account.errorMessage?.let { message ->
             Text(
                 text = stringResource(message),
@@ -588,6 +597,29 @@ private fun DeleteAccountDialog(
         },
     )
 }
+
+@Composable
+private fun AccountTaskFailedDialog(@StringRes message: Int, onRetry: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.account_error_title)) },
+        text = { Text(stringResource(message)) },
+        confirmButton = {
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.account_try_again)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_cancel)) }
+        },
+    )
+}
+
+private val AccountTask.errorMessage: Int
+    get() = when (this) {
+        AccountTask.SignIn -> R.string.account_error_sign_in
+        AccountTask.SignOut, AccountTask.SignOutDiscardingChanges -> R.string.account_error_sign_out
+        AccountTask.DeleteAccount -> R.string.account_error_delete
+        AccountTask.ReplaceLocalData -> R.string.account_error_replace_local_data
+    }
 
 @Composable
 private fun ReplaceLocalDataDialog(

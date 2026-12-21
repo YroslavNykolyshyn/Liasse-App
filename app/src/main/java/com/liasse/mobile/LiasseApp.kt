@@ -1,5 +1,7 @@
 package com.liasse.mobile
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
@@ -12,6 +14,7 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.liasse.mobile.nav3.NavigationLockOverlay
 import com.liasse.mobile.nav3.bottom_nav.BottomBarItem
 import com.liasse.mobile.nav3.bottom_nav.BottomBarNavigation
 import com.liasse.mobile.core.navigation.EntryProviderInstaller
@@ -29,33 +32,36 @@ fun LiasseApp(
 
     val showBottomBar = currentKey in BottomBarItem.bottomBarKeys
     CompositionLocalProvider(LocalBottomBarInsets provides bottomBarInsets) {
-        Scaffold(
-            floatingActionButton = {
-                if (showBottomBar) {
-                    BottomBarNavigation(
-                        selectedDestination = currentKey,
-                        onDestinationClick = navigation::switchTab,
-                    )
-                }
-            },
-            floatingActionButtonPosition = FabPosition.Center,
-        ) { innerPadding ->
-            NavDisplay(
-                backStack = navigation.mainBackStack,
-                onBack = dropUnlessResumed {
-                    navigation.goBack()
-                },
-                modifier = Modifier.padding(innerPadding),
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-                entryProvider = entryProvider {
-                    entryProviderInstallers.forEach { installer ->
-                        installer()
+        Box(Modifier.fillMaxSize()) {
+            Scaffold(
+                floatingActionButton = {
+                    if (showBottomBar) {
+                        BottomBarNavigation(
+                            selectedDestination = currentKey,
+                            onDestinationClick = navigation::switchTab,
+                        )
                     }
                 },
-            )
+                floatingActionButtonPosition = FabPosition.Center,
+            ) { innerPadding ->
+                NavDisplay(
+                    backStack = navigation.mainBackStack,
+                    onBack = dropUnlessResumed {
+                        navigation.goBack()
+                    },
+                    modifier = Modifier.padding(innerPadding),
+                    entryDecorators = listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator(),
+                    ),
+                    entryProvider = entryProvider {
+                        entryProviderInstallers.forEach { installer ->
+                            installer()
+                        }
+                    },
+                )
+            }
+            NavigationLockOverlay(locked = navigation.isLocked)
         }
     }
 }
