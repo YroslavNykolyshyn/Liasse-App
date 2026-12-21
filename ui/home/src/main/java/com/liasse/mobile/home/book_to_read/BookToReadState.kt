@@ -12,7 +12,8 @@ data class BookToReadState(
     val validationErrors: Set<BookValidationError> = emptySet(),
     val isGenreSheetVisible: Boolean = false,
     val isCoverTooLarge: Boolean = false,
-    )
+    val isOfflineDialogVisible: Boolean = false,
+)
 
 data class BookToReadItem(
     val coverPath: String? = "",

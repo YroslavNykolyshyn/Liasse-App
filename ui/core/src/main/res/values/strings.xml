@@ -11,6 +11,12 @@
     <!-- Scan ISBN -->
     <string name="scan_isbn_title">Scan ISBN barcode</string>
     <string name="scan_isbn_description">Fill in the book details from its barcode</string>
+    <string name="scan_isbn_offline_message">Turn on Wi-Fi or mobile data to look up books by ISBN.</string>
+
+    <!-- Offline -->
+    <string name="offline_title">You\'re offline</string>
+    <string name="offline_open_settings">Open settings</string>
+    <string name="offline_not_now">Not now</string>
 
     <!-- Book cover -->
     <string name="book_cover_description">Book cover</string>
