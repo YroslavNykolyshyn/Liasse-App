@@ -360,7 +360,7 @@ private fun BookInProgressItem(
                     style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Serif),
                     color = colors.textPrimary,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
 
