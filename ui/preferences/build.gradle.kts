@@ -44,8 +44,5 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
-    testImplementation(libs.mockk)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(project(":sharedapp"))
     androidTestImplementation(libs.androidx.junit)
 }

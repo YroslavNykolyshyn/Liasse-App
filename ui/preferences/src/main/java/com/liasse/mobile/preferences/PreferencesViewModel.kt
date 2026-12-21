@@ -1,14 +1,12 @@
 package com.liasse.mobile.preferences
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.BookFlight
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.model.image.ProfilePhotoStorage
-import com.liasse.mobile.model.repository.auth.AccountProgress
-import com.liasse.mobile.model.repository.auth.AccountTaskError
-import com.liasse.mobile.model.repository.auth.IAccountActions
 import com.liasse.mobile.model.repository.auth.IAuthRepository
 import com.liasse.mobile.model.repository.settings.AppSettings
 import com.liasse.mobile.model.repository.settings.ISettingsRepository
@@ -31,7 +29,6 @@ class SettingsViewModel @Inject constructor(
     private val navigation: INavigation,
     private val authRepository: IAuthRepository,
     private val syncController: ISyncController,
-    private val accountActions: IAccountActions,
     private val profilePhotoStorage: ProfilePhotoStorage,
 ) : ViewModel() {
 
@@ -45,9 +42,8 @@ class SettingsViewModel @Inject constructor(
             authRepository.authState,
             accountProgress,
             syncController.status,
-            accountActions.progress,
-        ) { settings, auth, screen, sync, task ->
-            settings.toUiState().copy(account = screen.withTask(task).copy(auth = auth, sync = sync))
+        ) { settings, auth, progress, sync ->
+            settings.toUiState().copy(account = progress.copy(auth = auth, sync = sync))
         }
         .stateIn(
             scope = viewModelScope,
@@ -63,13 +59,10 @@ class SettingsViewModel @Inject constructor(
 
             PreferencesUIAction.OnEasterEggFound -> navigation.goTo(BookFlight)
 
-            PreferencesUIAction.OnGoogleSignInClick -> {
-                accountActions.clearError()
+            PreferencesUIAction.OnGoogleSignInClick ->
                 accountProgress.update { it.copy(isBusy = true, errorMessage = null) }
-            }
-            is PreferencesUIAction.OnGoogleTokenReceived -> {
-                accountProgress.update { it.copy(isBusy = false) }
-                accountActions.signInWithGoogle(action.idToken, action.rawNonce)
+            is PreferencesUIAction.OnGoogleTokenReceived -> runAccountTask {
+                authRepository.signInWithGoogle(action.idToken, action.rawNonce)
             }
             PreferencesUIAction.OnGoogleSignInCancelled ->
                 accountProgress.update { it.copy(isBusy = false) }
@@ -81,25 +74,39 @@ class SettingsViewModel @Inject constructor(
                 accountProgress.update { it.copy(isDeleteDialogVisible = false) }
             PreferencesUIAction.OnDeleteAccountConfirmed -> {
                 accountProgress.update { it.copy(isDeleteDialogVisible = false) }
-                accountActions.deleteAccount()
+                runAccountTask(R.string.account_error_delete) {
+                    authRepository.deleteAccount()
+                    clearLocalAccountData()
+                }
             }
             PreferencesUIAction.OnSignOutClick ->
                 accountProgress.update { it.copy(isSignOutDialogVisible = true) }
             PreferencesUIAction.OnSignOutConfirmed -> {
                 accountProgress.update { it.copy(isSignOutDialogVisible = false) }
-                accountActions.signOut()
+                runAccountTask {
+                    val unsynced = syncController.syncBeforeSignOut()
+                    if (unsynced > 0) {
+                        accountProgress.update { it.copy(unsyncedChanges = unsynced) }
+                    } else {
+                        signOutAndClear()
+                    }
+                }
             }
             PreferencesUIAction.OnSignOutDismissed ->
                 accountProgress.update { it.copy(isSignOutDialogVisible = false) }
-            PreferencesUIAction.OnUnsyncedSignOutConfirmed -> accountActions.signOutDiscardingUnsyncedChanges()
-            PreferencesUIAction.OnUnsyncedSignOutDismissed -> accountActions.keepUnsyncedChanges()
+            PreferencesUIAction.OnUnsyncedSignOutConfirmed -> {
+                accountProgress.update { it.copy(unsyncedChanges = null) }
+                runAccountTask { signOutAndClear() }
+            }
+            PreferencesUIAction.OnUnsyncedSignOutDismissed ->
+                accountProgress.update { it.copy(unsyncedChanges = null) }
             PreferencesUIAction.OnReplaceLocalDataClick ->
                 accountProgress.update { it.copy(isReplaceDialogVisible = true) }
             PreferencesUIAction.OnReplaceLocalDataDismissed ->
                 accountProgress.update { it.copy(isReplaceDialogVisible = false) }
             PreferencesUIAction.OnReplaceLocalDataConfirmed -> {
                 accountProgress.update { it.copy(isReplaceDialogVisible = false) }
-                accountActions.replaceLocalData()
+                runAccountTask { syncController.replaceLocalData() }
             }
             PreferencesUIAction.OnEditAvatarClick -> Unit
             is PreferencesUIAction.OnProfilePhotoPicked -> save {
@@ -126,17 +133,32 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun AccountUiState.withTask(task: AccountProgress) = copy(
-        isBusy = isBusy || task.isBusy,
-        unsyncedChanges = task.unsyncedChanges,
-        errorMessage = errorMessage ?: task.error?.message,
-    )
+    private suspend fun signOutAndClear() {
+        authRepository.signOut()
+        clearLocalAccountData()
+    }
 
-    private val AccountTaskError.message: Int
-        get() = when (this) {
-            AccountTaskError.SignIn -> R.string.account_error_sign_in
-            AccountTaskError.DeleteAccount -> R.string.account_error_delete
+    private suspend fun clearLocalAccountData() {
+        syncController.clearLocalData()
+        repository.setProfilePhotoPath(null)
+        profilePhotoStorage.deleteAll()
+    }
+
+    private fun runAccountTask(@StringRes errorMessage: Int = R.string.account_error_sign_in, block: suspend () -> Unit) {
+        accountProgress.update { it.copy(isBusy = true, errorMessage = null) }
+        viewModelScope.launch {
+            var error: Int? = null
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Account request failed", e)
+                error = errorMessage
+            }
+            accountProgress.update { it.copy(isBusy = false, errorMessage = error) }
         }
+    }
 
     private fun AppSettings.toUiState() = PreferencesUiState(
         themeMode = themeMode,
