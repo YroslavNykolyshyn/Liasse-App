@@ -34,6 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
@@ -48,6 +50,7 @@ import com.liasse.mobile.core.widgets.GenreTile
 import com.liasse.mobile.core.widgets.SwipeItemType
 import com.liasse.mobile.core.widgets.SwipeableBookItem
 import com.liasse.mobile.home.BookToReadUIItem
+import com.liasse.mobile.home.R
 import com.liasse.mobile.model.BookGenres
 import com.liasse.mobile.model.RecommendedBook
 
@@ -57,7 +60,7 @@ fun BookToReadListScreen(
     onAction: (BookToReadListUIAction) -> Unit,
 ) {
     Scaffold(topBar = {
-        AppTopBar(title = "Your to read shelf", onAction = {
+        AppTopBar(title = stringResource(R.string.to_read_list_title), onAction = {
             onAction(BookToReadListUIAction.OnBackClicked)
         })
     }) { innerPadding ->
@@ -95,7 +98,7 @@ fun BookToReadListScreen(
                 ) {
                     AppActionButton(
                         modifier = Modifier.weight(1f),
-                        text = "Add a book",
+                        text = stringResource(R.string.home_add_book),
                         icon = Icons.Default.Add,
                         onClick = {
                             onAction(BookToReadListUIAction.OnAddBookToRead)
@@ -105,7 +108,7 @@ fun BookToReadListScreen(
 
                     AppActionButton(
                         modifier = Modifier.weight(1f),
-                        text = "Find next read",
+                        text = stringResource(R.string.to_read_list_find),
                         onClick = {
                             onAction(BookToReadListUIAction.OnAddRecommendationBook)
                         },
@@ -122,7 +125,7 @@ fun BookToReadListScreen(
         }
         if (uiState.isOfflineDialogVisible) {
             AppOfflineDialog(
-                message = "Turn on Wi-Fi or mobile data to get book recommendations.",
+                message = stringResource(R.string.recommendations_offline_message),
                 onDismiss = { onAction(BookToReadListUIAction.OnDismissOfflineDialog) },
             )
         }
@@ -159,13 +162,17 @@ fun RecommendationSheet(
         ) {
             item {
                 Text(
-                    text = "What do you feel like reading?",
+                    text = stringResource(R.string.recommendations_title),
                     style = MaterialTheme.typography.headlineSmall.copy(fontFamily = DMSerifDisplay),
                 )
             }
             item {
                 Text(
-                    text = "Pick up to $MAX_GENRES genres · ${bookToReadState.selectedGenres.size}/$MAX_GENRES",
+                    text = stringResource(
+                        R.string.recommendations_genre_limit,
+                        MAX_GENRES,
+                        bookToReadState.selectedGenres.size,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -187,7 +194,7 @@ fun RecommendationSheet(
                     }
                     if (!bookToReadState.isAddingCustomGenre) {
                         GenreTile(
-                            label = "Add new genre",
+                            label = stringResource(R.string.recommendations_add_genre),
                             selected = false,
                             enabled = canAddMore,
                             outlined = true,
@@ -218,7 +225,7 @@ fun RecommendationSheet(
                             bookToReadState.selectedGenres.isNotEmpty() ||
                                 bookToReadState.customGenreInput.isNotBlank()
                         ),
-                ) { Text("Find books") }
+                ) { Text(stringResource(R.string.recommendations_search)) }
             }
 
             if (bookToReadState.isSaving) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
@@ -235,10 +242,10 @@ fun RecommendationSheet(
                     }
                 }
 
-                error != null -> item { Text(error, color = MaterialTheme.colorScheme.error) }
+                error != null -> item { Text(stringResource(error), color = MaterialTheme.colorScheme.error) }
 
                 bookToReadState.hasSearched && state.books.isEmpty() -> item {
-                    Text("No books found. Try different or broader genres.")
+                    Text(stringResource(R.string.recommendations_empty))
                 }
 
                 else -> items(state.recommendation.books, key = { it.id }) { book ->
@@ -282,7 +289,11 @@ private fun RecommendedBookRow(
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppTheme.colors.secondary,
             )
-            Text("${book.pageCount} pages", style = MaterialTheme.typography.labelMedium)
+            val pages = book.pageCount.toInt()
+            Text(
+                text = pluralStringResource(R.plurals.book_pages, pages, pages),
+                style = MaterialTheme.typography.labelMedium,
+            )
         }
     }
 }

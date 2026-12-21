@@ -31,9 +31,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme.colors
 import kotlin.math.roundToInt
 
@@ -190,12 +192,12 @@ private fun SwipeActionButton(
 
     val contentDescription = when (type) {
         SwipeItemType.Favorite -> {
-            if (isFavorite) "Unpin book" else "Pin book"
+            stringResource(if (isFavorite) R.string.unpin_book else R.string.pin_book)
         }
 
-        SwipeItemType.Delete -> "Delete book"
+        SwipeItemType.Delete -> stringResource(R.string.delete_book)
 
-        SwipeItemType.Move -> "Move book to shelf"
+        SwipeItemType.Move -> stringResource(R.string.move_book_to_shelf)
     }
 
     Surface(

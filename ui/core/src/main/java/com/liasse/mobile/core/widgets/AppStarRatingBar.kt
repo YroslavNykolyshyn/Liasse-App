@@ -91,7 +91,7 @@ fun AppStarRatingBar(
             }
 
             Text(
-                text = "${rating.toInt()}/$maxRating",
+                text = stringResource(R.string.rating_value, rating.toInt(), maxRating),
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppTheme.colors.primary,
             )

@@ -112,20 +112,20 @@ fun PreferencesScreen(
         )
         SettingsNavItem(
             icon = Icons.Outlined.ChatBubbleOutline,
-            title = "Contact",
-            description = "Send feedback or report an issue.",
+            title = stringResource(R.string.preferences_contact),
+            description = stringResource(R.string.preferences_contact_description),
             onClick = { onAction(PreferencesUIAction.OnContactClick) },
         )
         SettingsNavItem(
             icon = Icons.Outlined.Shield,
-            title = "Privacy Policy",
-            description = "Learn how your data is handled.",
+            title = stringResource(R.string.preferences_privacy),
+            description = stringResource(R.string.preferences_privacy_description),
             onClick = { onAction(PreferencesUIAction.OnPrivacyPolicyClick) },
         )
         SettingsNavItem(
             icon = Icons.Outlined.Info,
-            title = "Terms of Use",
-            description = "Please review the terms of use.",
+            title = stringResource(R.string.preferences_terms),
+            description = stringResource(R.string.preferences_terms_description),
             onClick = { onAction(PreferencesUIAction.OnAboutClick) },
         )
         if (uiState.account.auth is AuthState.SignedIn) {
@@ -241,6 +241,7 @@ private fun AppearanceCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = AppTheme.colors
+    val expandedState = stringResource(if (expanded) R.string.state_expanded else R.string.state_collapsed)
     val headerColor by animateColorAsState(
         targetValue = colors.surfaceVariant,
         label = "appearanceHeaderColor",
@@ -261,7 +262,7 @@ private fun AppearanceCard(
                 .fillMaxWidth()
                 .background(headerColor)
                 .clickable(onClick = onToggle)
-                .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+                .semantics { stateDescription = expandedState }
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -273,13 +274,13 @@ private fun AppearanceCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = "Appearance",
+                    text = stringResource(R.string.preferences_appearance),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "Customize the look and feel.",
+                    text = stringResource(R.string.preferences_appearance_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary,
                 )
@@ -330,6 +331,7 @@ private fun ProfileAvatar(
     onEditClick: () -> Unit,
 ) {
     val colors = AppTheme.colors
+    val changePhotoDescription = stringResource(R.string.change_photo)
 
     Box(modifier = Modifier.size(104.dp)) {
         Box(
@@ -374,7 +376,7 @@ private fun ProfileAvatar(
                 .background(colors.surface)
                 .border(1.dp, colors.textSecondary.copy(alpha = 0.3f), CircleShape)
                 .clickable(onClick = onEditClick)
-                .semantics { contentDescription = "Change photo" },
+                .semantics { contentDescription = changePhotoDescription },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -667,7 +669,7 @@ private fun ThemeSection(
     onSelect: (ThemeMode) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionTitle("Theme")
+        SectionTitle(stringResource(R.string.preferences_theme))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -675,7 +677,7 @@ private fun ThemeSection(
             ThemeMode.entries.forEach { mode ->
                 ThemeChip(
                     modifier = Modifier.weight(1f),
-                    label = mode.label,
+                    label = stringResource(mode.label),
                     icon = mode.icon,
                     selected = mode == selected,
                     onClick = { onSelect(mode) },
@@ -733,7 +735,7 @@ private fun AccentSection(
     onSelect: (AccentColor) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionTitle("Accent color")
+        SectionTitle(stringResource(R.string.preferences_accent_color))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AccentColor.entries.forEach { accent ->
                 AccentSwatch(
@@ -752,6 +754,7 @@ private fun AccentSwatch(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val accentLabel = stringResource(accent.label)
     val ringColor by animateColorAsState(
         targetValue = if (selected) accent.color else Color.Transparent,
         label = "swatchRing",
@@ -761,7 +764,7 @@ private fun AccentSwatch(
         modifier = Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .semantics { contentDescription = accent.label }
+            .semantics { contentDescription = accentLabel }
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .border(2.dp, ringColor, CircleShape)
             .padding(5.dp),
@@ -789,7 +792,7 @@ private fun FontSizeSection(
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle("Font size")
+        SectionTitle(stringResource(R.string.preferences_font_size))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -826,11 +829,12 @@ private fun FontSizeSection(
     }
 }
 
-private val ThemeMode.label: String
+@get:StringRes
+private val ThemeMode.label: Int
     get() = when (this) {
-        ThemeMode.SYSTEM -> "System"
-        ThemeMode.LIGHT -> "Light"
-        ThemeMode.DARK -> "Dark"
+        ThemeMode.SYSTEM -> R.string.theme_system
+        ThemeMode.LIGHT -> R.string.theme_light
+        ThemeMode.DARK -> R.string.theme_dark
     }
 
 private val ThemeMode.icon: ImageVector
@@ -849,8 +853,15 @@ private val AccentColor.color: Color
         AccentColor.PURPLE -> Color(0xFF9B6BC9)
     }
 
-private val AccentColor.label: String
-    get() = name.lowercase().replaceFirstChar { it.uppercase() }
+@get:StringRes
+private val AccentColor.label: Int
+    get() = when (this) {
+        AccentColor.BROWN -> R.string.accent_brown
+        AccentColor.BLUE -> R.string.accent_blue
+        AccentColor.GREEN -> R.string.accent_green
+        AccentColor.PINK -> R.string.accent_pink
+        AccentColor.PURPLE -> R.string.accent_purple
+    }
 
 private val FontScaleRange = 0.8f..1.2f
 

@@ -65,4 +65,52 @@
     <string name="validation_invalid_total_pages">Total pages must be between 1 and 100,000</string>
 
     <string name="cover_too_large">This image is too big. Please choose another one, up to 10 MB.</string>
+
+    <!-- Common actions -->
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="navigate_back">Go back</string>
+
+    <!-- Book actions -->
+    <string name="save_book">Finish and save</string>
+    <plurals name="read_shelf_count">
+        <item quantity="one">Your read shelf has %1$d book. Make it %2$d.</item>
+        <item quantity="other">Your read shelf has %1$d books. Make it %2$d.</item>
+    </plurals>
+    <string name="pin_book">Pin book</string>
+    <string name="unpin_book">Unpin book</string>
+    <string name="delete_book">Delete book</string>
+    <string name="move_book_to_shelf">Move book to shelf</string>
+
+    <!-- Reading dates -->
+    <string name="start_date">Start date</string>
+    <string name="end_date">End date</string>
+
+    <!-- Cover source -->
+    <string name="cover_gallery">Choose from gallery</string>
+    <string name="cover_gallery_description">Select an existing image</string>
+    <string name="cover_camera">Take a photo</string>
+    <string name="cover_camera_description">Use your camera</string>
+
+    <!-- Rating, summary and notes -->
+    <string name="rating_value">%1$d/%2$d</string>
+    <string name="book_summary_label">Summary</string>
+    <string name="book_summary_placeholder">What did you think about this book?</string>
+    <string name="book_note_label">A note for later · optional</string>
+    <string name="book_note_placeholder">A thought to revisit later...</string>
+
+    <!-- Genre picker -->
+    <string name="genre_sheet_title">Select genre</string>
+    <string name="genre_sheet_message">Choose a genre for your book.</string>
+    <string name="genre_sheet_predefined">Genres</string>
+    <string name="genre_sheet_custom">My genres</string>
+    <string name="genre_none">None</string>
+    <string name="genre_save">Save genre</string>
+    <string name="genre_add">Add genre</string>
+    <string name="genre_add_custom">Add custom genre</string>
+    <string name="genre_custom_label">Your genre</string>
+    <string name="genre_delete_title">Delete genre?</string>
+    <string name="genre_delete_message">Are you sure you want to delete %1$s? Books assigned to this genre will no longer have a genre.</string>
+    <string name="genre_delete_description">Delete %1$s</string>
 </resources>

@@ -127,7 +127,7 @@ fun BookContentLayout(
                     if (!selectedCoverUri.isNullOrBlank()) {
                         AsyncImage(
                             model = selectedCoverUri,
-                            contentDescription = "Book cover",
+                            contentDescription = stringResource(CoreR.string.book_cover_description),
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
                         )
@@ -282,9 +282,9 @@ fun BookContentLayout(
             // Summary
             if (isEditable || summary.isNotBlank()) {
                 AppTextInput(
-                    label = "Summary",
+                    label = stringResource(CoreR.string.book_summary_label),
                     value = summary,
-                    placeholder = "What did you think about this book?",
+                    placeholder = stringResource(CoreR.string.book_summary_placeholder),
                     singleLine = false,
                     minLines = 3,
                     height = 114.dp,
@@ -298,9 +298,9 @@ fun BookContentLayout(
             // Private note
             if (isEditable || note.isNotBlank()) {
                 AppTextInput(
-                    label = "A note for later · optional",
+                    label = stringResource(CoreR.string.book_note_label),
                     value = note,
-                    placeholder = "A thought to revisit later...",
+                    placeholder = stringResource(CoreR.string.book_note_placeholder),
                     singleLine = false,
                     minLines = 2,
                     height = 82.dp,

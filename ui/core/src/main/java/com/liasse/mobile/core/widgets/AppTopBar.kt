@@ -19,8 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 
 @Composable
@@ -54,7 +56,7 @@ fun AppTopBar(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = "Go back",
+                contentDescription = stringResource(R.string.navigate_back),
                 tint = AppTheme.colors.primary,
             )
         }
@@ -80,7 +82,7 @@ fun AppTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Edit,
-                    contentDescription = "Edit book",
+                    contentDescription = stringResource(R.string.edit_book),
                     tint = AppTheme.colors.primary,
                 )
             }

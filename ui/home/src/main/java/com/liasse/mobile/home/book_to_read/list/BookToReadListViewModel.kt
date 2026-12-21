@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.AddBookToRead
 import com.liasse.mobile.core.navigation.EditBookToRead
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.home.R
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.BookGenres
@@ -158,9 +159,9 @@ class BookToReadListViewModel @Inject constructor(
                             hasSearched = true,
                             books = emptyList(),
                             error = if (offline) {
-                                "You're offline. Connect to the internet to get recommendations."
+                                R.string.recommendations_error_offline
                             } else {
-                                "Couldn't load recommendations. Please try again."
+                                R.string.recommendations_error_load
                             },
                         )
                     }
@@ -198,7 +199,7 @@ class BookToReadListViewModel @Inject constructor(
                 updateRecommendation {
                     copy(
                         isSaving = false,
-                        error = "Couldn't save the book. Please try again. Message: {${e.message}}",
+                        error = R.string.recommendations_error_save,
                     )
                 }
             }

@@ -55,9 +55,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.model.BookGenre
@@ -142,7 +144,7 @@ fun BookGenreBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Select genre",
+                        text = stringResource(R.string.genre_sheet_title),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontFamily = DMSerifDisplay,
                         ),
@@ -150,7 +152,7 @@ fun BookGenreBottomSheet(
                     )
 
                     Text(
-                        text = "Choose a genre for your book.",
+                        text = stringResource(R.string.genre_sheet_message),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -163,7 +165,7 @@ fun BookGenreBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = "Genres",
+                        text = stringResource(R.string.genre_sheet_predefined),
                         style = MaterialTheme.typography.titleSmall,
                         color = AppTheme.colors.textPrimary,
                     )
@@ -174,7 +176,7 @@ fun BookGenreBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         GenreTile(
-                            label = "None",
+                            label = stringResource(R.string.genre_none),
                             selected = draftGenreId == null,
                             enabled = !isBusy,
                             onClick = {
@@ -205,7 +207,7 @@ fun BookGenreBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = "My genres",
+                            text = stringResource(R.string.genre_sheet_custom),
                             style = MaterialTheme.typography.titleSmall,
                             color = AppTheme.colors.textPrimary,
                         )
@@ -284,7 +286,7 @@ fun BookGenreBottomSheet(
 
                         Spacer(Modifier.width(8.dp))
 
-                        Text("Add custom genre")
+                        Text(stringResource(R.string.genre_add_custom))
                     }
                 }
             }
@@ -304,7 +306,7 @@ fun BookGenreBottomSheet(
                         containerColor = AppTheme.colors.primary,
                     ),
                 ) {
-                    Text("Save genre")
+                    Text(stringResource(R.string.genre_save))
                 }
             }
 
@@ -329,12 +331,11 @@ fun BookGenreBottomSheet(
             },
             containerColor = AppTheme.colors.surface,
             title = {
-                Text("Delete genre?")
+                Text(stringResource(R.string.genre_delete_title))
             },
             text = {
                 Text(
-                    "Are you sure you want to delete ${genre.name}? " +
-                        "Books assigned to this genre will no longer have a genre.",
+                    stringResource(R.string.genre_delete_message, genre.name),
                 )
             },
             confirmButton = {
@@ -351,7 +352,7 @@ fun BookGenreBottomSheet(
                     },
                 ) {
                     Text(
-                        "Delete",
+                        stringResource(R.string.action_delete),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
@@ -363,7 +364,7 @@ fun BookGenreBottomSheet(
                         genreToDeleteId = null
                     },
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )
@@ -448,17 +449,17 @@ fun CustomGenreField(
                 .weight(1f)
                 .focusRequester(focusRequester),
             singleLine = true,
-            label = { Text("Your genre") },
+            label = { Text(stringResource(R.string.genre_custom_label)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onConfirm() }),
             trailingIcon = {
                 IconButton(onClick = onConfirm, enabled = value.isNotBlank()) {
-                    Icon(Icons.Default.Check, contentDescription = "Add genre")
+                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.genre_add))
                 }
             },
         )
         IconButton(onClick = onCancel) {
-            Icon(Icons.Default.Close, contentDescription = "Cancel")
+            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_cancel))
         }
     }
 }
@@ -539,7 +540,7 @@ fun CustomGenreTile(
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "Delete $label",
+                contentDescription = stringResource(R.string.genre_delete_description, label),
                 modifier = Modifier.size(16.dp),
                 tint = if (selected) {
                     Color.White

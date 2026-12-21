@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.credentials.exceptions.ClearCredentialException
 import androidx.credentials.exceptions.GetCredentialCancellationException
@@ -90,6 +91,9 @@ fun PreferencesRouter(viewModel: SettingsViewModel = hiltViewModel()) {
         if (auth !is AuthState.Loading) wasSignedIn = auth is AuthState.SignedIn
     }
 
+    val feedbackSubject = stringResource(R.string.feedback_email_subject)
+    val noEmailAppMessage = stringResource(R.string.no_email_app, SUPPORT_EMAIL)
+
     PreferencesScreen(
         uiState = state,
         onAction = { action ->
@@ -99,10 +103,10 @@ fun PreferencesRouter(viewModel: SettingsViewModel = hiltViewModel()) {
                 PreferencesUIAction.OnAboutClick -> openUri(ABOUT_URI)
 
                 PreferencesUIAction.OnContactClick -> {
-                    if (!openEmail(SUPPORT_EMAIL, "Liasse App - Feedback")) {
+                    if (!openEmail(SUPPORT_EMAIL, feedbackSubject)) {
                         Toast.makeText(
                             context,
-                            "No email app found. Write to $SUPPORT_EMAIL",
+                            noEmailAppMessage,
                             Toast.LENGTH_LONG,
                         ).show()
                     }
