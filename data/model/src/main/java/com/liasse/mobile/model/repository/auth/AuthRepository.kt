@@ -10,6 +10,7 @@ import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.functions.functions
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -17,12 +18,14 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 
 @Singleton
 class AuthRepository @Inject constructor(
@@ -56,12 +59,18 @@ class AuthRepository @Inject constructor(
     }
 
     override suspend fun signOut() {
-        try {
-            auth.signOut()
+        val failure = try {
+            withTimeout(SIGN_OUT_TIMEOUT) { auth.signOut() }
+            null
+        } catch (e: TimeoutCancellationException) {
+            e
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Remote sign-out failed", e)
+            e
+        }
+        if (failure != null) {
+            Log.w(TAG, "Remote sign-out failed", failure)
             auth.clearSession()
         }
     }
@@ -94,5 +103,6 @@ class AuthRepository @Inject constructor(
     private companion object {
         const val TAG = "AuthRepository"
         const val DELETE_ACCOUNT_FUNCTION = "delete-account"
+        val SIGN_OUT_TIMEOUT = 10.seconds
     }
 }

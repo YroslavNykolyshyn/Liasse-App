@@ -24,4 +24,8 @@
     <string name="account_error_delete">Couldn\'t delete the account. Check your connection and try again.</string>
     <string name="account_error_no_google_account">Add a Google account to this device, then try again.</string>
     <string name="account_error_sign_in">Couldn\'t sign in. Check your connection and try again.</string>
+    <string name="account_error_sign_out">Couldn\'t sign out. Check your connection and try again.</string>
+    <string name="account_error_replace_local_data">Couldn\'t replace the books on this device. Check your connection and try again.</string>
+    <string name="account_error_title">Something went wrong</string>
+    <string name="account_try_again">Try again</string>
 </resources>

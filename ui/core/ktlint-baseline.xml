@@ -7,7 +7,7 @@
     </file>
     <file name="src/main/java/com/liasse/mobile/core/navigation/INavigation.kt">
         <error line="9" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="23" column="1" source="standard:final-newline" />
+        <error line="27" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/core/navigation/Navigation3.kt">
         <error line="8" column="17" source="standard:colon-spacing" />

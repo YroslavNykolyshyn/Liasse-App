@@ -97,7 +97,9 @@ fun PreferencesRouter(
         onAction = { action ->
             when (action) {
                 PreferencesUIAction.OnPrivacyPolicyClick -> openUri(PRIVACY_POLICY_URI)
+
                 PreferencesUIAction.OnAboutClick -> openUri(ABOUT_URI)
+
                 PreferencesUIAction.OnContactClick -> {
                     if (!openEmail(SUPPORT_EMAIL, "Liasse App - Feedback")) {
                         Toast.makeText(
@@ -107,10 +109,19 @@ fun PreferencesRouter(
                         ).show()
                     }
                 }
+
                 PreferencesUIAction.OnGoogleSignInClick -> signInWithGoogle()
+
+                PreferencesUIAction.OnFailedTaskRetry -> {
+                    val retrySignIn = state.account.failedTask == AccountTask.SignIn
+                    viewModel.onAction(action)
+                    if (retrySignIn) signInWithGoogle()
+                }
+
                 PreferencesUIAction.OnEditAvatarClick -> photoPicker.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                 )
+
                 else -> viewModel.onAction(action)
             }
         },

@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.liasse.mobile.nav3.NavigationLockOverlay
 import com.liasse.mobile.nav3.bottom_nav.BottomBarItem
 import com.liasse.mobile.nav3.bottom_nav.BottomBarNavigation
 import com.liasse.mobile.core.navigation.EntryProviderInstaller
@@ -72,6 +73,7 @@ fun LiasseApp(
                     .statusBarsPadding()
                     .padding(top = 8.dp),
             )
+            NavigationLockOverlay(locked = navigation.isLocked)
         }
     }
 }

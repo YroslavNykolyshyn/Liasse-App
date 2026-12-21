@@ -7,7 +7,7 @@
     </file>
     <file name="src/main/java/com/liasse/mobile/LiasseApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="77" column="1" source="standard:final-newline" />
+        <error line="79" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/LiasseApplication.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -38,7 +38,7 @@
         <error line="20" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/nav3/Navigation.kt">
-        <error line="64" column="1" source="standard:final-newline" />
+        <error line="76" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/nav3/bottom_nav/BottomBarItem.kt">
         <error line="1" column="9" source="standard:package-name" />

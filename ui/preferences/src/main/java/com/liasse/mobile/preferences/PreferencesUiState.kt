@@ -23,4 +23,7 @@ data class AccountUiState(
     val isReplaceDialogVisible: Boolean = false,
     val isDeleteDialogVisible: Boolean = false,
     @StringRes val errorMessage: Int? = null,
+    val failedTask: AccountTask? = null,
 )
+
+enum class AccountTask { SignIn, SignOut, SignOutDiscardingChanges, DeleteAccount, ReplaceLocalData }
