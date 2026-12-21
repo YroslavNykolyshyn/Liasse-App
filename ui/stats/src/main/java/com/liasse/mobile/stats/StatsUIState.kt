@@ -66,7 +66,6 @@ data class DayDetailsUi(
     val books: List<DayBookUi>,
     val sessions: List<DaySessionUi>,
 ) {
-    val sessionCount: Int get() = sessions.size
     val isEmpty: Boolean get() = sessions.isEmpty()
 }
 
