@@ -107,30 +107,43 @@ class SyncEngine @Inject constructor(
         val coversToDelete = mutableListOf<String>()
         uploadCovers(userId)
         val deletedBooks = syncDao.dirtyBooks().filter { it.deletedAt != null && it.coverObjectPath != null }
+        val now = clock.millis()
         val rejected = pushTable(
             name = "genres",
-            rows = syncDao.dirtyGenres(),
+            rows = syncDao.genresToPush(now),
             id = BookGenreEntity::id,
             upload = { rows -> remote.upsertGenres(rows.map { it.toRemote() }) },
             markClean = { syncDao.markGenreClean(it.id, it.updatedAt) },
+            markRejected = { row, e ->
+                val attempt = nextAttempt(row.syncAttempts, row.rejectedVersion, row.updatedAt)
+                syncDao.markGenreRejected(row.id, row.updatedAt, attempt, e.code, retryAt(attempt))
+            },
             refetch = { ids -> applyAll(remote.genresByIds(ids)) { applyGenre(it) } },
             resolve = ::resolveRejectedGenre,
         ) + pushTable(
             name = "books",
-            rows = syncDao.dirtyBooks(),
+            rows = syncDao.booksToPush(now),
             id = BookEntity::id,
             upload = { rows -> remote.upsertBooks(rows.map { it.toRemote() }) },
             markClean = { syncDao.markBookClean(it.id, it.updatedAt) },
+            markRejected = { row, e ->
+                val attempt = nextAttempt(row.syncAttempts, row.rejectedVersion, row.updatedAt)
+                syncDao.markBookRejected(row.id, row.updatedAt, attempt, e.code, retryAt(attempt))
+            },
             refetch = { ids ->
                 applyAll(remote.booksByIds(ids)) { applyBook(it)?.let(coversToDelete::add) }
             },
             resolve = { _, _ -> false },
         ) + pushTable(
             name = "sessions",
-            rows = syncDao.dirtySessions(),
+            rows = syncDao.sessionsToPush(now),
             id = ReadingSessionEntity::id,
             upload = { rows -> remote.upsertSessions(rows.map { it.toRemote() }) },
             markClean = { syncDao.markSessionClean(it.id, it.updatedAt) },
+            markRejected = { row, e ->
+                val attempt = nextAttempt(row.syncAttempts, row.rejectedVersion, row.updatedAt)
+                syncDao.markSessionRejected(row.id, row.updatedAt, attempt, e.code, retryAt(attempt))
+            },
             refetch = { ids -> applyAll(remote.sessionsByIds(ids)) { applySession(it) } },
             resolve = ::resolveRejectedSession,
         )
@@ -213,6 +226,7 @@ class SyncEngine @Inject constructor(
         id: (T) -> String,
         upload: suspend (List<T>) -> Set<String>,
         markClean: suspend (T) -> Unit,
+        markRejected: suspend (T, RemoteRejectedException) -> Unit,
         refetch: suspend (List<String>) -> Unit,
         resolve: suspend (T, RemoteRejectedException) -> Boolean,
     ): Int {
@@ -235,9 +249,10 @@ class SyncEngine @Inject constructor(
                     } catch (e: RemoteRejectedException) {
                         if (!resolve(row, e)) {
                             rejected++
+                            markRejected(row, e)
                             log.warn(
                                 SyncFlow.Upload,
-                                "$name ${id(row)} rejected (code=${e.code}), kept for the next sync",
+                                "$name ${id(row)} rejected (code=${e.code}), retried later",
                                 e,
                             )
                         } else {
@@ -255,6 +270,11 @@ class SyncEngine @Inject constructor(
         log.end(SyncFlow.Upload, "$name rejected=$rejected")
         return rejected
     }
+
+    private fun nextAttempt(attempts: Int, rejectedVersion: Long?, updatedAt: Long): Int =
+        if (rejectedVersion == updatedAt) attempts + 1 else 1
+
+    private fun retryAt(attempt: Int): Long = clock.millis() + retryDelayMillis(attempt)
 
     private suspend fun <T> applyAll(rows: List<T>, apply: suspend (T) -> Unit) {
         db.withTransaction { rows.forEach { apply(it) } }
@@ -430,3 +450,13 @@ class SyncEngine @Inject constructor(
         const val SESSIONS_CURSOR = "pull_cursor_reading_sessions"
     }
 }
+
+internal fun retryDelayMillis(attempt: Int): Long {
+    val first = FIRST_RETRY_DELAY.toMillis()
+    val doublings = (attempt - 1).coerceIn(0, MAX_DOUBLINGS)
+    return minOf(first shl doublings, MAX_RETRY_DELAY.toMillis())
+}
+
+private val FIRST_RETRY_DELAY: Duration = Duration.ofMinutes(1)
+private val MAX_RETRY_DELAY: Duration = Duration.ofHours(24)
+private const val MAX_DOUBLINGS = 20

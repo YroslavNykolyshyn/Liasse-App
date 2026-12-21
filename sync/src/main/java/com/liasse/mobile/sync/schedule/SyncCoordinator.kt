@@ -98,11 +98,12 @@ class SyncCoordinator @Inject constructor(
                     log.info(SyncFlow.Trigger, "offline, pending changes wait")
                     return@collectLatest
                 }
-                syncDao.observeDirtyCount()
-                    .filter { it > 0 }
+                syncDao.observePendingChanges()
+                    .distinctUntilChanged()
+                    .filter { it.count > 0 }
                     .debounce(changeDebounceMillis)
                     .collect { pending ->
-                        log.info(SyncFlow.Trigger, "pending=$pending changes, requesting upload")
+                        log.info(SyncFlow.Trigger, "pending=${pending.count} changes, requesting upload")
                         scheduler.requestSync()
                     }
             }

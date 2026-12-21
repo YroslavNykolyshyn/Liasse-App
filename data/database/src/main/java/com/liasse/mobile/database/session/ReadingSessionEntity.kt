@@ -27,6 +27,10 @@ data class ReadingSessionEntity(
     val updatedAt: Long = 0,
     val deletedAt: Long? = null,
     val dirty: Boolean = true,
+    val syncAttempts: Int = 0,
+    val syncError: String? = null,
+    val rejectedVersion: Long? = null,
+    val nextSyncAt: Long? = null,
 )
 
 data class ActiveSessionWithBook(

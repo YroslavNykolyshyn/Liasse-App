@@ -122,6 +122,51 @@ class SyncCoordinatorTest {
     }
 
     @Test
+    fun rejectedChange_doesNotRequestMoreSyncs() = runBlocking {
+        coordinator.start(scope)
+        authState.value = AuthState.SignedIn("a@b.c")
+        eventually { assertEquals(2, scheduler.calls.size) }
+        saveBook("b1")
+        eventually { assertEquals(1, scheduler.calls.count { it == "requestSync" }) }
+
+        db.syncDao().markBookRejected("b1", updatedAt = 1, attempts = 1, error = "23514", nextSyncAt = now + MINUTE)
+        db.syncDao().putMeta(SyncMetaEntity("last_synced_at", now.toString()))
+        db.syncDao().upsertBook(BookEntity(id = "b2", title = "Emma", author = "JA", status = "none", dirty = false))
+        delay(SETTLE)
+
+        assertEquals(1, scheduler.calls.count { it == "requestSync" })
+    }
+
+    @Test
+    fun rejectedChangeEditedAgain_requestsASync() = runBlocking {
+        coordinator.start(scope)
+        authState.value = AuthState.SignedIn("a@b.c")
+        eventually { assertEquals(2, scheduler.calls.size) }
+        saveBook("b1")
+        eventually { assertEquals(1, scheduler.calls.count { it == "requestSync" }) }
+        db.syncDao().markBookRejected("b1", updatedAt = 1, attempts = 1, error = "23514", nextSyncAt = now + MINUTE)
+        delay(SETTLE)
+
+        db.bookDao().saveBook(BookEntity(id = "b1", title = "Fixed", author = "FH", status = "reading"), now = 2)
+
+        eventually { assertEquals(2, scheduler.calls.count { it == "requestSync" }) }
+    }
+
+    @Test
+    fun pendingRowEditedAgain_requestsAnotherSync() = runBlocking {
+        coordinator.start(scope)
+        authState.value = AuthState.SignedIn("a@b.c")
+        eventually { assertEquals(2, scheduler.calls.size) }
+        saveBook("b1")
+        eventually { assertEquals(1, scheduler.calls.count { it == "requestSync" }) }
+        delay(SETTLE)
+
+        db.bookDao().saveBook(BookEntity(id = "b1", title = "Dune Messiah", author = "FH", status = "reading"), now = 2)
+
+        eventually { assertEquals(2, scheduler.calls.count { it == "requestSync" }) }
+    }
+
+    @Test
     fun changesWhileOffline_waitUntilTheDeviceIsOnline() = runBlocking {
         online.value = false
         coordinator.start(scope)
