@@ -3,10 +3,13 @@ package com.liasse.mobile.stats
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,11 +45,7 @@ import java.time.LocalTime
 import java.time.YearMonth
 
 @Composable
-fun StatsScreen(
-    uiState: StatsUIState,
-    onAction: (StatsUIAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun StatsScreen(uiState: StatsUIState, onAction: (StatsUIAction) -> Unit, modifier: Modifier = Modifier) {
     val calendar = uiState.calendar
     when {
         calendar == null && uiState.error != null -> StatsError(
@@ -162,14 +161,18 @@ private fun OverviewRow(overview: StatsOverviewUi) {
         overview.month.format(StatsFormats.month(locale)).replaceFirstChar { it.titlecase(locale) }
     }
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium),
     ) {
         StatsOverviewTile(
             value = overview.booksRead.toString(),
             label = stringResource(R.string.stats_books_read_label),
             caption = stringResource(R.string.stats_books_read_caption),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
         )
         StatsOverviewTile(
             value = overview.readingDays.toString(),
@@ -182,17 +185,15 @@ private fun OverviewRow(overview: StatsOverviewUi) {
                 },
                 monthName,
             ),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
         )
     }
 }
 
 @Composable
-private fun StatsError(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun StatsError(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     val dimensions = AppTheme.dimensions
     Column(
         modifier = modifier
@@ -282,7 +283,14 @@ private fun previewState(): StatsUIState {
                 AchievementUi(AchievementType.YEARLY_GOAL, "2026", null, 2026, 12, null),
             ),
             earlier = listOf(
-                AchievementUi(AchievementType.MONTHLY_GOAL, "2026-09", month.minusMonths(1), 2026, 2, LocalDate.of(2026, 9, 24)),
+                AchievementUi(
+                    AchievementType.MONTHLY_GOAL,
+                    "2026-09",
+                    month.minusMonths(1),
+                    2026,
+                    2,
+                    LocalDate.of(2026, 9, 24),
+                ),
             ),
         ),
     )
