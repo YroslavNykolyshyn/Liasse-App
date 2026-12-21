@@ -196,7 +196,7 @@ class SyncEngineTest {
         remote.advanceMinutes(10)
         remote.books["b2"] = remoteBook("b2")
         engine.sync()
-        dao.saveBook(book("b1", title = "Stale title"), now = 300)
+        olderLocalChange("b1", title = "Stale title", at = 300)
 
         engine.sync()
 
@@ -212,7 +212,7 @@ class SyncEngineTest {
         remote.advanceMinutes(10)
         remote.books["b2"] = remoteBook("b2")
         engine.sync()
-        dao.saveBook(book("b1", title = "Stale title"), now = 300)
+        olderLocalChange("b1", title = "Stale title", at = 300)
         remote.fetchByIdsFails = true
 
         val failure = runCatching { engine.sync() }.exceptionOrNull()
@@ -235,7 +235,7 @@ class SyncEngineTest {
         remote.advanceMinutes(10)
         remote.books["late"] = remoteBook("late")
         engine.sync()
-        ids.forEach { dao.saveBook(book(it, title = "Stale"), now = 300) }
+        ids.forEach { olderLocalChange(it, title = "Stale", at = 300) }
         remote.fetchedIdRequestSizes.clear()
 
         engine.sync()
@@ -246,6 +246,19 @@ class SyncEngineTest {
             assertEquals("Server $it", localBook(it).title)
             assertFalse(localBook(it).dirty)
         }
+    }
+
+    @Test
+    fun push_editAfterPullingANewerServerVersion_winsEvenWhenTheClockIsBehind() = runBlocking {
+        remote.books["b1"] = remoteBook("b1", title = "Server title", clientUpdatedAt = 500)
+        engine.sync()
+
+        dao.saveBook(localBook("b1").copy(title = "My edit"), now = 300)
+        engine.sync()
+
+        assertEquals("My edit", remote.books["b1"]?.title)
+        assertEquals("My edit", localBook("b1").title)
+        assertFalse(localBook("b1").dirty)
     }
 
     @Test
@@ -715,6 +728,13 @@ class SyncEngineTest {
         device.query("SELECT id FROM book_genres WHERE name = ? AND deletedAt IS NULL", arrayOf(name)).use { cursor ->
             buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
         }
+
+    private fun olderLocalChange(id: String, title: String, at: Long) {
+        db.openHelper.writableDatabase.execSQL(
+            "UPDATE book SET title = ?, updatedAt = ?, dirty = 1 WHERE id = ?",
+            arrayOf<Any>(title, at, id),
+        )
+    }
 
     private suspend fun localBook(id: String): BookEntity = requireNotNull(dao.getBookEntity(id))
 

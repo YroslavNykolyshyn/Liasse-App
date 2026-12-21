@@ -51,7 +51,7 @@ interface BookDao {
         upsertBook(
             book.copy(
                 coverObjectPath = coverObjectPath,
-                updatedAt = now,
+                updatedAt = existing?.let { maxOf(now, it.updatedAt + 1) } ?: now,
                 deletedAt = null,
                 dirty = true,
             )
@@ -76,7 +76,7 @@ interface BookDao {
     UPDATE reading_session
     SET endedAt = :now,
         endPage = (SELECT COALESCE(currentPage, 0) FROM book WHERE book.id = reading_session.bookId),
-        updatedAt = :now,
+        updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE bookId = :bookId AND endedAt IS NULL AND deletedAt IS NULL
     """
@@ -106,7 +106,7 @@ interface BookDao {
     @Query(
         """
     UPDATE book
-    SET deletedAt = :now, coverPath = NULL, updatedAt = :now, dirty = 1
+    SET deletedAt = :now, coverPath = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND deletedAt IS NULL
     """
     )
@@ -115,7 +115,7 @@ interface BookDao {
     @Query(
         """
     UPDATE reading_session
-    SET deletedAt = :now, updatedAt = :now, dirty = 1
+    SET deletedAt = :now, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE bookId = :bookId AND deletedAt IS NULL
     """
     )
@@ -124,7 +124,7 @@ interface BookDao {
     @Query(
         """
     UPDATE book
-    SET favorite = NOT COALESCE(favorite, 0), updatedAt = :now, dirty = 1
+    SET favorite = NOT COALESCE(favorite, 0), updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :bookId AND deletedAt IS NULL
     """
     )
@@ -136,7 +136,7 @@ interface BookDao {
     SET status = :status,
         startedDate = :now,
         currentPage = COALESCE(currentPage, 0),
-        updatedAt = :now,
+        updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
     """
@@ -148,7 +148,7 @@ interface BookDao {
     UPDATE book
     SET status = :status,
         startedDate = null,
-        updatedAt = :now,
+        updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
     """
@@ -160,7 +160,7 @@ interface BookDao {
     UPDATE book
     SET currentPage = MAX(0, MIN(COALESCE(currentPage, 0) + :delta,
                                  COALESCE(totalPages, COALESCE(currentPage, 0) + :delta))),
-        updatedAt = :now,
+        updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
     """
@@ -171,7 +171,7 @@ interface BookDao {
         """
     UPDATE book
     SET currentPage = MAX(0, MIN(:page, COALESCE(totalPages, :page))),
-        updatedAt = :now,
+        updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
     """
@@ -190,7 +190,7 @@ interface BookDao {
     @Query(
         """
     UPDATE book_genres
-    SET deletedAt = NULL, updatedAt = :now, dirty = 1
+    SET deletedAt = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND deletedAt IS NOT NULL
     """
     )
@@ -214,13 +214,13 @@ interface BookDao {
         tombstoneGenre(id, now)
     }
 
-    @Query("UPDATE book SET genreId = NULL, updatedAt = :now, dirty = 1 WHERE genreId = :genreId")
+    @Query("UPDATE book SET genreId = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1 WHERE genreId = :genreId")
     suspend fun clearGenreOfBooks(genreId: String, now: Long)
 
     @Query(
         """
     UPDATE book_genres
-    SET deletedAt = :now, updatedAt = :now, dirty = 1
+    SET deletedAt = :now, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND deletedAt IS NULL
     """
     )
@@ -229,22 +229,22 @@ interface BookDao {
     @Query(
         """
     UPDATE book_genres
-    SET name = :name, isCustom = :isCustom, deletedAt = NULL, updatedAt = :now, dirty = 1
+    SET name = :name, isCustom = :isCustom, deletedAt = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND (name != :name OR isCustom != :isCustom OR deletedAt IS NOT NULL)
     """
     )
     suspend fun updateGenreDetails(id: String, name: String, isCustom: Boolean, now: Long)
 
-    @Query("UPDATE book_genres SET name = :name, updatedAt = :now, dirty = 1 WHERE id = :id")
+    @Query("UPDATE book_genres SET name = :name, updatedAt = MAX(:now, updatedAt + 1), dirty = 1 WHERE id = :id")
     suspend fun renameGenre(id: String, name: String, now: Long)
 
-    @Query("UPDATE book SET genreId = :toId, updatedAt = :now, dirty = 1 WHERE genreId = :fromId")
+    @Query("UPDATE book SET genreId = :toId, updatedAt = MAX(:now, updatedAt + 1), dirty = 1 WHERE genreId = :fromId")
     suspend fun moveBooksToGenre(fromId: String, toId: String, now: Long)
 
     @Query(
         """
     UPDATE book_genres
-    SET isCustom = 1, updatedAt = :now, dirty = 1
+    SET isCustom = 1, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id NOT IN (:predefinedIds) AND isCustom = 0
     """
     )

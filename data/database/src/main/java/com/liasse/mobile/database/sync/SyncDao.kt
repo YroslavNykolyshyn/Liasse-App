@@ -94,10 +94,16 @@ interface SyncDao {
     @Query("DELETE FROM reading_session WHERE id = :id")
     suspend fun deleteSession(id: String)
 
-    @Query("UPDATE book_genres SET name = :name, deletedAt = :now, updatedAt = :now, dirty = 1 WHERE id = :id")
+    @Query(
+        """
+    UPDATE book_genres
+    SET name = :name, deletedAt = :now, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
+    WHERE id = :id
+    """,
+    )
     suspend fun tombstoneMergedGenre(id: String, name: String, now: Long)
 
-    @Query("UPDATE book SET genreId = :toId, updatedAt = :now, dirty = 1 WHERE genreId = :fromId")
+    @Query("UPDATE book SET genreId = :toId, updatedAt = MAX(:now, updatedAt + 1), dirty = 1 WHERE genreId = :fromId")
     suspend fun moveBooksToGenre(fromId: String, toId: String, now: Long)
 
     @Query(
@@ -105,7 +111,7 @@ interface SyncDao {
     UPDATE reading_session
     SET endedAt = :now,
         endPage = (SELECT COALESCE(currentPage, 0) FROM book WHERE book.id = reading_session.bookId),
-        updatedAt = :now,
+        updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND endedAt IS NULL
     """

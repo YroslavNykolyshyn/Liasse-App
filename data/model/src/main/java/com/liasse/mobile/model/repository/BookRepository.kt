@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.io.File
+import java.time.Clock
 import java.util.UUID
 import javax.inject.Inject
 
@@ -29,6 +30,7 @@ class BookRepository @Inject constructor(
     private val bookGenreDao: BookGenreDao,
     private val coverStorage: BookCoverStorage,
     private val coverDownloader: CoverDownloader,
+    private val clock: Clock,
     @ApplicationScope appScope: CoroutineScope,
 ) : IBookRepository {
     override fun observeBooks(
@@ -190,7 +192,7 @@ class BookRepository @Inject constructor(
         )
     }
 
-    private fun now() = System.currentTimeMillis()
+    private fun now() = clock.millis()
 
     companion object {
         private const val TAG = "BookRepository"

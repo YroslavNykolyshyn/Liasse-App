@@ -10,6 +10,7 @@ import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.toDomain
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import java.time.Clock
 import java.util.UUID
 import javax.inject.Inject
 
@@ -18,19 +19,20 @@ class ReadingSessionRepository @Inject constructor(
     private val sessionDao: ReadingSessionDao,
     private val bookDao: BookDao,
     private val coverStorage: BookCoverStorage,
+    private val clock: Clock,
 ) : IReadingSessionRepository {
     override val activeSession =
         sessionDao.observeActive().map { it?.toDomain(coverStorage::absolutePath) }.distinctUntilChanged()
 
     override suspend fun setPage(page: Long) {
         val s = sessionDao.getActive() ?: return
-        bookDao.setCurrentPageClamped(s.bookId, page, System.currentTimeMillis())
+        bookDao.setCurrentPageClamped(s.bookId, page, clock.millis())
     }
 
     override suspend fun start(bookId: String) = db.withTransaction {
         val book = bookDao.getBookById(bookId)?.book ?: return@withTransaction
         require(book.status == ReadingStatus.READING.value)
-        val now = System.currentTimeMillis()
+        val now = clock.millis()
         sessionDao.finishActive(now)
         sessionDao.insert(
             ReadingSessionEntity(
@@ -46,13 +48,13 @@ class ReadingSessionRepository @Inject constructor(
 
     override suspend fun changePage(delta: Long) {
         val s = sessionDao.getActive() ?: return
-        bookDao.changeCurrentPage(s.bookId, delta, System.currentTimeMillis())
+        bookDao.changeCurrentPage(s.bookId, delta, clock.millis())
     }
 
     override suspend fun finish(): ReadingSessionSummary? = db.withTransaction {
         val session = sessionDao.getActive() ?: return@withTransaction null
         val book = bookDao.getBookById(session.bookId)?.book
-        val now = System.currentTimeMillis()
+        val now = clock.millis()
 
         sessionDao.finishActive(now)
 
