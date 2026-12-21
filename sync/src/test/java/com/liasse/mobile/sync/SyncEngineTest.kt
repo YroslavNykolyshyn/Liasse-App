@@ -12,6 +12,10 @@ import com.liasse.mobile.database.session.ReadingSessionEntity
 import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.image.CoverEncoder
 import com.liasse.mobile.sharedapp.logger.LogcatLogger
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -26,6 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
+import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -225,6 +230,53 @@ class SyncEngineTest {
 
         assertEquals("Newer title", localBook("b1").title)
         assertFalse(localBook("b1").dirty)
+    }
+
+    @Test
+    fun push_connectionLostAfterTheFirstBatch_keepsOnlyTheUnsentRowsDirty() = runBlocking {
+        (1..250).forEach { dao.saveBook(book("b$it"), now = 100) }
+        var batches = 0
+        remote.beforeBookUpsert = {
+            if (++batches == 2) throw IOException("connection lost")
+        }
+
+        val error = runCatching { engine.sync() }.exceptionOrNull()
+
+        assertTrue(error is IOException)
+        assertEquals(200, remote.books.size)
+        assertEquals(50, db.syncDao().dirtyBooks().size)
+
+        remote.beforeBookUpsert = {}
+        remote.pushedBookIds.clear()
+        engine.sync()
+
+        assertEquals(50, remote.pushedBookIds.size)
+        assertEquals(250, remote.books.size)
+        assertTrue(db.syncDao().dirtyBooks().isEmpty())
+    }
+
+    @Test
+    fun sync_cancelledDuringPush_keepsTheRowDirtyAndSendsItNextTime() = runBlocking {
+        dao.saveBook(book("b1"), now = 100)
+        val uploading = CompletableDeferred<Unit>()
+        remote.beforeBookUpsert = {
+            uploading.complete(Unit)
+            awaitCancellation()
+        }
+
+        val sync = launch { engine.sync() }
+        uploading.await()
+        sync.cancelAndJoin()
+
+        assertFalse(engine.isSyncing.value)
+        assertTrue(localBook("b1").dirty)
+        assertNull(remote.books["b1"])
+
+        remote.beforeBookUpsert = {}
+        engine.sync()
+
+        assertFalse(localBook("b1").dirty)
+        assertNotNull(remote.books["b1"])
     }
 
     @Test

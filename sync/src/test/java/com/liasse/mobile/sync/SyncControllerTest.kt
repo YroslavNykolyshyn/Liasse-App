@@ -8,7 +8,11 @@ import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.image.CoverEncoder
 import com.liasse.mobile.sharedapp.logger.LogcatLogger
 import com.liasse.mobile.sync.schedule.SyncScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -87,6 +91,18 @@ class SyncControllerTest {
         remote.rejectedBookIds += "bad"
 
         assertEquals(1, controller.syncBeforeSignOut())
+    }
+
+    @Test
+    fun syncBeforeSignOut_timesOut_reportsTheChangesThatAreStillLocal() = runTest {
+        dao.saveBook(book("b1"), now = 100)
+        remote.beforeBookUpsert = { awaitCancellation() }
+
+        assertEquals(1, controller.syncBeforeSignOut())
+
+        remote.beforeBookUpsert = {}
+        assertEquals(0, withContext(Dispatchers.Default) { controller.syncBeforeSignOut() })
+        assertNotNull(remote.books["b1"])
     }
 
     @Test
