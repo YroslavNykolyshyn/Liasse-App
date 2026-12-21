@@ -4,12 +4,14 @@ import com.liasse.mobile.api.cloud.CloudConfig
 import dagger.Lazy
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
-import kotlinx.serialization.Serializable
+import io.github.jan.supabase.storage.StorageRestException
 import io.github.jan.supabase.storage.storage
+import kotlinx.serialization.Serializable
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -57,11 +59,11 @@ class SupabaseSyncDataSource @Inject constructor(
         }.decodeSingleOrNull()
 
     override suspend fun uploadCover(objectPath: String, bytes: ByteArray) {
-        covers().upload(objectPath, bytes) { upsert = true }
+        rejectingRefusedObjects { covers().upload(objectPath, bytes) { upsert = true } }
     }
 
     override suspend fun downloadCover(objectPath: String): ByteArray =
-        covers().downloadAuthenticated(objectPath)
+        rejectingRefusedObjects { covers().downloadAuthenticated(objectPath) }
 
     override suspend fun listCovers(folder: String): List<String> =
         covers().list(folder).filter { it.id != null }.map { "$folder/${it.name}" }
@@ -115,6 +117,13 @@ class SupabaseSyncDataSource @Inject constructor(
 
     private fun covers() = client.get().storage.from(COVERS_BUCKET)
 
+    private inline fun <T> rejectingRefusedObjects(block: () -> T): T = try {
+        block()
+    } catch (e: RestException) {
+        if (!isRefusedObjectStatus(e.statusCode)) throw e
+        throw RemoteRejectedException((e as? StorageRestException)?.code ?: e.statusCode.toString(), e.message, e)
+    }
+
     private companion object {
         const val GENRES = "genres"
         const val BOOKS = "books"
@@ -122,3 +131,6 @@ class SupabaseSyncDataSource @Inject constructor(
         const val COVERS_BUCKET = "book-covers"
     }
 }
+
+internal fun isRefusedObjectStatus(statusCode: Int): Boolean =
+    statusCode in 400..499 && statusCode != 401 && statusCode != 403

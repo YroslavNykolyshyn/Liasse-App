@@ -17,6 +17,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     val sessions = linkedMapOf<String, RemoteReadingSession>()
 
     val rejectedBookIds = mutableSetOf<String>()
+    var coverLimitBytes = Int.MAX_VALUE
     var offline = false
     var beforeBookUpsert: suspend () -> Unit = {}
 
@@ -92,6 +93,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
 
     override suspend fun uploadCover(objectPath: String, bytes: ByteArray) {
         failIfOffline()
+        if (bytes.size > coverLimitBytes) throw rejected("413")
         covers[objectPath] = bytes
     }
 
