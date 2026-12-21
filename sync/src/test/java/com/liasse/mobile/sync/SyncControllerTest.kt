@@ -5,6 +5,7 @@ import com.liasse.mobile.database.BookDao
 import com.liasse.mobile.database.BookDatabase
 import com.liasse.mobile.database.BookEntity
 import com.liasse.mobile.model.image.BookCoverStorage
+import com.liasse.mobile.model.image.CoverEncoder
 import com.liasse.mobile.sharedapp.logger.LogcatLogger
 import com.liasse.mobile.sync.schedule.SyncScheduler
 import kotlinx.coroutines.runBlocking
@@ -44,7 +45,7 @@ class SyncControllerTest {
             db = db,
             syncDao = db.syncDao(),
             remote = remote,
-            coverStorage = BookCoverStorage(context),
+            coverStorage = BookCoverStorage(context, CoverEncoder()),
             clock = Clock.fixed(Instant.ofEpochMilli(10_000), ZoneOffset.UTC),
             log = SyncLogger(LogcatLogger()),
         )
