@@ -334,12 +334,23 @@ class SyncEngine @Inject constructor(
         pullTable("genres", GENRES_CURSOR, remote::genresChangedSince, RemoteGenre::updatedAt, RemoteGenre::id) {
             applyGenre(it)
         }
-        pullTable("books", BOOKS_CURSOR, remote::booksChangedSince, RemoteBook::updatedAt, RemoteBook::id) {
+        pullTable(
+            name = "books",
+            cursorKey = BOOKS_CURSOR,
+            fetch = remote::booksChangedSince,
+            updatedAt = RemoteBook::updatedAt,
+            id = RemoteBook::id,
+            beforeApply = ::fetchMissingGenres,
+        ) {
             applyBook(it)?.let(coversToDelete::add)
         }
         pullTable(
-            "sessions", SESSIONS_CURSOR, remote::sessionsChangedSince,
-            RemoteReadingSession::updatedAt, RemoteReadingSession::id,
+            name = "sessions",
+            cursorKey = SESSIONS_CURSOR,
+            fetch = remote::sessionsChangedSince,
+            updatedAt = RemoteReadingSession::updatedAt,
+            id = RemoteReadingSession::id,
+            beforeApply = ::fetchMissingBooks,
         ) {
             applySession(it)
         }
@@ -360,6 +371,7 @@ class SyncEngine @Inject constructor(
         fetch: suspend (SyncCursor?, Int) -> List<T>,
         updatedAt: (T) -> String?,
         id: (T) -> String,
+        beforeApply: suspend (List<T>) -> Unit = {},
         apply: suspend (T) -> Unit,
     ) {
         val saved = syncDao.getMeta(cursorKey)?.let(Instant::parse)
@@ -378,6 +390,7 @@ class SyncEngine @Inject constructor(
             val pageNewest = newest?.takeIf { it > lastUpdatedAt } ?: lastUpdatedAt
             newest = pageNewest
 
+            beforeApply(page)
             db.withTransaction {
                 page.forEach { apply(it) }
                 syncDao.putMeta(SyncMetaEntity(cursorKey, pageNewest.toString()))
@@ -387,6 +400,31 @@ class SyncEngine @Inject constructor(
             cursor = SyncCursor(lastUpdatedAt.toString(), id(last))
         }
         log.end(SyncFlow.Refresh, "$name received=$total")
+    }
+
+    private suspend fun fetchMissingGenres(books: List<RemoteBook>) {
+        val missing = books.filter { it.deletedAt == null }
+            .mapNotNull { it.genreId }
+            .distinct()
+            .filter { syncDao.getGenre(it) == null }
+        if (missing.isEmpty()) return
+        log.item(SyncFlow.Refresh, "fetching ${missing.size} genres that books refer to")
+        val genres = missing.chunked(FETCH_BATCH_SIZE).flatMap { remote.genresByIds(it) }
+        db.withTransaction { genres.forEach { applyGenre(it) } }
+    }
+
+    private suspend fun fetchMissingBooks(sessions: List<RemoteReadingSession>) {
+        val missing = sessions.filter { it.deletedAt == null }
+            .map { it.bookId }
+            .distinct()
+            .filter { syncDao.getBook(it) == null }
+        if (missing.isEmpty()) return
+        log.item(SyncFlow.Refresh, "fetching ${missing.size} books that sessions refer to")
+        val books = missing.chunked(FETCH_BATCH_SIZE).flatMap { remote.booksByIds(it) }
+        fetchMissingGenres(books)
+        val coversToDelete = mutableListOf<String>()
+        db.withTransaction { books.forEach { applyBook(it)?.let(coversToDelete::add) } }
+        deleteLocalCovers(coversToDelete)
     }
 
     private suspend fun applyGenre(row: RemoteGenre) {
