@@ -287,11 +287,13 @@ class SyncCoordinatorTest {
     }
 
     private class RecordingScheduler : SyncScheduler {
-        val calls = java.util.Collections.synchronizedList(mutableListOf<String>())
-        override fun requestSync() { calls += "requestSync" }
-        override fun syncNow() { calls += "syncNow" }
-        override fun schedulePeriodic() { calls += "schedulePeriodic" }
-        override fun cancelAll() { calls += "cancelAll" }
+        private val recorded = mutableListOf<String>()
+        val calls: List<String> get() = synchronized(recorded) { recorded.toList() }
+        private fun record(call: String) = synchronized(recorded) { recorded += call }
+        override fun requestSync() = record("requestSync")
+        override fun syncNow() = record("syncNow")
+        override fun schedulePeriodic() = record("schedulePeriodic")
+        override fun cancelAll() = record("cancelAll")
     }
 
     private class FakeLifecycle(private val state: MutableStateFlow<Boolean>) : IAppLifecycle {
