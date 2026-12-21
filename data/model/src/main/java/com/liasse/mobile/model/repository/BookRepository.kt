@@ -45,6 +45,8 @@ class BookRepository @Inject constructor(
         return dao.observeBookCount(status.value)
     }
 
+    override fun observeHasBooks(): Flow<Boolean> = dao.observeHasBooks()
+
     override suspend fun getBookById(id: String): BookData? =
         dao.getBookById(id)?.toDomain(coverStorage::absolutePath)
 

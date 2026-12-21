@@ -34,17 +34,28 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.transformLatest
 
 internal val SYNCING_PILL_DELAY: Duration = 2.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
-internal fun Flow<Boolean>.shownAfter(wait: Duration): Flow<Boolean> = distinctUntilChanged()
-    .transformLatest { running ->
-        if (running) delay(wait)
-        emit(running)
-    }
-    .distinctUntilChanged()
+internal fun Flow<Boolean>.shownAfter(wait: Duration, libraryHasBooks: Flow<Boolean> = flowOf(true)): Flow<Boolean> =
+    distinctUntilChanged()
+        .transformLatest { running ->
+            if (!running) {
+                emit(false)
+            } else if (libraryHasBooks.first()) {
+                delay(wait)
+                emit(true)
+            } else {
+                emit(true)
+                libraryHasBooks.first { it }
+                emit(false)
+            }
+        }
+        .distinctUntilChanged()
 
 @Composable
 fun SyncingPill(visible: Boolean, modifier: Modifier = Modifier) {
