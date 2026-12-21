@@ -6,11 +6,7 @@ sealed interface AuthState {
     data object Unavailable : AuthState
     data object Loading : AuthState
     data object SignedOut : AuthState
-    data class SignedIn(
-        val email: String?,
-        val name: String? = null,
-        val avatarUrl: String? = null,
-    ) : AuthState
+    data class SignedIn(val email: String?, val name: String? = null, val avatarUrl: String? = null) : AuthState
 }
 
 interface IAuthRepository {

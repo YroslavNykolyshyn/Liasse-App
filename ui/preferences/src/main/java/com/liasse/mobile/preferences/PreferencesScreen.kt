@@ -324,11 +324,7 @@ private fun AppearanceCard(
 }
 
 @Composable
-private fun ProfileAvatar(
-    name: String?,
-    photo: String?,
-    onEditClick: () -> Unit,
-) {
+private fun ProfileAvatar(name: String?, photo: String?, onEditClick: () -> Unit) {
     val colors = AppTheme.colors
 
     Box(modifier = Modifier.size(104.dp)) {
@@ -498,6 +494,7 @@ private fun ProfileCard(
             account.isBusy || auth == AuthState.Loading -> CircularProgressIndicator(
                 color = colors.primary,
             )
+
             signedIn != null -> Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -516,7 +513,9 @@ private fun ProfileCard(
                     onClick = { onAction(PreferencesUIAction.OnSignOutClick) },
                 )
             }
+
             auth == AuthState.Unavailable -> Unit
+
             else -> AppActionButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.account_sign_in),
@@ -527,10 +526,7 @@ private fun ProfileCard(
 }
 
 @Composable
-private fun SignOutDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
+private fun SignOutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.account_sign_out_title)) },
@@ -550,11 +546,7 @@ private fun SignOutDialog(
 }
 
 @Composable
-private fun SignOutWithUnsyncedChangesDialog(
-    count: Int,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
+private fun SignOutWithUnsyncedChangesDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.account_sign_out_unsynced_title)) },
@@ -576,10 +568,7 @@ private fun SignOutWithUnsyncedChangesDialog(
 }
 
 @Composable
-private fun DeleteAccountDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
+private fun DeleteAccountDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.account_delete_title)) },
@@ -622,10 +611,7 @@ private val AccountTask.errorMessage: Int
     }
 
 @Composable
-private fun ReplaceLocalDataDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
+private fun ReplaceLocalDataDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.account_replace_local_data_title)) },
@@ -655,10 +641,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun ThemeSection(
-    selected: ThemeMode,
-    onSelect: (ThemeMode) -> Unit,
-) {
+private fun ThemeSection(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle("Theme")
         Row(
@@ -721,10 +704,7 @@ private fun ThemeChip(
 }
 
 @Composable
-private fun AccentSection(
-    selected: AccentColor,
-    onSelect: (AccentColor) -> Unit,
-) {
+private fun AccentSection(selected: AccentColor, onSelect: (AccentColor) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle("Accent color")
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -740,11 +720,7 @@ private fun AccentSection(
 }
 
 @Composable
-private fun AccentSwatch(
-    accent: AccentColor,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
+private fun AccentSwatch(accent: AccentColor, selected: Boolean, onClick: () -> Unit) {
     val ringColor by animateColorAsState(
         targetValue = if (selected) accent.color else Color.Transparent,
         label = "swatchRing",
@@ -769,10 +745,7 @@ private fun AccentSwatch(
 }
 
 @Composable
-private fun FontSizeSection(
-    fontScale: Float,
-    onFontScaleChanged: (Float) -> Unit,
-) {
+private fun FontSizeSection(fontScale: Float, onFontScaleChanged: (Float) -> Unit) {
     val colors = AppTheme.colors
 
     val sliderState = rememberSliderState(

@@ -11,7 +11,7 @@ data class AddBookUiState(
     val validationErrors: Set<BookValidationError> = emptySet(),
     val isGenreSheetVisible: Boolean = false,
     val isCoverTooLarge: Boolean = false,
-    )
+)
 
 data class AddBookItem(
     val title: String = "",

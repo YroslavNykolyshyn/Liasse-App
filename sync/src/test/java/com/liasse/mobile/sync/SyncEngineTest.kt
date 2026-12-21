@@ -12,6 +12,12 @@ import com.liasse.mobile.database.session.ReadingSessionEntity
 import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.image.CoverEncoder
 import com.liasse.mobile.sharedapp.logger.LogcatLogger
+import java.io.File
+import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
@@ -29,12 +35,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.io.File
-import java.io.IOException
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
-import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -858,18 +858,30 @@ class SyncEngineTest {
     private suspend fun localBook(id: String): BookEntity = requireNotNull(dao.getBookEntity(id))
 
     private fun book(id: String, title: String = "Dune", currentPage: Long? = null) = BookEntity(
-        id = id, title = title, author = "Frank Herbert", status = "reading", currentPage = currentPage,
+        id = id,
+        title = title,
+        author = "Frank Herbert",
+        status = "reading",
+        currentPage = currentPage,
     )
 
     private fun genre(id: String, name: String) = BookGenreEntity(id = id, name = name, isCustom = true)
 
     private fun session(id: String, bookId: String) = ReadingSessionEntity(
-        id = id, bookId = bookId, startedAt = 50, startPage = 0, updatedAt = 50,
+        id = id,
+        bookId = bookId,
+        startedAt = 50,
+        startPage = 0,
+        updatedAt = 50,
     )
 
     private fun remoteGenre(id: String, name: String, isCustom: Boolean = true) = RemoteGenre(
-        id = id, name = name, isCustom = isCustom, clientUpdatedAt = 10,
-        deletedAt = null, updatedAt = remote.nextTimestamp(),
+        id = id,
+        name = name,
+        isCustom = isCustom,
+        clientUpdatedAt = 10,
+        deletedAt = null,
+        updatedAt = remote.nextTimestamp(),
     )
 
     private fun remoteBook(

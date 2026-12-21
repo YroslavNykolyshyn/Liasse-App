@@ -40,8 +40,9 @@ import kotlin.math.roundToInt
 enum class SwipeItemType {
     Favorite,
     Delete,
-    Move
+    Move,
 }
+
 @Composable
 fun SwipeableBookItem(
     modifier: Modifier = Modifier,
@@ -119,9 +120,13 @@ fun SwipeableBookItem(
                         onDragEnd = {
                             isDragging = false
                             dragOffset = when {
-                                dragOffset > actionWidthPx / 2 -> maxOffset    // snap open to the start action
-                                dragOffset < -actionWidthPx / 2 -> minOffset   // snap open to the end action
-                                else -> 0f                                     // snap closed
+                                dragOffset > actionWidthPx / 2 -> maxOffset
+
+                                // snap open to the start action
+                                dragOffset < -actionWidthPx / 2 -> minOffset
+
+                                // snap open to the end action
+                                else -> 0f // snap closed
                             }
                         },
                         onDragCancel = {
@@ -143,31 +148,43 @@ private fun SwipeActionButton(
 ) {
     val icon = when (type) {
         SwipeItemType.Favorite -> {
-            if (isFavorite) Icons.Filled.Favorite
-            else Icons.Outlined.FavoriteBorder
+            if (isFavorite) {
+                Icons.Filled.Favorite
+            } else {
+                Icons.Outlined.FavoriteBorder
+            }
         }
 
         SwipeItemType.Delete -> Icons.Default.Delete
+
         SwipeItemType.Move -> Icons.Default.MoveDown
     }
 
     val contentColor = when (type) {
         SwipeItemType.Favorite -> {
-            if (isFavorite) colors.favoriteBackground
-            else Color.White
+            if (isFavorite) {
+                colors.favoriteBackground
+            } else {
+                Color.White
+            }
         }
 
         SwipeItemType.Delete -> Color.White
+
         SwipeItemType.Move -> Color.White
     }
 
     val backgroundColor = when (type) {
         SwipeItemType.Favorite -> {
-            if (isFavorite) colors.surface
-            else colors.primary
+            if (isFavorite) {
+                colors.surface
+            } else {
+                colors.primary
+            }
         }
 
         SwipeItemType.Delete -> colors.deleteColor
+
         SwipeItemType.Move -> colors.primary
     }
 
@@ -177,6 +194,7 @@ private fun SwipeActionButton(
         }
 
         SwipeItemType.Delete -> "Delete book"
+
         SwipeItemType.Move -> "Move book to shelf"
     }
 

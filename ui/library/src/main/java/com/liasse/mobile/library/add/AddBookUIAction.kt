@@ -4,7 +4,6 @@ import android.net.Uri
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
 
-
 sealed interface AddBookUIAction {
     data object OnBackClicked : AddBookUIAction
     data object OnScanIsbnClicked : AddBookUIAction

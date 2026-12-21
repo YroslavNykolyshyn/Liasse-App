@@ -17,12 +17,7 @@ import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 
 @Composable
-fun StatsOverviewTile(
-    value: String,
-    label: String,
-    caption: String,
-    modifier: Modifier = Modifier,
-) {
+fun StatsOverviewTile(value: String, label: String, caption: String, modifier: Modifier = Modifier) {
     val dimensions = AppTheme.dimensions
     Column(
         modifier = modifier

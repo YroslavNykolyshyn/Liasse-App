@@ -11,9 +11,7 @@ interface ITimeSource {
     fun today(): LocalDate
 }
 
-class SystemTimeSource @Inject constructor(
-    private val clock: Clock,
-) : ITimeSource {
+class SystemTimeSource @Inject constructor(private val clock: Clock) : ITimeSource {
     override fun nowMillis(): Long = clock.millis()
 
     override fun zone(): ZoneId = ZoneId.systemDefault()

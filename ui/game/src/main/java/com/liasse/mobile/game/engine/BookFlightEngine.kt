@@ -6,12 +6,11 @@ import kotlin.random.Random
 /** Physics, obstacle generation and collisions. Pure Kotlin, so it is unit testable. */
 class BookFlightEngine(private val random: Random = Random.Default) {
 
-    fun flap(world: BookFlightWorld): BookFlightWorld =
-        if (world.isCrashed) {
-            world
-        } else {
-            world.copy(velocity = Config.FLAP_VELOCITY, lastFlapTime = world.time)
-        }
+    fun flap(world: BookFlightWorld): BookFlightWorld = if (world.isCrashed) {
+        world
+    } else {
+        world.copy(velocity = Config.FLAP_VELOCITY, lastFlapTime = world.time)
+    }
 
     /** Advances only the animation clock, for the hovering book before a run. */
     fun idle(world: BookFlightWorld, deltaSeconds: Float): BookFlightWorld =
@@ -89,11 +88,7 @@ class BookFlightEngine(private val random: Random = Random.Default) {
     }
 
     /** Returns the same list instance on frames where nothing is added or removed. */
-    private fun updateObstacles(
-        current: List<Obstacle>,
-        distance: Float,
-        worldWidth: Float,
-    ): List<Obstacle> {
+    private fun updateObstacles(current: List<Obstacle>, distance: Float, worldWidth: Float): List<Obstacle> {
         val last = current.lastOrNull()
         val needsSpawn = last == null || last.x - distance < worldWidth
         val first = current.firstOrNull()

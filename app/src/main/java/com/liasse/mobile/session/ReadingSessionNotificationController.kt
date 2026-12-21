@@ -19,6 +19,9 @@ import com.liasse.mobile.model.di.ApplicationScope
 import com.liasse.mobile.model.repository.session.IReadingSessionRepository
 import com.liasse.mobile.model.repository.session.ReadingSession
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
@@ -26,9 +29,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class ReadingSessionNotificationController @Inject constructor(
@@ -121,11 +121,11 @@ class ReadingSessionNotificationController @Inject constructor(
 
     private fun canPost(): Boolean {
         val permissionOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) ==
-                PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) ==
+            PackageManager.PERMISSION_GRANTED
         return permissionOk && manager.areNotificationsEnabled()
     }
 
@@ -168,7 +168,7 @@ class ReadingSessionNotificationController @Inject constructor(
 
         return NotificationCompat.Action.Builder(0, context.getString(R.string.session_action_set_page), pendingIntent)
             .addRemoteInput(remoteInput)
-            .setAllowGeneratedReplies(false)   // no AI smart-reply suggestions
+            .setAllowGeneratedReplies(false) // no AI smart-reply suggestions
             .setShowsUserInterface(false)
             .build()
     }

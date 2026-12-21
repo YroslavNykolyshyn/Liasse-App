@@ -191,11 +191,7 @@ private fun PlayingOverlay(uiState: BookFlightState, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun OverlayVisibility(
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
+private fun OverlayVisibility(visible: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
@@ -207,11 +203,7 @@ private fun OverlayVisibility(
 }
 
 @Composable
-private fun ReadyCard(
-    uiState: BookFlightState,
-    world: () -> BookFlightWorld,
-    onStart: () -> Unit,
-) {
+private fun ReadyCard(uiState: BookFlightState, world: () -> BookFlightWorld, onStart: () -> Unit) {
     GameCard {
         Title(stringResource(R.string.book_flight_title))
         FlyingBookIllustration(

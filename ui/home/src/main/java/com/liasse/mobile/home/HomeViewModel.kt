@@ -15,13 +15,13 @@ import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.repository.session.IReadingSessionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -39,7 +39,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onAction(action: HomeUIAction) {
-        when(action) {
+        when (action) {
             HomeUIAction.OnAddBookInProgress -> {
                 navigation.goTo(AddBookInProgress)
             }
@@ -47,6 +47,7 @@ class HomeViewModel @Inject constructor(
             is HomeUIAction.OnCurrentPageChanged -> {
                 updateReadingProgress(action.value)
             }
+
             is HomeUIAction.OnFinishBookInProgress -> {
                 navigation.goTo(FinishBook(action.id))
             }
@@ -70,9 +71,13 @@ class HomeViewModel @Inject constructor(
             is HomeUIAction.OnDeleteBookToRead -> {
                 deleteBook(action.book)
             }
+
             HomeUIAction.OnPickFromShelf -> _uiState.update { it.copy(isShelfPickerVisible = true) }
+
             HomeUIAction.OnDismissShelfPicker -> _uiState.update { it.copy(isShelfPickerVisible = false) }
+
             is HomeUIAction.OnStartBookFromShelf -> startBookFromShelf(action.bookId)
+
             is HomeUIAction.OnMoveToShelf -> {
                 moveToShelfFromInProgress(action.book)
             }
@@ -125,7 +130,7 @@ class HomeViewModel @Inject constructor(
 
         viewModelScope.launch {
             bookRepository.updateBook(
-                book.copy(currentPage = currentPage)
+                book.copy(currentPage = currentPage),
             )
         }
     }

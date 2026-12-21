@@ -1,7 +1,7 @@
 package com.liasse.mobile.di
 
-import com.liasse.mobile.nav3.Navigation
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.nav3.Navigation
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -14,7 +14,5 @@ abstract class NavigationModule {
 
     @Binds
     @ActivityRetainedScoped
-    abstract fun bindNavigation(
-        implementation: Navigation
-    ): INavigation
+    abstract fun bindNavigation(implementation: Navigation): INavigation
 }

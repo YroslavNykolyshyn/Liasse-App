@@ -6,15 +6,15 @@ import com.liasse.mobile.model.repository.stats.IReadingGoalRepository
 import com.liasse.mobile.model.repository.stats.IReadingStatsRepository
 import com.liasse.mobile.model.time.ITimeSource
 import com.liasse.mobile.sharedapp.logger.ILogger
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import java.util.concurrent.atomic.AtomicBoolean
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class AchievementTracker @Inject constructor(

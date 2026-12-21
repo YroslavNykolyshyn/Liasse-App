@@ -28,21 +28,19 @@ object ReadingDayAggregator {
         return MonthReadingStats(month = month, days = days)
     }
 
-    private fun summarizeBooks(
-        sessions: List<ReadingSessionRecord>,
-        nowMillis: Long,
-    ): List<BookReadingSummary> = sessions
-        .groupBy { it.bookId }
-        .map { (bookId, bookSessions) ->
-            val first = bookSessions.first()
-            BookReadingSummary(
-                bookId = bookId,
-                title = first.bookTitle,
-                author = first.bookAuthor,
-                coverPath = first.bookCoverPath,
-                durationMillis = bookSessions.sumOf { it.durationMillis(nowMillis) },
-                pagesRead = bookSessions.sumOf { it.pagesRead },
-                sessionCount = bookSessions.size,
-            )
-        }
+    private fun summarizeBooks(sessions: List<ReadingSessionRecord>, nowMillis: Long): List<BookReadingSummary> =
+        sessions
+            .groupBy { it.bookId }
+            .map { (bookId, bookSessions) ->
+                val first = bookSessions.first()
+                BookReadingSummary(
+                    bookId = bookId,
+                    title = first.bookTitle,
+                    author = first.bookAuthor,
+                    coverPath = first.bookCoverPath,
+                    durationMillis = bookSessions.sumOf { it.durationMillis(nowMillis) },
+                    pagesRead = bookSessions.sumOf { it.pagesRead },
+                    sessionCount = bookSessions.size,
+                )
+            }
 }

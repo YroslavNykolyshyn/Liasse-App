@@ -6,12 +6,12 @@ import com.liasse.mobile.database.BookDao
 import com.liasse.mobile.model.RecommendedBook
 import com.liasse.mobile.model.toRecommendedBook
 import com.liasse.mobile.sharedapp.logger.ILogger
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 class RecommendationRepository internal constructor(
     private val api: GoogleBooksApi,
@@ -73,15 +73,14 @@ class RecommendationRepository internal constructor(
         return if (books.isEmpty() && startIndex > 0) searchGenre(genre, startIndex = 0) else books
     }
 
-    private suspend fun searchGenre(genre: String, startIndex: Int): List<RecommendedBook> =
-        api.searchVolumes(
-            query = "subject:\"${genre.replace("\"", "")}\"",
-            apiKey = config.apiKey,
-            maxResults = RESULTS_PER_GENRE,
-            startIndex = startIndex,
-        )
-            .items.orEmpty()
-            .mapNotNull { it.toRecommendedBook(searchedGenre = genre) }
+    private suspend fun searchGenre(genre: String, startIndex: Int): List<RecommendedBook> = api.searchVolumes(
+        query = "subject:\"${genre.replace("\"", "")}\"",
+        apiKey = config.apiKey,
+        maxResults = RESULTS_PER_GENRE,
+        startIndex = startIndex,
+    )
+        .items.orEmpty()
+        .mapNotNull { it.toRecommendedBook(searchedGenre = genre) }
 
     private fun editionKey(title: String, author: String) = "${title.trim().lowercase()}|${author.trim().lowercase()}"
 

@@ -22,29 +22,20 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideDatabase(
-        @ApplicationContext context: Context
-    ): BookDatabase {
-        return Room.databaseBuilder(
-            context,
-            BookDatabase::class.java,
-            "books.db"
-        ).build()
-    }
+    fun provideDatabase(@ApplicationContext context: Context): BookDatabase = Room.databaseBuilder(
+        context,
+        BookDatabase::class.java,
+        "books.db",
+    ).build()
 
     @Provides
-    fun provideBookDao(
-        database: BookDatabase
-    ): BookDao = database.bookDao()
+    fun provideBookDao(database: BookDatabase): BookDao = database.bookDao()
 
     @Provides
-    fun provideBookGenreDao(
-        database: BookDatabase
-    ): BookGenreDao = database.bookGenreDao()
+    fun provideBookGenreDao(database: BookDatabase): BookGenreDao = database.bookGenreDao()
 
     @Provides
-    fun provideReadingSessionDao(database: BookDatabase): ReadingSessionDao =
-        database.readingSessionDao()
+    fun provideReadingSessionDao(database: BookDatabase): ReadingSessionDao = database.readingSessionDao()
 
     @Provides
     fun provideSyncDao(database: BookDatabase): SyncDao = database.syncDao()

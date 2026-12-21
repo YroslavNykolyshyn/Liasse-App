@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.liasse.mobile.library.R
 import com.liasse.mobile.core.R as CoreR
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.utils.CameraImageProvider.createImageUri
@@ -31,6 +30,7 @@ import com.liasse.mobile.core.widgets.AppModalBottomSheet
 import com.liasse.mobile.core.widgets.AppScanIsbnCard
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.BookContentLayout
+import com.liasse.mobile.library.R
 import com.liasse.mobile.model.BookGenre
 
 @Composable
@@ -105,8 +105,8 @@ fun AddBookScreen(
 
                     galleryLauncher.launch(
                         PickVisualMediaRequest(
-                            ActivityResultContracts.PickVisualMedia.ImageOnly
-                        )
+                            ActivityResultContracts.PickVisualMedia.ImageOnly,
+                        ),
                     )
                 },
                 onCameraClick = {
@@ -120,7 +120,7 @@ fun AddBookScreen(
                     showImageSourceSheet = false
                 },
             )
-        }
+        },
     ) { paddingValues ->
         BookContentLayout(
             paddingValues = paddingValues,
@@ -140,7 +140,7 @@ fun AddBookScreen(
             onRatingChanged = { onAction(AddBookUIAction.OnRatingChanged(it)) },
             onStartedDateChanged = { onAction(AddBookUIAction.OnStartedDateChanged(it)) },
             onFinishedDateChanged = { onAction(AddBookUIAction.OnFinishedDateChanged(it)) },
-            onTotalPagesChanged = { onAction(AddBookUIAction.OnTotalPagesChanged(it))},
+            onTotalPagesChanged = { onAction(AddBookUIAction.OnTotalPagesChanged(it)) },
             onSummaryChanged = { onAction(AddBookUIAction.OnSummaryChanged(it)) },
             onNoteChanged = { onAction(AddBookUIAction.OnNoteChanged(it)) },
             onCoverChange = {

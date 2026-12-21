@@ -16,7 +16,7 @@ data class HomeUIState(
     val isFinishEnable: Boolean
         get() = bookInProgress?.let {
             it.totalPages != null &&
-                    it.currentPage != null &&
-                    it.totalPages == it.currentPage
+                it.currentPage != null &&
+                it.totalPages == it.currentPage
         } == true
 }

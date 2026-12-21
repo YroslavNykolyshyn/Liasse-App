@@ -2,13 +2,11 @@ package com.liasse.mobile.api.books
 
 import android.content.Context
 import android.content.pm.PackageManager
+import java.security.MessageDigest
 import okhttp3.Interceptor
 import okhttp3.Response
-import java.security.MessageDigest
 
-class AndroidAppHeadersInterceptor(
-    private val context: Context,
-) : Interceptor {
+class AndroidAppHeadersInterceptor(private val context: Context) : Interceptor {
 
     private val certificateSha1: String? by lazy { readSigningCertificateSha1() }
 

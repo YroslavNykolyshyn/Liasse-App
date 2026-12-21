@@ -12,7 +12,7 @@ data class BookInProgressState(
     val validationErrors: Set<BookValidationError> = emptySet(),
     val isGenreSheetVisible: Boolean = false,
     val isCoverTooLarge: Boolean = false,
-    )
+)
 
 data class BookInProgressItem(
     val coverPath: String? = "",

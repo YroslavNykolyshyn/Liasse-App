@@ -57,10 +57,7 @@ fun BookGenre.toEntity() = BookGenreEntity(
     isCustom = isCustom,
 )
 
-fun RecommendedBook.toBookData(
-    status: ReadingStatus,
-    selectedGenres: List<BookGenre>,
-) = BookData(
+fun RecommendedBook.toBookData(status: ReadingStatus, selectedGenres: List<BookGenre>) = BookData(
     id = id,
     title = title,
     author = author,

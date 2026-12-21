@@ -32,7 +32,7 @@ interface BookDao {
         WHERE status = :status AND deletedAt IS NULL
           AND finishedDate >= :from AND finishedDate < :to
         ORDER BY finishedDate
-        """
+        """,
     )
     fun observeFinishedBetween(status: String, from: Long, to: Long): Flow<List<FinishedBookRow>>
 
@@ -58,7 +58,7 @@ interface BookDao {
                 updatedAt = existing?.let { maxOf(now, it.updatedAt + 1) } ?: now,
                 deletedAt = null,
                 dirty = true,
-            )
+            ),
         )
     }
 
@@ -83,15 +83,15 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE bookId = :bookId AND endedAt IS NULL AND deletedAt IS NULL
-    """
+    """,
     )
     suspend fun endActiveSessionOfBook(bookId: String, now: Long)
 
     @Transaction
     suspend fun insertBookEnsuringGenre(book: BookEntity, genre: BookGenreEntity?, now: Long) {
         val genreId = genre?.let { g ->
-            val row = getGenreById(g.id)    // already there
-                ?: getGenreByName(g.name)   // same name under another id: reuse that row
+            val row = getGenreById(g.id) // already there
+                ?: getGenreByName(g.name) // same name under another id: reuse that row
                 ?: g.copy(updatedAt = now, deletedAt = null, dirty = true)
                     .also { insertGenre(it) } // genuinely new
 
@@ -112,7 +112,7 @@ interface BookDao {
     UPDATE book
     SET deletedAt = :now, coverPath = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
     suspend fun tombstoneBook(id: String, now: Long)
 
@@ -121,7 +121,7 @@ interface BookDao {
     UPDATE reading_session
     SET deletedAt = :now, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE bookId = :bookId AND deletedAt IS NULL
-    """
+    """,
     )
     suspend fun tombstoneSessionsOfBook(bookId: String, now: Long)
 
@@ -130,7 +130,7 @@ interface BookDao {
     UPDATE book
     SET favorite = NOT COALESCE(favorite, 0), updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :bookId AND deletedAt IS NULL
-    """
+    """,
     )
     suspend fun toggleFavorite(bookId: String, now: Long): Int
 
@@ -143,7 +143,7 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
     suspend fun markAsReading(id: String, status: String, now: Long)
 
@@ -155,7 +155,7 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
     suspend fun moveToShelf(id: String, status: String, now: Long)
 
@@ -167,7 +167,7 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
     suspend fun changeCurrentPage(id: String, delta: Long, now: Long)
 
@@ -178,7 +178,7 @@ interface BookDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
     suspend fun setCurrentPageClamped(id: String, page: Long, now: Long)
 
@@ -196,7 +196,7 @@ interface BookDao {
     UPDATE book_genres
     SET deletedAt = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND deletedAt IS NOT NULL
-    """
+    """,
     )
     suspend fun restoreGenre(id: String, now: Long)
 
@@ -226,7 +226,7 @@ interface BookDao {
     UPDATE book_genres
     SET deletedAt = :now, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND deletedAt IS NULL
-    """
+    """,
     )
     suspend fun tombstoneGenre(id: String, now: Long)
 
@@ -235,7 +235,7 @@ interface BookDao {
     UPDATE book_genres
     SET name = :name, isCustom = :isCustom, deletedAt = NULL, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id = :id AND (name != :name OR isCustom != :isCustom OR deletedAt IS NOT NULL)
-    """
+    """,
     )
     suspend fun updateGenreDetails(id: String, name: String, isCustom: Boolean, now: Long)
 
@@ -250,7 +250,7 @@ interface BookDao {
     UPDATE book_genres
     SET isCustom = 1, updatedAt = MAX(:now, updatedAt + 1), dirty = 1
     WHERE id NOT IN (:predefinedIds) AND isCustom = 0
-    """
+    """,
     )
     suspend fun markCustomGenres(predefinedIds: List<String>, now: Long)
 

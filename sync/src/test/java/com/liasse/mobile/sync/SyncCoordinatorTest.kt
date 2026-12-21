@@ -3,13 +3,17 @@ package com.liasse.mobile.sync
 import androidx.room.Room
 import com.liasse.mobile.database.BookDatabase
 import com.liasse.mobile.database.BookEntity
+import com.liasse.mobile.database.sync.SyncMetaEntity
 import com.liasse.mobile.model.repository.auth.AuthState
 import com.liasse.mobile.model.repository.auth.IAuthRepository
-import com.liasse.mobile.sharedapp.logger.LogcatLogger
 import com.liasse.mobile.sharedapp.lifecycle.IAppLifecycle
+import com.liasse.mobile.sharedapp.logger.LogcatLogger
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import com.liasse.mobile.sync.schedule.SyncCoordinator
 import com.liasse.mobile.sync.schedule.SyncScheduler
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,10 +23,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import com.liasse.mobile.database.sync.SyncMetaEntity
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -112,7 +112,10 @@ class SyncCoordinatorTest {
         eventually { assertEquals(2, scheduler.calls.size) }
 
         repeat(5) { page ->
-            db.bookDao().saveBook(BookEntity(id = "b1", title = "Dune", author = "FH", status = "reading", currentPage = page.toLong()), now = page.toLong())
+            db.bookDao().saveBook(
+                BookEntity(id = "b1", title = "Dune", author = "FH", status = "reading", currentPage = page.toLong()),
+                now = page.toLong(),
+            )
             delay(DEBOUNCE / 4)
         }
 
@@ -277,7 +280,12 @@ class SyncCoordinatorTest {
         try {
             withTimeout(TIMEOUT) {
                 while (true) {
-                    try { check(); return@withTimeout } catch (e: AssertionError) { last = e }
+                    try {
+                        check()
+                        return@withTimeout
+                    } catch (e: AssertionError) {
+                        last = e
+                    }
                     delay(20)
                 }
             }

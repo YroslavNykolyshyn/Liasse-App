@@ -12,14 +12,14 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.liasse.mobile.session.ReadingSessionNotificationController
 import com.liasse.mobile.core.navigation.EntryProviderInstaller
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.theme.MaterialAppTheme
 import com.liasse.mobile.core.theme.isDark
+import com.liasse.mobile.session.ReadingSessionNotificationController
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -29,11 +29,10 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var entryProviderInstallers:
-            Set<@JvmSuppressWildcards EntryProviderInstaller>
+        Set<@JvmSuppressWildcards EntryProviderInstaller>
 
     @Inject
     lateinit var sessionNotifications: ReadingSessionNotificationController
-
 
     private val viewModel: MainViewModel by viewModels()
 

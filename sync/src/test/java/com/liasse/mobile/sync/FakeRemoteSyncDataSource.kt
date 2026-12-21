@@ -89,8 +89,11 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
         failIfUnreachable()
         beforeSessionsChangedSince().also { beforeSessionsChangedSince = {} }
         return changedSince(
-            sessions.values, cursor, limit,
-            RemoteReadingSession::updatedAt, RemoteReadingSession::id,
+            sessions.values,
+            cursor,
+            limit,
+            RemoteReadingSession::updatedAt,
+            RemoteReadingSession::id,
         )
     }
 

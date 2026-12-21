@@ -6,10 +6,7 @@ sealed interface ScanIsbnUIAction {
     data object OnBackClicked : ScanIsbnUIAction
     data object OnAddManuallyClicked : ScanIsbnUIAction
 
-    data class OnCameraPermissionResult(
-        val isGranted: Boolean,
-        val canAskAgain: Boolean,
-    ) : ScanIsbnUIAction
+    data class OnCameraPermissionResult(val isGranted: Boolean, val canAskAgain: Boolean) : ScanIsbnUIAction
     data object OnCameraUnavailable : ScanIsbnUIAction
     data class OnBarcodeDetected(val rawValue: String) : ScanIsbnUIAction
 

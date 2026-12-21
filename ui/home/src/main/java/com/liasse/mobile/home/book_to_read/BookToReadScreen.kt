@@ -136,8 +136,8 @@ fun BookToReadScreen(
 
                     galleryLauncher.launch(
                         PickVisualMediaRequest(
-                            ActivityResultContracts.PickVisualMedia.ImageOnly
-                        )
+                            ActivityResultContracts.PickVisualMedia.ImageOnly,
+                        ),
                     )
                 },
                 onCameraClick = {
@@ -151,7 +151,7 @@ fun BookToReadScreen(
                     showImageSourceSheet = false
                 },
             )
-        }
+        },
     ) { paddingValues ->
         if (state.isLoading) {
             AppCircularLoadingIndicator()
@@ -286,7 +286,7 @@ fun BookToReadScreen(
                         },
                         onAddCustomGenre = { onAction(BookToReadUIAction.OnAddCustomGenre(it)) },
                         onDeleteCustomGenre = { onAction(BookToReadUIAction.OnDeleteCustomGenre(it)) },
-                        onDismiss = { onAction(BookToReadUIAction.OnHideGenreSheet)},
+                        onDismiss = { onAction(BookToReadUIAction.OnHideGenreSheet) },
                         isSaving = false,
                         isDeleting = false,
                     )

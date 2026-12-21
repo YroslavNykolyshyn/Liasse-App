@@ -127,8 +127,7 @@ class BookToReadViewModelTest {
         coVerify(exactly = 0) { bookRepository.saveBook(any(), any()) }
     }
 
-    private fun viewModel(bookId: String?) =
-        BookToReadViewModel(bookId, navigation, bookRepository, logger)
+    private fun viewModel(bookId: String?) = BookToReadViewModel(bookId, navigation, bookRepository, logger)
 
     private companion object {
         const val BOOK_ID = "book-1"

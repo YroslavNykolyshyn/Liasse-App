@@ -8,5 +8,5 @@ import com.liasse.mobile.core.R
 
 val DMSerifDisplay = FontFamily(
     Font(R.font.dm_serif_display_regular, FontWeight.Normal),
-    Font(R.font.dm_serif_display_italic, FontWeight.Normal, FontStyle.Italic)
+    Font(R.font.dm_serif_display_italic, FontWeight.Normal, FontStyle.Italic),
 )

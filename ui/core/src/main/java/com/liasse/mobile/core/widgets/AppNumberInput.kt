@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 
-
 @Composable
 fun AppNumberInput(
     label: String,
@@ -53,8 +52,11 @@ fun AppNumberInput(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (height != null) Modifier.height(height)
-                    else Modifier
+                    if (height != null) {
+                        Modifier.height(height)
+                    } else {
+                        Modifier
+                    },
                 ),
             placeholder = {
                 Text(

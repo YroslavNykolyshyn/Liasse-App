@@ -9,6 +9,8 @@ import androidx.core.content.getSystemService
 import com.liasse.mobile.di.IoDispatcher
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -19,8 +21,6 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.shareIn
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class NetworkMonitor @Inject constructor(
@@ -66,9 +66,10 @@ class NetworkMonitor @Inject constructor(
     private fun ConnectivityManager.isCurrentlyConnected(): Boolean =
         activeNetwork?.let(::getNetworkCapabilities)?.isUsable() ?: false
 
-    private fun NetworkCapabilities.isUsable(): Boolean =
-        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    private fun NetworkCapabilities.isUsable(): Boolean = hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 
-    private companion object { const val TAG = "NetworkMonitor" }
+    private companion object {
+        const val TAG = "NetworkMonitor"
+    }
 }

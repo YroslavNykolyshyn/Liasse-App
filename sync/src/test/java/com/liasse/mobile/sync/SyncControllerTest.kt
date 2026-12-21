@@ -8,6 +8,9 @@ import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.image.CoverEncoder
 import com.liasse.mobile.sharedapp.logger.LogcatLogger
 import com.liasse.mobile.sync.schedule.SyncScheduler
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
@@ -23,9 +26,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -55,7 +55,9 @@ class SyncControllerTest {
         )
         val scheduler = object : SyncScheduler {
             override fun requestSync() = Unit
-            override fun syncNow() { scheduledNow += "syncNow" }
+            override fun syncNow() {
+                scheduledNow += "syncNow"
+            }
             override fun schedulePeriodic() = Unit
             override fun cancelAll() = Unit
         }

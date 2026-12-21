@@ -24,27 +24,21 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
-        return OkHttpClient.Builder()
-            .addInterceptor(
-                HttpLoggingInterceptor().apply {
-                    level = HttpLoggingInterceptor.Level.BASIC
-                }
-            )
-            .build()
-    }
+    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(
+            HttpLoggingInterceptor().apply {
+                level = HttpLoggingInterceptor.Level.BASIC
+            },
+        )
+        .build()
 
     @Provides
     @Singleton
-    fun provideRetrofit(
-        client: OkHttpClient,
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl(GOOGLE_BOOKS_BASE_URL)
-            .client(client)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
+    fun provideRetrofit(client: OkHttpClient): Retrofit = Retrofit.Builder()
+        .baseUrl(GOOGLE_BOOKS_BASE_URL)
+        .client(client)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
 
     @Provides
     @Singleton
@@ -52,16 +46,14 @@ object NetworkModule {
         @ApplicationContext context: Context,
         retrofit: Retrofit,
         client: OkHttpClient,
-    ): GoogleBooksApi {
-        return retrofit.newBuilder()
-            .client(
-                client.newBuilder()
-                    .addInterceptor(AndroidAppHeadersInterceptor(context))
-                    .build()
-            )
-            .build()
-            .create(GoogleBooksApi::class.java)
-    }
+    ): GoogleBooksApi = retrofit.newBuilder()
+        .client(
+            client.newBuilder()
+                .addInterceptor(AndroidAppHeadersInterceptor(context))
+                .build(),
+        )
+        .build()
+        .create(GoogleBooksApi::class.java)
 
     @Provides
     fun provideGoogleBooksConfig() = GoogleBooksConfig(apiKey = BuildConfig.GOOGLE_BOOKS_API_KEY.ifBlank { null })

@@ -56,8 +56,10 @@ fun AppActionButton(
 
     val border = when (style) {
         ButtonStyle.White -> BorderStroke(1.dp, AppTheme.colors.primary)
+
         ButtonStyle.Primary,
-        ButtonStyle.Surface -> null
+        ButtonStyle.Surface,
+        -> null
     }
 
     Row(
@@ -66,10 +68,14 @@ fun AppActionButton(
             .clip(RoundedCornerShape(24.dp))
             .background(backgroundColor)
             .then(
-                if (border != null) Modifier.border(
-                    border = border,
-                    shape = RoundedCornerShape(24.dp),
-                ) else Modifier
+                if (border != null) {
+                    Modifier.border(
+                        border = border,
+                        shape = RoundedCornerShape(24.dp),
+                    )
+                } else {
+                    Modifier
+                },
             )
             .clickable(
                 role = Role.Button,

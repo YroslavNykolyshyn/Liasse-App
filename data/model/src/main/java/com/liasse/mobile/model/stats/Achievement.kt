@@ -2,7 +2,8 @@ package com.liasse.mobile.model.stats
 
 enum class AchievementType(val value: String, val periodType: GoalPeriodType) {
     MONTHLY_GOAL("monthly_goal", GoalPeriodType.MONTH),
-    YEARLY_GOAL("yearly_goal", GoalPeriodType.YEAR);
+    YEARLY_GOAL("yearly_goal", GoalPeriodType.YEAR),
+    ;
 
     companion object {
         fun fromValue(value: String): AchievementType? = entries.firstOrNull { it.value == value }

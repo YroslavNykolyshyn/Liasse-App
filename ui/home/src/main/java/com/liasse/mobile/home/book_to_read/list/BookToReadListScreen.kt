@@ -45,10 +45,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.widgets.AppActionButton
+import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.core.widgets.CustomGenreField
@@ -60,22 +60,17 @@ import com.liasse.mobile.model.BookGenres
 import com.liasse.mobile.model.RecommendedBook
 
 @Composable
-fun BookToReadListScreen(
-    uiState: BookToReadListUiState,
-    onAction: (BookToReadListUIAction) -> Unit,
-) {
-    Scaffold(
-        topBar = {
-            AppTopBar(
-                title = "Your to read shelf", onAction = {
-                    onAction(BookToReadListUIAction.OnBackClicked)
-                })
-        }) { innerPadding ->
+fun BookToReadListScreen(uiState: BookToReadListUiState, onAction: (BookToReadListUIAction) -> Unit) {
+    Scaffold(topBar = {
+        AppTopBar(title = "Your to read shelf", onAction = {
+            onAction(BookToReadListUIAction.OnBackClicked)
+        })
+    }) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = AppTheme.dimensions.paddingBig)
+            contentPadding = PaddingValues(horizontal = AppTheme.dimensions.paddingBig),
         ) {
             items(
                 items = uiState.books,
@@ -84,7 +79,7 @@ fun BookToReadListScreen(
                 SwipeableBookItem(
                     bookId = book.id,
                     startAction = SwipeItemType.Delete,
-                    onStartAction = { onAction(BookToReadListUIAction.OnDeleteBookToRead(book)) }
+                    onStartAction = { onAction(BookToReadListUIAction.OnDeleteBookToRead(book)) },
                 ) { cardModifier ->
                     BookToReadUIItem(
                         modifier = cardModifier,
@@ -141,10 +136,7 @@ fun BookToReadListScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecommendationSheet(
-    state: BookToReadListUiState,
-    onAction: (BookToReadListUIAction) -> Unit,
-) {
+fun RecommendationSheet(state: BookToReadListUiState, onAction: (BookToReadListUIAction) -> Unit) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -224,7 +216,10 @@ fun RecommendationSheet(
                     onClick = { onAction(BookToReadListUIAction.OnSearchRecommendations) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !bookToReadState.isLoading && !bookToReadState.isSaving &&
-                            (bookToReadState.selectedGenres.isNotEmpty() || bookToReadState.customGenreInput.isNotBlank()),
+                        (
+                            bookToReadState.selectedGenres.isNotEmpty() ||
+                                bookToReadState.customGenreInput.isNotBlank()
+                            ),
                 ) { Text("Find books") }
             }
 
@@ -232,16 +227,22 @@ fun RecommendationSheet(
 
             when {
                 bookToReadState.isLoading -> item {
-                    Box(Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp), Alignment.Center) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        Alignment.Center,
+                    ) {
                         CircularProgressIndicator()
                     }
                 }
+
                 error != null -> item { Text(error, color = MaterialTheme.colorScheme.error) }
+
                 bookToReadState.hasSearched && state.books.isEmpty() -> item {
                     Text("No books found. Try different or broader genres.")
                 }
+
                 else -> items(state.recommendation.books, key = { it.id }) { book ->
                     RecommendedBookRow(
                         book = book,
@@ -273,12 +274,12 @@ private fun RecommendedBookRow(book: RecommendedBook, onClick: () -> Unit) {
                 book.title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 book.author,
                 style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.colors.secondary
+                color = AppTheme.colors.secondary,
             )
             Text("${book.pageCount} pages", style = MaterialTheme.typography.labelMedium)
         }
@@ -286,10 +287,7 @@ private fun RecommendedBookRow(book: RecommendedBook, onClick: () -> Unit) {
 }
 
 @Composable
-fun OfflineDialog(
-    onOpenSettings: () -> Unit,
-    onDismiss: () -> Unit,
-) {
+fun OfflineDialog(onOpenSettings: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
 
     AlertDialog(
@@ -318,6 +316,5 @@ private fun Context.openInternetSettings() {
         startActivity(Intent(Settings.ACTION_SETTINGS))
     }
 }
-
 
 private const val MAX_GENRES = 3

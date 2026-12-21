@@ -14,7 +14,7 @@ interface ReadingGoalDao {
         WHERE period = :period AND periodKey <= :periodKey
         ORDER BY periodKey DESC
         LIMIT 1
-        """
+        """,
     )
     fun observeEffective(period: String, periodKey: String): Flow<ReadingGoalEntity?>
 
@@ -38,7 +38,7 @@ interface ReadingGoalDao {
                 target = target,
                 createdAt = existing?.createdAt ?: now,
                 updatedAt = now,
-            )
+            ),
         )
     }
 }

@@ -72,7 +72,7 @@ interface SyncDao {
         """
         UPDATE book SET coverObjectPath = :objectPath, dirty = 1
         WHERE id = :id AND coverPath = :coverPath AND coverObjectPath IS NULL AND deletedAt IS NULL
-        """
+        """,
     )
     suspend fun setCoverObjectPath(id: String, coverPath: String, objectPath: String): Int
 
@@ -80,7 +80,7 @@ interface SyncDao {
         """
         UPDATE book SET coverPath = :coverPath
         WHERE id = :id AND coverObjectPath = :objectPath AND coverPath IS NULL AND deletedAt IS NULL
-        """
+        """,
     )
     suspend fun setCoverPath(id: String, objectPath: String, coverPath: String): Int
 
@@ -128,7 +128,7 @@ interface SyncDao {
         updatedAt = MAX(:now, updatedAt + 1),
         dirty = 1
     WHERE id = :id AND endedAt IS NULL
-    """
+    """,
     )
     suspend fun endSession(id: String, now: Long)
 
@@ -147,7 +147,7 @@ interface SyncDao {
     DELETE FROM book
     WHERE deletedAt IS NOT NULL AND dirty = 0
       AND id NOT IN (SELECT bookId FROM reading_session WHERE dirty = 1)
-    """
+    """,
     )
     suspend fun purgeDeletedBooks()
 

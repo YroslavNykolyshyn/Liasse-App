@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.sp
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 
-
 @Composable
 fun AppAddBookCard(
     modifier: Modifier = Modifier,

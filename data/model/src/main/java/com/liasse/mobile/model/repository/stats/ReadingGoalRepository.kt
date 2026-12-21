@@ -9,11 +9,11 @@ import com.liasse.mobile.model.stats.ReadingGoal
 import com.liasse.mobile.model.stats.isEditable
 import com.liasse.mobile.model.stats.toDomain
 import com.liasse.mobile.model.time.ITimeSource
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 class ReadingGoalRepository @Inject constructor(
     private val goalDao: ReadingGoalDao,
@@ -26,18 +26,16 @@ class ReadingGoalRepository @Inject constructor(
             .distinctUntilChanged()
             .map { it?.toDomain(requested = period) }
 
-    override fun observeProgress(period: GoalPeriod): Flow<GoalProgress> =
-        combine(
-            observeGoal(period),
-            statsRepository.observeFinishedBooks(period),
-        ) { goal, finished ->
-            GoalProgressCalculator.progress(period, goal, finished)
-        }
+    override fun observeProgress(period: GoalPeriod): Flow<GoalProgress> = combine(
+        observeGoal(period),
+        statsRepository.observeFinishedBooks(period),
+    ) { goal, finished ->
+        GoalProgressCalculator.progress(period, goal, finished)
+    }
 
-    override fun observeAllGoals(): Flow<List<ReadingGoal>> =
-        goalDao.observeAll()
-            .distinctUntilChanged()
-            .map { rows -> rows.mapNotNull { it.toDomain() } }
+    override fun observeAllGoals(): Flow<List<ReadingGoal>> = goalDao.observeAll()
+        .distinctUntilChanged()
+        .map { rows -> rows.mapNotNull { it.toDomain() } }
 
     override suspend fun setGoal(period: GoalPeriod, target: Int) {
         require(target > 0) { "Goal target must be positive" }

@@ -39,7 +39,7 @@ fun FinishBookScreen(
                 onSaveClicked = { onAction(FinishBookUIAction.OnConfirm) },
                 buttonEnabled = state.isSaving,
             )
-        }
+        },
     ) { paddingValues ->
         if (state.isSaving) {
             AppCircularLoadingIndicator()

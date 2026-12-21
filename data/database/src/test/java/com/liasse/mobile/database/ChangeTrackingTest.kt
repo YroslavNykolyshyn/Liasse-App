@@ -60,22 +60,27 @@ class ChangeTrackingTest {
     fun localWrites_markDirty() = runBlocking {
         dao.saveBook(book(totalPages = 50), now = 100)
 
-        markAllClean(); dao.toggleFavorite("b1", now = 200)
+        markAllClean()
+        dao.toggleFavorite("b1", now = 200)
         assertChanged("b1", at = 200)
         assertEquals(true, dao.getBookEntity("b1")?.favorite)
 
-        markAllClean(); dao.markAsReading("b1", "reading", now = 300)
+        markAllClean()
+        dao.markAsReading("b1", "reading", now = 300)
         assertChanged("b1", at = 300)
         assertEquals(300L, dao.getBookEntity("b1")?.startedDate)
 
-        markAllClean(); dao.changeCurrentPage("b1", delta = 5, now = 400)
+        markAllClean()
+        dao.changeCurrentPage("b1", delta = 5, now = 400)
         assertChanged("b1", at = 400)
 
-        markAllClean(); dao.setCurrentPageClamped("b1", page = 80, now = 500)
+        markAllClean()
+        dao.setCurrentPageClamped("b1", page = 80, now = 500)
         assertChanged("b1", at = 500)
         assertEquals(50L, dao.getBookEntity("b1")?.currentPage)
 
-        markAllClean(); dao.moveToShelf("b1", "to_read", now = 600)
+        markAllClean()
+        dao.moveToShelf("b1", "to_read", now = 600)
         assertChanged("b1", at = 600)
     }
 
@@ -231,16 +236,13 @@ class ChangeTrackingTest {
         db.readingSessionDao().finishActive(now = 500)
 
         val row = db.query("SELECT endedAt, updatedAt, dirty FROM reading_session", null).use {
-            it.moveToFirst(); Triple(it.getLong(0), it.getLong(1), it.getInt(2))
+            it.moveToFirst()
+            Triple(it.getLong(0), it.getLong(1), it.getInt(2))
         }
         assertEquals(Triple(500L, 500L, 1), row)
     }
 
-    private fun book(
-        title: String = "Dune",
-        coverPath: String? = null,
-        totalPages: Long? = null,
-    ) = BookEntity(
+    private fun book(title: String = "Dune", coverPath: String? = null, totalPages: Long? = null) = BookEntity(
         id = "b1",
         title = title,
         author = "Frank Herbert",
@@ -253,7 +255,11 @@ class ChangeTrackingTest {
         BookGenreEntity(id = id, name = name, isCustom = isCustom)
 
     private fun session() = ReadingSessionEntity(
-        id = "s1", bookId = "b1", startedAt = 100, startPage = 0, updatedAt = 100,
+        id = "s1",
+        bookId = "b1",
+        startedAt = 100,
+        startPage = 0,
+        updatedAt = 100,
     )
 
     private fun markAllClean() {

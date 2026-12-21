@@ -52,9 +52,11 @@ fun StatsScreen(uiState: StatsUIState, onAction: (StatsUIAction) -> Unit, modifi
             onRetry = { onAction(StatsUIAction.OnRetry) },
             modifier = modifier,
         )
+
         null -> Box(modifier = modifier.fillMaxSize()) {
             AppCircularLoadingIndicator()
         }
+
         else -> StatsContent(uiState = uiState, calendar = calendar, onAction = onAction, modifier = modifier)
     }
 

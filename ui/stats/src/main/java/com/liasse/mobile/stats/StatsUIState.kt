@@ -23,12 +23,7 @@ data class StatsUIState(
 )
 
 @Immutable
-data class StatsOverviewUi(
-    val booksRead: Int,
-    val readingDays: Int,
-    val month: YearMonth,
-    val isCurrentMonth: Boolean,
-)
+data class StatsOverviewUi(val booksRead: Int, val readingDays: Int, val month: YearMonth, val isCurrentMonth: Boolean)
 
 @Immutable
 data class CalendarMonthUi(

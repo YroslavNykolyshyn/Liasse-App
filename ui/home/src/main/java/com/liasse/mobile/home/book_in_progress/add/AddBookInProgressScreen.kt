@@ -137,8 +137,8 @@ fun BookInProgressScreen(
 
                     galleryLauncher.launch(
                         PickVisualMediaRequest(
-                            ActivityResultContracts.PickVisualMedia.ImageOnly
-                        )
+                            ActivityResultContracts.PickVisualMedia.ImageOnly,
+                        ),
                     )
                 },
                 onCameraClick = {
@@ -152,7 +152,7 @@ fun BookInProgressScreen(
                     showImageSourceSheet = false
                 },
             )
-        }
+        },
     ) { paddingValues ->
         if (state.isLoading) {
             AppCircularLoadingIndicator()

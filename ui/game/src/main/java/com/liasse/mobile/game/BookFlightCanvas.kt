@@ -61,11 +61,7 @@ internal fun rememberBookFlightPalette(): BookFlightPalette {
  * invalidates drawing without recomposing.
  */
 @Composable
-internal fun BookFlightCanvas(
-    world: () -> BookFlightWorld,
-    showBook: Boolean,
-    modifier: Modifier = Modifier,
-) {
+internal fun BookFlightCanvas(world: () -> BookFlightWorld, showBook: Boolean, modifier: Modifier = Modifier) {
     val palette = rememberBookFlightPalette()
     val wing = remember { wingPath() }
 
@@ -89,10 +85,7 @@ internal fun BookFlightCanvas(
 
 /** The book on its own, for the start card. */
 @Composable
-internal fun FlyingBookIllustration(
-    world: () -> BookFlightWorld,
-    modifier: Modifier = Modifier,
-) {
+internal fun FlyingBookIllustration(world: () -> BookFlightWorld, modifier: Modifier = Modifier) {
     val palette = rememberBookFlightPalette()
     val wing = remember { wingPath() }
 
@@ -109,11 +102,7 @@ internal fun FlyingBookIllustration(
     }
 }
 
-private fun DrawScope.drawFlyingBook(
-    world: BookFlightWorld,
-    palette: BookFlightPalette,
-    wing: Path,
-) {
+private fun DrawScope.drawFlyingBook(world: BookFlightWorld, palette: BookFlightPalette, wing: Path) {
     val sinceFlap = world.time - world.lastFlapTime
     val flapping = sinceFlap < FLAP_ANIMATION_SECONDS
     val wingAngle = if (flapping) {
@@ -195,13 +184,7 @@ private fun DrawScope.drawObstacle(obstacle: Obstacle, distance: Float, palette:
  * Piles books from the gap edge towards the screen edge. The book at the gap is exactly
  * as wide as the hitbox; the others are inset slightly for a hand-stacked look.
  */
-private fun DrawScope.drawStack(
-    x: Float,
-    fromY: Float,
-    direction: Float,
-    seed: Int,
-    palette: BookFlightPalette,
-) {
+private fun DrawScope.drawStack(x: Float, fromY: Float, direction: Float, seed: Int, palette: BookFlightPalette) {
     var edge = fromY
     var index = 0
     while (edge > 0f && edge < Config.WORLD_HEIGHT) {
@@ -256,12 +239,7 @@ private fun DrawScope.drawShelves(distance: Float, worldWidth: Float, palette: B
     }
 }
 
-private fun DrawScope.drawFloatingPages(
-    time: Float,
-    distance: Float,
-    worldWidth: Float,
-    palette: BookFlightPalette,
-) {
+private fun DrawScope.drawFloatingPages(time: Float, distance: Float, worldWidth: Float, palette: BookFlightPalette) {
     val span = worldWidth + PAGE_MARGIN * 2f
     for (index in 0 until PAGE_COUNT) {
         val drift = distance * 0.5f + time * 14f

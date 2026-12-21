@@ -113,35 +113,26 @@ class StatsQueriesTest {
         assertEquals(100L, all.single().unlockedAt)
     }
 
-    private fun book(
-        id: String,
-        status: String = "reading",
-        currentPage: Long? = null,
-        finishedDate: Long? = null,
-    ) = BookEntity(
-        id = id,
-        title = "Dune",
-        author = "Frank Herbert",
-        status = status,
-        currentPage = currentPage,
-        finishedDate = finishedDate,
-    )
+    private fun book(id: String, status: String = "reading", currentPage: Long? = null, finishedDate: Long? = null) =
+        BookEntity(
+            id = id,
+            title = "Dune",
+            author = "Frank Herbert",
+            status = status,
+            currentPage = currentPage,
+            finishedDate = finishedDate,
+        )
 
-    private fun session(
-        id: String,
-        startedAt: Long,
-        endedAt: Long?,
-        endPage: Long?,
-        deletedAt: Long? = null,
-    ) = ReadingSessionEntity(
-        id = id,
-        bookId = "b1",
-        startedAt = startedAt,
-        endedAt = endedAt,
-        startPage = 0,
-        endPage = endPage,
-        deletedAt = deletedAt,
-    )
+    private fun session(id: String, startedAt: Long, endedAt: Long?, endPage: Long?, deletedAt: Long? = null) =
+        ReadingSessionEntity(
+            id = id,
+            bookId = "b1",
+            startedAt = startedAt,
+            endedAt = endedAt,
+            startPage = 0,
+            endPage = endPage,
+            deletedAt = deletedAt,
+        )
 
     private fun achievement(unlockedAt: Long) = AchievementEntity(
         id = "monthly_goal:2026-10",

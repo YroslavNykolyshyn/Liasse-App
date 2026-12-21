@@ -63,7 +63,6 @@ import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.BookGenres
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookGenreBottomSheet(
@@ -299,7 +298,7 @@ fun BookGenreBottomSheet(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isBusy &&
-                            draftGenreId != selectedGenreId,
+                        draftGenreId != selectedGenreId,
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AppTheme.colors.primary,
@@ -335,7 +334,7 @@ fun BookGenreBottomSheet(
             text = {
                 Text(
                     "Are you sure you want to delete ${genre.name}? " +
-                            "Books assigned to this genre will no longer have a genre."
+                        "Books assigned to this genre will no longer have a genre.",
                 )
             },
             confirmButton = {
@@ -370,7 +369,6 @@ fun BookGenreBottomSheet(
         )
     }
 }
-
 
 @Composable
 fun GenreTile(
@@ -408,14 +406,20 @@ fun GenreTile(
                 selected = selected,
                 enabled = enabled,
                 role = Role.Checkbox,
-                onClick = onClick
+                onClick = onClick,
             )
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         when {
-            selected -> Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
+            selected -> Icon(
+                Icons.Default.Check,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = Color.White,
+            )
+
             leadingIcon != null -> Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(16.dp))
         }
         Text(
@@ -427,12 +431,7 @@ fun GenreTile(
 }
 
 @Composable
-fun CustomGenreField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    onConfirm: () -> Unit,
-    onCancel: () -> Unit,
-) {
+fun CustomGenreField(value: String, onValueChange: (String) -> Unit, onConfirm: () -> Unit, onCancel: () -> Unit) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
@@ -459,7 +458,6 @@ fun CustomGenreField(
     }
 }
 
-
 @Composable
 fun CustomGenreTile(
     label: String,
@@ -480,7 +478,7 @@ fun CustomGenreTile(
                     AppTheme.colors.primary
                 } else {
                     Color.Transparent
-                }
+                },
             )
             .border(
                 width = 1.dp,

@@ -5,18 +5,16 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
-class GameRepository @Inject constructor(
-    private val dataStore: DataStore<Preferences>,
-) : IGameRepository {
+class GameRepository @Inject constructor(private val dataStore: DataStore<Preferences>) : IGameRepository {
 
     private object Keys {
         val BOOK_FLIGHT_BEST_SCORE = intPreferencesKey("book_flight_best_score")

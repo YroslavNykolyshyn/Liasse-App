@@ -82,9 +82,13 @@ fun EditLibraryBookScreen(
         containerColor = colors.background,
         topBar = {
             AppTopBar(
-                title = if (state.isEditing) stringResource(R.string.edit_book_title) else stringResource(
-                    R.string.view_book_title
-                ),
+                title = if (state.isEditing) {
+                    stringResource(R.string.edit_book_title)
+                } else {
+                    stringResource(
+                        R.string.view_book_title,
+                    )
+                },
                 onAction = {
                     onAction(EditLibraryBookUIAction.BackClicked)
                 },
@@ -110,8 +114,8 @@ fun EditLibraryBookScreen(
 
                         galleryLauncher.launch(
                             PickVisualMediaRequest(
-                                ActivityResultContracts.PickVisualMedia.ImageOnly
-                            )
+                                ActivityResultContracts.PickVisualMedia.ImageOnly,
+                            ),
                         )
                     },
                     onCameraClick = {
@@ -126,7 +130,7 @@ fun EditLibraryBookScreen(
                     },
                 )
             }
-        }
+        },
     ) { paddingValues ->
         if (state.isLoading) {
             AppCircularLoadingIndicator()
@@ -169,7 +173,7 @@ fun EditLibraryBookScreen(
                 selectedCoverUri = state.bookItem.selectedCoverUri
                     ?: state.bookItem.bookCover,
                 validationErrors = state.validationErrors,
-                isGenreSheetVisible = state.isGenreSheetVisible
+                isGenreSheetVisible = state.isGenreSheetVisible,
             )
         }
     }

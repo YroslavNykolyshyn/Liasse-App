@@ -64,11 +64,7 @@ fun AppBookCover(
 }
 
 @Composable
-private fun GeneratedBookCover(
-    title: String,
-    author: String?,
-    modifier: Modifier = Modifier,
-) {
+private fun GeneratedBookCover(title: String, author: String?, modifier: Modifier = Modifier) {
     val cloth = AppTheme.colors.primary
     val ink = AppTheme.colors.onPrimary
 

@@ -38,15 +38,11 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindBookRepository(
-        implementation: BookRepository,
-    ): IBookRepository
+    abstract fun bindBookRepository(implementation: BookRepository): IBookRepository
 
     @Binds
     @Singleton
-    abstract fun bindRecommendationBookRepository(
-        implementation: RecommendationRepository,
-    ): IRecommendationRepository
+    abstract fun bindRecommendationBookRepository(implementation: RecommendationRepository): IRecommendationRepository
 
     @Binds
     abstract fun bindIsbnBookRepository(implementation: IsbnBookRepository): IIsbnBookRepository
@@ -76,8 +72,7 @@ abstract class RepositoryModule {
     companion object {
         @Provides
         @Singleton
-        fun provideSettingsDataStore(
-            @ApplicationContext context: Context,
-        ): DataStore<Preferences> = context.settingsDataStore
+        fun provideSettingsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+            context.settingsDataStore
     }
 }

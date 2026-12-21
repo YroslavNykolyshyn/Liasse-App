@@ -17,13 +17,13 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
-import java.util.UUID
 
 @HiltViewModel(assistedFactory = BookToReadViewModel.Factory::class)
 class BookToReadViewModel @AssistedInject constructor(
@@ -82,6 +82,7 @@ class BookToReadViewModel @AssistedInject constructor(
             BookToReadUIAction.OnBackClicked -> {
                 navigation.goBack()
             }
+
             BookToReadUIAction.OnScanIsbnClicked -> {
                 navigation.replace(ScanIsbn(ReadingStatus.TO_READ))
             }
@@ -103,7 +104,8 @@ class BookToReadViewModel @AssistedInject constructor(
             }
 
             is BookToReadUIAction.OnTitleChanged -> {
-                updateTitleField(action.value)          }
+                updateTitleField(action.value)
+            }
 
             is BookToReadUIAction.OnAuthorChanged -> {
                 updateAuthorField(action.value)
@@ -122,9 +124,11 @@ class BookToReadViewModel @AssistedInject constructor(
             is BookToReadUIAction.OnDeleteCustomGenre -> {
                 deleteCustomGenre(action.value)
             }
+
             BookToReadUIAction.OnShowGenreSheet -> update {
                 copy(isGenreSheetVisible = true)
             }
+
             BookToReadUIAction.OnHideGenreSheet -> update {
                 copy(isGenreSheetVisible = false)
             }
@@ -195,10 +199,10 @@ class BookToReadViewModel @AssistedInject constructor(
 
     fun deleteCustomGenre(genreId: String) {
         viewModelScope.launch {
-           bookRepository.deleteGenreById(genreId)
-           updateBookItem {
-               if (genre?.id == genreId) copy(genre = null) else this
-           }
+            bookRepository.deleteGenreById(genreId)
+            updateBookItem {
+                if (genre?.id == genreId) copy(genre = null) else this
+            }
         }
     }
 
@@ -235,30 +239,23 @@ class BookToReadViewModel @AssistedInject constructor(
         }
     }
 
-    private inline fun update(
-        transform: BookToReadState.() -> BookToReadState,
-    ) {
+    private inline fun update(transform: BookToReadState.() -> BookToReadState) {
         _uiState.update { current ->
             current.transform()
         }
     }
 
-    private fun updateFieldValidation(
-        field: BookValidationField,
-        value: String
-    ) {
+    private fun updateFieldValidation(field: BookValidationField, value: String) {
         update {
             copy(
                 validationErrors = validationErrors
                     .filterNot { it.field == field }
-                    .toSet() + BookValidator.validateField(field, value)
+                    .toSet() + BookValidator.validateField(field, value),
             )
         }
     }
 
-    private inline fun updateBookItem(
-        transform: BookToReadItem.() -> BookToReadItem,
-    ) {
+    private inline fun updateBookItem(transform: BookToReadItem.() -> BookToReadItem) {
         update {
             copy(bookToReadItem = bookToReadItem.transform())
         }

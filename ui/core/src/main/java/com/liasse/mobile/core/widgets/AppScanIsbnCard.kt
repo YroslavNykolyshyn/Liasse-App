@@ -30,10 +30,7 @@ import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 
 @Composable
-fun AppScanIsbnCard(
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
+fun AppScanIsbnCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium)
 
     Row(

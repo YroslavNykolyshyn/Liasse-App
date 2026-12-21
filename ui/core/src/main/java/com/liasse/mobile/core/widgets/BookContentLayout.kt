@@ -36,13 +36,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.liasse.mobile.core.R
+import com.liasse.mobile.core.R as CoreR
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.getErrorMessage
 import com.liasse.mobile.model.BookGenre
-import com.liasse.mobile.core.R as CoreR
 
 @Composable
 fun BookContentLayout(
@@ -120,7 +120,7 @@ fun BookContentLayout(
                                 Modifier.clickable(onClick = onCoverChange)
                             } else {
                                 Modifier
-                            }
+                            },
                         ),
                     contentAlignment = Alignment.Center,
                 ) {

@@ -10,10 +10,12 @@ import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
-import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.image.CoverTooLargeException
+import com.liasse.mobile.model.repository.IBookRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,8 +23,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.UUID
-import javax.inject.Inject
 
 @HiltViewModel
 class AddBookViewModel @Inject constructor(
@@ -43,6 +43,7 @@ class AddBookViewModel @Inject constructor(
             AddBookUIAction.OnBackClicked -> {
                 navigation.goBack()
             }
+
             AddBookUIAction.OnScanIsbnClicked -> {
                 navigation.replace(ScanIsbn(ReadingStatus.ALREADY_READ))
             }
@@ -102,12 +103,15 @@ class AddBookViewModel @Inject constructor(
             }
 
             is AddBookUIAction.OnTotalPagesChanged -> updateTotalPagesField(action.value)
+
             is AddBookUIAction.OnDeleteCustomGenre -> {
                 deleteCustomGenre(action.value)
             }
+
             AddBookUIAction.OnShowGenreSheet -> update {
                 copy(isGenreSheetVisible = true)
             }
+
             AddBookUIAction.OnHideGenreSheet -> update {
                 copy(isGenreSheetVisible = false)
             }
@@ -192,7 +196,7 @@ class AddBookViewModel @Inject constructor(
             bookRepository.observeBooksCount(status = ReadingStatus.ALREADY_READ).collect { count ->
                 _uiState.update { state ->
                     state.copy(
-                        readBookCount = count
+                        readBookCount = count,
                     )
                 }
             }
@@ -238,30 +242,23 @@ class AddBookViewModel @Inject constructor(
         updateFieldValidation(BookValidationField.TOTAL_PAGES, value)
     }
 
-    private inline fun update(
-        transform: AddBookUiState.() -> AddBookUiState,
-    ) {
+    private inline fun update(transform: AddBookUiState.() -> AddBookUiState) {
         _uiState.update { current ->
             current.transform()
         }
     }
 
-    private fun updateFieldValidation(
-        field: BookValidationField,
-        value: String
-    ) {
+    private fun updateFieldValidation(field: BookValidationField, value: String) {
         update {
             copy(
                 validationErrors = validationErrors
                     .filterNot { it.field == field }
-                    .toSet() + BookValidator.validateField(field, value)
+                    .toSet() + BookValidator.validateField(field, value),
             )
         }
     }
 
-    private inline fun updateBookItem(
-        transform: AddBookItem.() -> AddBookItem,
-    ) {
+    private inline fun updateBookItem(transform: AddBookItem.() -> AddBookItem) {
         update {
             copy(bookItem = bookItem.transform())
         }

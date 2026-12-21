@@ -31,11 +31,7 @@ import com.liasse.mobile.stats.GoalUi
 import com.liasse.mobile.stats.R
 
 @Composable
-fun GoalCard(
-    goal: GoalUi,
-    onEdit: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun GoalCard(goal: GoalUi, onEdit: () -> Unit, modifier: Modifier = Modifier) {
     val dimensions = AppTheme.dimensions
     val colors = AppTheme.colors
     val locale = currentLocale()
@@ -43,11 +39,12 @@ fun GoalCard(
         when (goal.periodType) {
             GoalPeriodType.MONTH -> goal.month.format(StatsFormats.monthYear(locale))
                 .replaceFirstChar { it.titlecase(locale) }
+
             GoalPeriodType.YEAR -> goal.month.year.toString()
         }
     }
     val title = stringResource(
-        if (goal.periodType == GoalPeriodType.MONTH) R.string.stats_monthly_goal else R.string.stats_yearly_goal
+        if (goal.periodType == GoalPeriodType.MONTH) R.string.stats_monthly_goal else R.string.stats_yearly_goal,
     )
 
     Column(
@@ -133,10 +130,7 @@ fun GoalCard(
 }
 
 @Composable
-fun GoalProgressBar(
-    fraction: Float,
-    modifier: Modifier = Modifier,
-) {
+fun GoalProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     val dimensions = AppTheme.dimensions
     val shape = RoundedCornerShape(dimensions.progressBarHeight)
     Box(

@@ -12,6 +12,9 @@ import com.liasse.mobile.model.repository.sync.ISyncController
 import com.liasse.mobile.sharedapp.logger.ILogger
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,9 +24,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import java.io.IOException
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -48,11 +48,11 @@ class SettingsViewModel @Inject constructor(
         ) { settings, auth, progress, sync ->
             settings.toUiState().copy(account = progress.copy(auth = auth, sync = sync))
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = PreferencesUiState(),
-        )
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = PreferencesUiState(),
+            )
 
     fun onAction(action: PreferencesUIAction) {
         when (action) {
@@ -135,7 +135,8 @@ class SettingsViewModel @Inject constructor(
             // Navigation is handled by SettingsRoute, not here.
             PreferencesUIAction.OnPrivacyPolicyClick,
             PreferencesUIAction.OnAboutClick,
-            PreferencesUIAction.OnContactClick -> Unit
+            PreferencesUIAction.OnContactClick,
+            -> Unit
         }
     }
 

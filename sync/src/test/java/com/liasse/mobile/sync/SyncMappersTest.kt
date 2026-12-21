@@ -55,8 +55,12 @@ class SyncMappersTest {
     @Test
     fun genre_roundTripsThroughRemoteRow() {
         val local = BookGenreEntity(
-            id = "g1", name = "Poetry", isCustom = true,
-            updatedAt = 5, deletedAt = 1_700_000_000_000, dirty = true,
+            id = "g1",
+            name = "Poetry",
+            isCustom = true,
+            updatedAt = 5,
+            deletedAt = 1_700_000_000_000,
+            dirty = true,
         )
 
         assertEquals(local.copy(dirty = false), local.toRemote().toEntity())

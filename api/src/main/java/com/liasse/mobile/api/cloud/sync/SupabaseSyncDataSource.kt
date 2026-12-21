@@ -11,9 +11,9 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.storage.StorageRestException
 import io.github.jan.supabase.storage.storage
-import kotlinx.serialization.Serializable
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.serialization.Serializable
 
 @Singleton
 class SupabaseSyncDataSource @Inject constructor(
@@ -46,8 +46,7 @@ class SupabaseSyncDataSource @Inject constructor(
 
     override suspend fun booksByIds(ids: Collection<String>): List<RemoteBook> = byIds(BOOKS, ids)
 
-    override suspend fun sessionsByIds(ids: Collection<String>): List<RemoteReadingSession> =
-        byIds(SESSIONS, ids)
+    override suspend fun sessionsByIds(ids: Collection<String>): List<RemoteReadingSession> = byIds(SESSIONS, ids)
 
     override suspend fun findGenreByName(name: String): RemoteGenre? = postgrest(rejectsRows = false) {
         client.get().from(GENRES).select {
@@ -103,12 +102,14 @@ class SupabaseSyncDataSource @Inject constructor(
         limit: Int,
     ): List<T> = postgrest(rejectsRows = false) {
         client.get().from(table).select {
-            if (cursor != null) filter {
-                or {
-                    gt("updated_at", cursor.updatedAt)
-                    and {
-                        eq("updated_at", cursor.updatedAt)
-                        gt("id", cursor.afterId)
+            if (cursor != null) {
+                filter {
+                    or {
+                        gt("updated_at", cursor.updatedAt)
+                        and {
+                            eq("updated_at", cursor.updatedAt)
+                            gt("id", cursor.afterId)
+                        }
                     }
                 }
             }

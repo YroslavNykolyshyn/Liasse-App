@@ -32,10 +32,7 @@ import com.liasse.mobile.stats.AchievementUi
 import com.liasse.mobile.stats.R
 
 @Composable
-fun AchievementCard(
-    achievement: AchievementUi,
-    modifier: Modifier = Modifier,
-) {
+fun AchievementCard(achievement: AchievementUi, modifier: Modifier = Modifier) {
     val dimensions = AppTheme.dimensions
     val colors = AppTheme.colors
     val locale = currentLocale()

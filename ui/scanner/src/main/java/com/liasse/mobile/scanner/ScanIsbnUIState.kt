@@ -30,10 +30,7 @@ enum class ScanHint {
     INVALID_CHECKSUM,
 }
 
-data class ManualIsbnEntry(
-    val value: String = "",
-    val error: IsbnInputError? = null,
-)
+data class ManualIsbnEntry(val value: String = "", val error: IsbnInputError? = null)
 
 enum class IsbnInputError {
     INVALID_FORMAT,
@@ -46,20 +43,14 @@ sealed interface ScanPhase {
 
     data class Loading(val isbn: String) : ScanPhase
 
-    data class Results(
-        val isbn: String,
-        val books: List<IsbnBookUiModel>,
-        val selection: BookSelection? = null,
-    ) : ScanPhase
+    data class Results(val isbn: String, val books: List<IsbnBookUiModel>, val selection: BookSelection? = null) :
+        ScanPhase
 
     data class Empty(val isbn: String) : ScanPhase
 
     data class Error(val isbn: String) : ScanPhase
 
-    data class Success(
-        val title: String,
-        val status: ReadingStatus,
-    ) : ScanPhase
+    data class Success(val title: String, val status: ReadingStatus) : ScanPhase
 }
 
 data class BookSelection(

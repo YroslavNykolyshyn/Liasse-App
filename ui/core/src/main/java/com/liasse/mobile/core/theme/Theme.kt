@@ -56,7 +56,6 @@ private fun AppColors.toColorScheme(darkTheme: Boolean): ColorScheme =
         surfaceContainerHighest = surfaceVariant,
     )
 
-
 object AppTheme {
 
     val colors: AppColors
@@ -102,7 +101,7 @@ fun MaterialAppTheme(
             primary = primary,
             focusedColor = primary,
             onPrimary = readableOn(primary, light = Color(0xFFFFF8E9), dark = Color(0xFF1F1710)),
-            accent = lerp(base.surface, primary, 0.22f),     // the soft tint follows the chosen accent
+            accent = lerp(base.surface, primary, 0.22f), // the soft tint follows the chosen accent
         )
     }
     val colorScheme = remember(colors, darkTheme) { colors.toColorScheme(darkTheme) }

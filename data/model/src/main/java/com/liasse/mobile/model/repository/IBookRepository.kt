@@ -14,10 +14,7 @@ interface IBookRepository {
     fun observeHasBooks(): Flow<Boolean>
     suspend fun getBookById(id: String): BookData?
     suspend fun isCoverTooLarge(uri: Uri): Boolean
-    suspend fun saveBook(
-        book: BookData,
-        selectedCoverUri: Uri?,
-    )
+    suspend fun saveBook(book: BookData, selectedCoverUri: Uri?)
     suspend fun deleteBook(book: BookData)
     suspend fun deleteBookById(bookId: String)
 

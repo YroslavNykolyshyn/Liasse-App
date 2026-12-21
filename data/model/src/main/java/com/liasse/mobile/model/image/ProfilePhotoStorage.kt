@@ -3,15 +3,13 @@ package com.liasse.mobile.model.image
 import android.content.Context
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-class ProfilePhotoStorage @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
+class ProfilePhotoStorage @Inject constructor(@ApplicationContext private val context: Context) {
     suspend fun save(uri: Uri): String = withContext(Dispatchers.IO) {
         val dir = File(context.filesDir, PROFILE_DIR).apply { mkdirs() }
         val file = File(dir, "${UUID.randomUUID()}.jpg")

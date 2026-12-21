@@ -6,9 +6,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun AddBookRouter(
-    viewModel: AddBookViewModel = hiltViewModel(),
-) {
+fun AddBookRouter(viewModel: AddBookViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val genres by viewModel.genres.collectAsStateWithLifecycle()
 

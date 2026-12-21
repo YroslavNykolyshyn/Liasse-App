@@ -30,17 +30,16 @@ object SupabaseModule {
 
     @Provides
     @Singleton
-    fun provideSupabaseClient(config: CloudConfig): SupabaseClient =
-        createSupabaseClient(
-            supabaseUrl = config.supabaseUrl,
-            supabaseKey = config.publishableKey,
-        ) {
-            defaultSerializer = KotlinXSerializer(cloudJson)
-            install(Auth)
-            install(Functions)
-            install(Postgrest)
-            install(Storage)
-        }
+    fun provideSupabaseClient(config: CloudConfig): SupabaseClient = createSupabaseClient(
+        supabaseUrl = config.supabaseUrl,
+        supabaseKey = config.publishableKey,
+    ) {
+        defaultSerializer = KotlinXSerializer(cloudJson)
+        install(Auth)
+        install(Functions)
+        install(Postgrest)
+        install(Storage)
+    }
 
     val cloudJson = Json {
         ignoreUnknownKeys = true

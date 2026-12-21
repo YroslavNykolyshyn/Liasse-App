@@ -6,12 +6,12 @@ import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.File
-import kotlin.coroutines.cancellation.CancellationException
 
 @Singleton
 class CoverDownloader @Inject constructor(
@@ -34,7 +34,12 @@ class CoverDownloader @Inject constructor(
                     true
                 }
             }
-            if (ok) Uri.fromFile(file) else { file.delete(); null }
+            if (ok) {
+                Uri.fromFile(file)
+            } else {
+                file.delete()
+                null
+            }
         } catch (e: CancellationException) {
             file.delete()
             throw e

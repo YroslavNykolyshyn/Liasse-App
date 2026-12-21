@@ -2,11 +2,7 @@ package com.liasse.mobile.model.stats
 
 object GoalProgressCalculator {
 
-    fun progress(
-        period: GoalPeriod,
-        goal: ReadingGoal?,
-        finishedInPeriod: List<FinishedBook>,
-    ): GoalProgress {
+    fun progress(period: GoalPeriod, goal: ReadingGoal?, finishedInPeriod: List<FinishedBook>): GoalProgress {
         val ordered = finishedInPeriod.sortedBy { it.finishedDate }
         val completedAt = goal
             ?.takeIf { it.target > 0 }

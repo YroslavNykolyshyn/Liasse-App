@@ -79,12 +79,7 @@ import com.liasse.mobile.core.widgets.SwipeableBookItem
 import com.liasse.mobile.model.BookGenre
 
 @Composable
-fun LibraryScreen(
-    state: LibraryUiState,
-    onAction: (LibraryUIAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-
+fun LibraryScreen(state: LibraryUiState, onAction: (LibraryUIAction) -> Unit, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = colors.background,
@@ -139,7 +134,7 @@ fun LibraryScreen(
                 EmptyBooksContent(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
+                        .padding(innerPadding),
                 )
             }
 
@@ -201,7 +196,6 @@ fun LibraryScreen(
                             )
                         }
                     }
-
                 }
             }
         }
@@ -209,11 +203,7 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun LibraryBookItem(
-    book: LibraryBookUiModel,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
+private fun LibraryBookItem(book: LibraryBookUiModel, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -376,7 +366,7 @@ fun LibraryToolbar(
             targetState = query.isNotBlank(),
             transitionSpec = {
                 fadeIn() + expandHorizontally() togetherWith
-                        fadeOut() + shrinkHorizontally()
+                    fadeOut() + shrinkHorizontally()
             },
             label = "SearchActions",
         ) { isSearching ->
@@ -401,11 +391,7 @@ fun LibraryToolbar(
 }
 
 @Composable
-private fun ToolbarActionButton(
-    icon: ImageVector,
-    description: String,
-    onClick: () -> Unit,
-) {
+private fun ToolbarActionButton(icon: ImageVector, description: String, onClick: () -> Unit) {
     IconButton(
         onClick = onClick,
         colors = IconButtonDefaults.iconButtonColors(
@@ -421,26 +407,24 @@ private fun ToolbarActionButton(
 }
 
 @Composable
-private fun EmptyBooksContent(
-    modifier: Modifier = Modifier
-) {
+private fun EmptyBooksContent(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = Icons.Default.SearchOff,
             contentDescription = null,
             modifier = Modifier.size(72.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.primary,
         )
 
         Spacer(Modifier.height(16.dp))
 
         Text(
             text = "Your library is empty.",
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.titleLarge,
         )
 
         Spacer(Modifier.height(8.dp))
@@ -449,7 +433,7 @@ private fun EmptyBooksContent(
             text = "Try another title or author.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -506,7 +490,8 @@ private fun LibraryScreenPreview() {
                                 id = "2",
                                 title = "Atomic Habits",
                                 author = "James Clear",
-                                genre = BookGenre("", ""), rating = 5f,
+                                genre = BookGenre("", ""),
+                                rating = 5f,
                                 coverPath = null,
                                 bookSummary = "",
                                 bookOptionalSummary = "",
@@ -515,7 +500,8 @@ private fun LibraryScreenPreview() {
                                 id = "3",
                                 title = "1984",
                                 author = "George Orwell",
-                                genre = BookGenre("", ""), rating = 4f,
+                                genre = BookGenre("", ""),
+                                rating = 4f,
                                 coverPath = null,
                                 bookSummary = "",
                                 bookOptionalSummary = "",

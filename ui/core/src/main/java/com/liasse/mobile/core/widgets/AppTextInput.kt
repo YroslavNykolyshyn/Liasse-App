@@ -53,7 +53,7 @@ fun AppTextInput(
                         Modifier.height(height)
                     } else {
                         Modifier
-                    }
+                    },
                 ),
             placeholder = {
                 Text(

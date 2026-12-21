@@ -8,11 +8,11 @@ import com.liasse.mobile.database.session.ReadingSessionEntity
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.toDomain
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import java.time.Clock
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 class ReadingSessionRepository @Inject constructor(
     private val db: BookDatabase,
@@ -42,7 +42,7 @@ class ReadingSessionRepository @Inject constructor(
                 startPage = book.currentPage ?: 0,
                 updatedAt = now,
                 dirty = true,
-            )
+            ),
         )
     }
 

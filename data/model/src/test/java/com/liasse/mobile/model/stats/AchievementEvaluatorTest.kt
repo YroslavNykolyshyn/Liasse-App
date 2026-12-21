@@ -1,16 +1,21 @@
 package com.liasse.mobile.model.stats
 
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 class AchievementEvaluatorTest {
     private val today = LocalDate.of(2026, 12, 17)
 
     @Test
     fun noGoals_unlockNothing() {
-        val result = AchievementEvaluator.evaluate(emptyList(), listOf(finished("a", millis(2026, 10, 1))), today, TestZone)
+        val result = AchievementEvaluator.evaluate(
+            emptyList(),
+            listOf(finished("a", millis(2026, 10, 1))),
+            today,
+            TestZone,
+        )
 
         assertTrue(result.isEmpty())
     }

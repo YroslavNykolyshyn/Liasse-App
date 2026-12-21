@@ -6,7 +6,8 @@ import java.time.ZoneId
 
 enum class GoalPeriodType(val value: String) {
     MONTH("month"),
-    YEAR("year");
+    YEAR("year"),
+    ;
 
     companion object {
         fun fromValue(value: String): GoalPeriodType? = entries.firstOrNull { it.value == value }
@@ -22,7 +23,10 @@ sealed interface GoalPeriod {
 
     data class Month(val month: YearMonth) : GoalPeriod {
         override val type = GoalPeriodType.MONTH
-        override val key: String = "${month.year.toString().padStart(4, '0')}-${month.monthValue.toString().padStart(2, '0')}"
+        override val key: String = "${month.year.toString().padStart(
+            4,
+            '0',
+        )}-${month.monthValue.toString().padStart(2, '0')}"
         override fun startDate(): LocalDate = month.atDay(1)
         override fun next(): GoalPeriod = Month(month.plusMonths(1))
     }

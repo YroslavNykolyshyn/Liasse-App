@@ -6,7 +6,6 @@ import androidx.navigation3.runtime.NavKey
 
 typealias EntryProviderInstaller = EntryProviderScope<NavKey>.() -> Unit
 
-
 interface INavigation {
     val mainBackStack: List<NavKey>
 

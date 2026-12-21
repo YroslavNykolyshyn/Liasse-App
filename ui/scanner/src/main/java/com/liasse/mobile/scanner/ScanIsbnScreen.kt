@@ -145,15 +145,19 @@ private fun ScanningContent(
                         R.string.scan_isbn_camera_permission_settings_message
                     } else {
                         R.string.scan_isbn_camera_permission_message
-                    }
+                    },
                 ),
             ) {
                 AppActionButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(
-                        if (isPermanentlyDenied) R.string.scan_isbn_open_settings else R.string.scan_isbn_allow_camera
+                        if (isPermanentlyDenied) R.string.scan_isbn_open_settings else R.string.scan_isbn_allow_camera,
                     ),
-                    onClick = if (isPermanentlyDenied) permissionRequester.openSettings else permissionRequester.request,
+                    onClick = if (isPermanentlyDenied) {
+                        permissionRequester.openSettings
+                    } else {
+                        permissionRequester.request
+                    },
                 )
                 ManualFallbackActions(onAction)
             }
@@ -208,10 +212,7 @@ private fun LoadingContent(isbn: String) {
 }
 
 @Composable
-private fun ResultsContent(
-    phase: ScanPhase.Results,
-    onAction: (ScanIsbnUIAction) -> Unit,
-) {
+private fun ResultsContent(phase: ScanPhase.Results, onAction: (ScanIsbnUIAction) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(AppTheme.dimensions.paddingBig),
@@ -257,10 +258,7 @@ private fun ResultsContent(
 }
 
 @Composable
-private fun EmptyContent(
-    isbn: String,
-    onAction: (ScanIsbnUIAction) -> Unit,
-) {
+private fun EmptyContent(isbn: String, onAction: (ScanIsbnUIAction) -> Unit) {
     ScanMessageContent(
         icon = Icons.Outlined.SearchOff,
         title = stringResource(R.string.scan_isbn_empty_title),
@@ -276,10 +274,7 @@ private fun EmptyContent(
 }
 
 @Composable
-private fun ErrorContent(
-    isbn: String,
-    onAction: (ScanIsbnUIAction) -> Unit,
-) {
+private fun ErrorContent(isbn: String, onAction: (ScanIsbnUIAction) -> Unit) {
     ScanMessageContent(
         icon = Icons.Outlined.CloudOff,
         title = stringResource(R.string.scan_isbn_error_title),
@@ -301,10 +296,7 @@ private fun ErrorContent(
 }
 
 @Composable
-private fun SuccessContent(
-    phase: ScanPhase.Success,
-    onAction: (ScanIsbnUIAction) -> Unit,
-) {
+private fun SuccessContent(phase: ScanPhase.Success, onAction: (ScanIsbnUIAction) -> Unit) {
     ScanMessageContent(
         icon = Icons.Outlined.CheckCircle,
         title = stringResource(R.string.scan_isbn_success_title),

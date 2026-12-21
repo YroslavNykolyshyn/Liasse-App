@@ -70,26 +70,21 @@ import com.liasse.mobile.core.widgets.SwipeItemType
 import com.liasse.mobile.core.widgets.SwipeableBookItem
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.repository.session.ReadingSession
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
-
+import kotlinx.coroutines.delay
 
 @Composable
-fun HomeScreen(
-    uiState: HomeUIState,
-    onAction: (HomeUIAction) -> Unit,
-) {
+fun HomeScreen(uiState: HomeUIState, onAction: (HomeUIAction) -> Unit) {
     if (uiState.isLoading) {
         Box(
             modifier = Modifier
                 .fillMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             AppCircularLoadingIndicator()
         }
     } else {
-
         if (uiState.isShelfPickerVisible) {
             ShelfPickerSheet(
                 books = uiState.booksToRead,
@@ -103,9 +98,9 @@ fun HomeScreen(
                 .fillMaxSize(),
             contentPadding = PaddingValues(
                 horizontal = AppTheme.dimensions.paddingBig,
-                vertical = AppTheme.dimensions.paddingBig
+                vertical = AppTheme.dimensions.paddingBig,
             ).plusBottomBar(),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             item {
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -113,7 +108,7 @@ fun HomeScreen(
                         text = "Your current chapter",
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontFamily = DMSerifDisplay,
-                        )
+                        ),
                     )
                 }
             }
@@ -130,7 +125,7 @@ fun HomeScreen(
                         secondButtonText = if (uiState.booksToRead.isEmpty()) null else "Add a book from shelf",
                         secondOnClick = {
                             onAction(HomeUIAction.OnPickFromShelf)
-                        }
+                        },
                     )
                 } else {
                     SwipeableBookItem(
@@ -138,7 +133,7 @@ fun HomeScreen(
                         startAction = SwipeItemType.Move,
                         onStartAction = {
                             onAction(HomeUIAction.OnMoveToShelf(uiState.bookInProgress))
-                        }
+                        },
                     ) { itemModifier ->
                         BookInProgressItem(
                             modifier = itemModifier,
@@ -168,7 +163,7 @@ fun HomeScreen(
                             text = "Your to-read shelf",
                             style = MaterialTheme.typography.headlineSmall.copy(
                                 fontFamily = DMSerifDisplay,
-                            )
+                            ),
                         )
 
                         Spacer(modifier = Modifier.width(12.dp))
@@ -218,7 +213,7 @@ fun HomeScreen(
                         icon = Icons.AutoMirrored.Default.MenuBook,
                         label = "Add a future book.",
                         description = "Find your next chapter.",
-                        buttonText = "Add book to read"
+                        buttonText = "Add book to read",
                     )
                 }
             } else {
@@ -231,7 +226,7 @@ fun HomeScreen(
                         startAction = SwipeItemType.Delete,
                         onStartAction = {
                             onAction(HomeUIAction.OnDeleteBookToRead(book))
-                        }
+                        },
                     ) { cardModifier ->
                         BookToReadUIItem(
                             modifier = cardModifier,
@@ -259,7 +254,7 @@ fun HomeScreen(
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
+                    horizontalArrangement = Arrangement.Center,
                 ) {
                     Text(
                         text = "A few pages. A little more room for yourself.",
@@ -271,7 +266,6 @@ fun HomeScreen(
         }
     }
 }
-
 
 @Composable
 private fun BookInProgressItem(
@@ -517,11 +511,7 @@ private fun formatElapsed(millis: Long): String {
 }
 
 @Composable
-fun BookToReadUIItem(
-    book: BookData,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
+fun BookToReadUIItem(book: BookData, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -571,7 +561,7 @@ fun BookToReadUIItem(
         }
 
         Text(
-            text = "${book.totalPages.toString()} pages",
+            text = "${book.totalPages} pages",
             style = MaterialTheme.typography.bodyLarge,
             color = colors.textPrimary,
             fontWeight = FontWeight.SemiBold,
@@ -583,11 +573,7 @@ fun BookToReadUIItem(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShelfPickerSheet(
-    books: List<BookData>,
-    isStarting: Boolean,
-    onAction: (HomeUIAction) -> Unit,
-) {
+fun ShelfPickerSheet(books: List<BookData>, isStarting: Boolean, onAction: (HomeUIAction) -> Unit) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -596,7 +582,7 @@ fun ShelfPickerSheet(
     ModalBottomSheet(
         onDismissRequest = { onAction(HomeUIAction.OnDismissShelfPicker) },
         sheetState = sheetState,
-        containerColor = colors.surface
+        containerColor = colors.surface,
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
@@ -646,12 +632,12 @@ private fun ShelfBookRow(book: BookData, enabled: Boolean, onClick: () -> Unit) 
                 book.title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 book.author,
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.secondary
+                color = colors.secondary,
             )
             book.totalPages?.takeIf { it > 0 }?.let {
                 Text("$it pages", style = MaterialTheme.typography.labelMedium)
@@ -681,6 +667,5 @@ fun ReadingActionButtonPreview() {
             modifier = Modifier.weight(1f),
             style = ButtonStyle.Primary,
         )
-
     }
 }

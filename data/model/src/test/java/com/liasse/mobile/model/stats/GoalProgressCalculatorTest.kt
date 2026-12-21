@@ -1,12 +1,12 @@
 package com.liasse.mobile.model.stats
 
+import java.time.LocalDate
+import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
-import java.time.YearMonth
 
 class GoalProgressCalculatorTest {
     private val period = GoalPeriod.Month(YearMonth.of(2026, 10))
@@ -24,7 +24,9 @@ class GoalProgressCalculatorTest {
     @Test
     fun partialProgress_reportsPercentAndRemaining() {
         val progress = GoalProgressCalculator.progress(
-            period, monthGoal(2026, 10, target = 4), listOf(finished("a", 1)),
+            period,
+            monthGoal(2026, 10, target = 4),
+            listOf(finished("a", 1)),
         )
 
         assertEquals(25, progress.percent)

@@ -11,12 +11,12 @@ import com.liasse.mobile.database.LibraryBookRow
 import com.liasse.mobile.sharedapp.logger.ILogger
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.io.IOException
+import kotlin.random.Random
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
-import kotlin.random.Random
 
 class RecommendationRepositoryTest {
     private val api = mockk<GoogleBooksApi>()

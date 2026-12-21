@@ -153,10 +153,7 @@ fun ReadingCalendar(
 }
 
 @Composable
-private fun SelectedDayDetails(
-    day: DayDetailsUi?,
-    onCollapse: () -> Unit,
-) {
+private fun SelectedDayDetails(day: DayDetailsUi?, onCollapse: () -> Unit) {
     val dimensions = AppTheme.dimensions
     var shownDay by remember { mutableStateOf(day) }
     if (day != null) shownDay = day
@@ -175,10 +172,7 @@ private fun SelectedDayDetails(
 }
 
 @Composable
-private fun CalendarDayCell(
-    day: CalendarCellUi.Day,
-    onClick: () -> Unit,
-) {
+private fun CalendarDayCell(day: CalendarCellUi.Day, onClick: () -> Unit) {
     val colors = AppTheme.colors
     val dimensions = AppTheme.dimensions
     val fill = when {
@@ -210,7 +204,7 @@ private fun CalendarDayCell(
             .clip(CircleShape)
             .background(fill)
             .then(
-                if (ring != null) Modifier.border(dimensions.borderWidthThick, ring, CircleShape) else Modifier
+                if (ring != null) Modifier.border(dimensions.borderWidthThick, ring, CircleShape) else Modifier,
             )
             .clickable(enabled = !day.isFuture, role = Role.Button, onClick = onClick)
             .semantics {

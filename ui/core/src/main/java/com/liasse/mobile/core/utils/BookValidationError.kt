@@ -4,20 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.liasse.mobile.core.R
 
-data class BookValidationResult(
-    val isValid: Boolean,
-    val errors: Set<BookValidationError> = emptySet()
-)
+data class BookValidationResult(val isValid: Boolean, val errors: Set<BookValidationError> = emptySet())
 
 enum class BookValidationField {
     TITLE,
     AUTHOR,
-    TOTAL_PAGES
+    TOTAL_PAGES,
 }
 
-enum class BookValidationError(
-    val field: BookValidationField
-) {
+enum class BookValidationError(val field: BookValidationField) {
     TITLE_REQUIRED(BookValidationField.TITLE),
     TITLE_TOO_SHORT(BookValidationField.TITLE),
     TITLE_TOO_LONG(BookValidationField.TITLE),
@@ -26,7 +21,7 @@ enum class BookValidationError(
     AUTHOR_TOO_SHORT(BookValidationField.AUTHOR),
     AUTHOR_TOO_LONG(BookValidationField.AUTHOR),
 
-    INVALID_TOTAL_PAGES(BookValidationField.TOTAL_PAGES)
+    INVALID_TOTAL_PAGES(BookValidationField.TOTAL_PAGES),
 }
 
 object BookValidator {
@@ -39,11 +34,7 @@ object BookValidator {
 
     private const val MAX_TOTAL_PAGES = 100_000L
 
-    fun validate(
-        title: String,
-        author: String,
-        totalPages: String
-    ): BookValidationResult {
+    fun validate(title: String, author: String, totalPages: String): BookValidationResult {
         val errors = buildSet {
             validateTitle(title)?.let(::add)
             validateAuthor(author)?.let(::add)
@@ -52,44 +43,43 @@ object BookValidator {
 
         return BookValidationResult(
             isValid = errors.isEmpty(),
-            errors = errors
+            errors = errors,
         )
     }
 
-    fun validateField(
-        field: BookValidationField,
-        value: String
-    ): Set<BookValidationError> {
+    fun validateField(field: BookValidationField, value: String): Set<BookValidationError> {
         val error = when (field) {
             BookValidationField.TITLE -> validateTitle(value)
-
             BookValidationField.AUTHOR -> validateAuthor(value)
-
             BookValidationField.TOTAL_PAGES -> validateTotalPages(value)
         }
 
         return setOfNotNull(error)
     }
 
-    private fun validateTitle(value: String): BookValidationError? =
-        when {
-            value.isBlank() -> BookValidationError.TITLE_REQUIRED
-            value.trim().length < MIN_TITLE_LENGTH ->
-                BookValidationError.TITLE_TOO_SHORT
-            value.length > MAX_TITLE_LENGTH ->
-                BookValidationError.TITLE_TOO_LONG
-            else -> null
-        }
+    private fun validateTitle(value: String): BookValidationError? = when {
+        value.isBlank() -> BookValidationError.TITLE_REQUIRED
 
-    private fun validateAuthor(value: String): BookValidationError? =
-        when {
-            value.isBlank() -> BookValidationError.AUTHOR_REQUIRED
-            value.trim().length < MIN_AUTHOR_LENGTH ->
-                BookValidationError.AUTHOR_TOO_SHORT
-            value.length > MAX_AUTHOR_LENGTH ->
-                BookValidationError.AUTHOR_TOO_LONG
-            else -> null
-        }
+        value.trim().length < MIN_TITLE_LENGTH ->
+            BookValidationError.TITLE_TOO_SHORT
+
+        value.length > MAX_TITLE_LENGTH ->
+            BookValidationError.TITLE_TOO_LONG
+
+        else -> null
+    }
+
+    private fun validateAuthor(value: String): BookValidationError? = when {
+        value.isBlank() -> BookValidationError.AUTHOR_REQUIRED
+
+        value.trim().length < MIN_AUTHOR_LENGTH ->
+            BookValidationError.AUTHOR_TOO_SHORT
+
+        value.length > MAX_AUTHOR_LENGTH ->
+            BookValidationError.AUTHOR_TOO_LONG
+
+        else -> null
+    }
 
     private fun validateTotalPages(value: String): BookValidationError? {
         val pages = value.toLongOrNull()
@@ -103,9 +93,7 @@ object BookValidator {
 }
 
 @Composable
-fun Set<BookValidationError>.getErrorMessage(
-    field: BookValidationField
-): String? {
+fun Set<BookValidationError>.getErrorMessage(field: BookValidationField): String? {
     val error = firstOrNull { it.field == field } ?: return null
 
     return when (error) {

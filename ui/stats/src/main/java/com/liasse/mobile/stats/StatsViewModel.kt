@@ -14,6 +14,13 @@ import com.liasse.mobile.model.time.ITimeSource
 import com.liasse.mobile.sharedapp.logger.ILogger
 import com.liasse.mobile.stats.StatsUiMapper.periodFor
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.WeekFields
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -28,13 +35,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.WeekFields
-import java.util.Locale
-import javax.inject.Inject
-import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class StatsViewModel @Inject constructor(
@@ -49,7 +49,7 @@ class StatsViewModel @Inject constructor(
     val uiState: StateFlow<StatsUIState> = _uiState.asStateFlow()
 
     private val selection = MutableStateFlow(
-        StatsSelection(month = YearMonth.from(time.today()), selectedDate = time.today())
+        StatsSelection(month = YearMonth.from(time.today()), selectedDate = time.today()),
     )
     private val firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
     private var observeJob: Job? = null
@@ -61,15 +61,23 @@ class StatsViewModel @Inject constructor(
     fun onAction(action: StatsUIAction) {
         when (action) {
             StatsUIAction.OnPreviousMonth -> changeMonth(-1)
+
             StatsUIAction.OnNextMonth -> changeMonth(1)
+
             is StatsUIAction.OnDaySelected -> selectDay(action.date)
+
             StatsUIAction.OnDayDetailsCollapsed -> selection.update { it.copy(selectedDate = null) }
+
             is StatsUIAction.OnEditGoal -> openGoalEditor(action.periodType)
+
             is StatsUIAction.OnGoalTargetChanged -> updateEditor {
                 copy(value = action.value.filter(Char::isDigit).take(MAX_TARGET_DIGITS), isError = false)
             }
+
             StatsUIAction.OnSaveGoal -> saveGoal()
+
             StatsUIAction.OnDismissGoalEditor -> _uiState.update { it.copy(goalEditor = null) }
+
             StatsUIAction.OnRetry -> observeStats()
         }
     }
@@ -162,7 +170,7 @@ class StatsViewModel @Inject constructor(
                     periodType = periodType,
                     month = selection.value.month,
                     value = if (goal.hasGoal) goal.target.toString() else "",
-                )
+                ),
             )
         }
     }
@@ -194,10 +202,7 @@ class StatsViewModel @Inject constructor(
         _uiState.update { state -> state.copy(goalEditor = state.goalEditor?.transform()) }
     }
 
-    private data class StatsSelection(
-        val month: YearMonth,
-        val selectedDate: LocalDate?,
-    )
+    private data class StatsSelection(val month: YearMonth, val selectedDate: LocalDate?)
 
     private data class MonthData(
         val stats: MonthReadingStats,

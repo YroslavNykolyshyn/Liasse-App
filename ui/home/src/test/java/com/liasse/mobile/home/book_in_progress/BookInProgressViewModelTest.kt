@@ -195,8 +195,7 @@ class BookInProgressViewModelTest {
         coVerify(exactly = 0) { bookRepository.getBookById(any()) }
     }
 
-    private fun viewModel(bookId: String?) =
-        BookInProgressViewModel(bookId, navigation, bookRepository, logger)
+    private fun viewModel(bookId: String?) = BookInProgressViewModel(bookId, navigation, bookRepository, logger)
 
     private companion object {
         const val BOOK_ID = "book-1"

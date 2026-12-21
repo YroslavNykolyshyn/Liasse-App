@@ -2,9 +2,9 @@ package com.liasse.mobile.preferences
 
 import androidx.annotation.StringRes
 import com.liasse.mobile.model.repository.auth.AuthState
-import com.liasse.mobile.model.repository.sync.SyncStatus
 import com.liasse.mobile.model.repository.settings.AccentColor
 import com.liasse.mobile.model.repository.settings.ThemeMode
+import com.liasse.mobile.model.repository.sync.SyncStatus
 
 data class PreferencesUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,

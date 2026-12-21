@@ -20,17 +20,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.theme.AppTheme
+import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.scanner.IsbnBookUiModel
 import com.liasse.mobile.scanner.R
 
 @Composable
-internal fun IsbnBookCard(
-    book: IsbnBookUiModel,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun IsbnBookCard(book: IsbnBookUiModel, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium)
 
     Row(
@@ -52,10 +48,7 @@ internal fun IsbnBookCard(
 }
 
 @Composable
-internal fun IsbnBookCover(
-    book: IsbnBookUiModel,
-    modifier: Modifier = Modifier,
-) {
+internal fun IsbnBookCover(book: IsbnBookUiModel, modifier: Modifier = Modifier) {
     AppBookCover(
         coverPath = book.coverUrl,
         title = book.title,
@@ -67,10 +60,7 @@ internal fun IsbnBookCover(
 }
 
 @Composable
-internal fun BookDetails(
-    book: IsbnBookUiModel,
-    modifier: Modifier = Modifier,
-) {
+internal fun BookDetails(book: IsbnBookUiModel, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingTinyExtra),
@@ -99,7 +89,7 @@ internal fun BookDetails(
         DetailText(stringResource(R.string.scan_isbn_isbn_label, book.isbn))
         DetailText(
             book.pageCount?.let { stringResource(R.string.scan_isbn_pages, it) }
-                ?: stringResource(R.string.scan_isbn_pages_unknown)
+                ?: stringResource(R.string.scan_isbn_pages_unknown),
         )
     }
 }

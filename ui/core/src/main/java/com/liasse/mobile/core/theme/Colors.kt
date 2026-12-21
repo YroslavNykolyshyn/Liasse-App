@@ -67,24 +67,23 @@ fun darkAppColors() = AppColors(
     onSecondary = Color(0xFF1F1710),
 )
 
-fun AccentColor.colorFor(darkTheme: Boolean): Color =
-    if (darkTheme) {
-        when (this) {
-            AccentColor.BROWN -> Color(0xFFD0A98B)
-            AccentColor.BLUE -> Color(0xFF8FB0D0)
-            AccentColor.GREEN -> Color(0xFF8CC49D)
-            AccentColor.PINK -> Color(0xFFD883A6)
-            AccentColor.PURPLE -> Color(0xFFB993E0)
-        }
-    } else {
-        when (this) {
-            AccentColor.BROWN -> Color(0xFF73513D)
-            AccentColor.BLUE -> Color(0xFF6F8EAD)
-            AccentColor.GREEN -> Color(0xFF6FA57F)
-            AccentColor.PINK -> Color(0xFFB95C84)
-            AccentColor.PURPLE -> Color(0xFF9B6BC9)
-        }
+fun AccentColor.colorFor(darkTheme: Boolean): Color = if (darkTheme) {
+    when (this) {
+        AccentColor.BROWN -> Color(0xFFD0A98B)
+        AccentColor.BLUE -> Color(0xFF8FB0D0)
+        AccentColor.GREEN -> Color(0xFF8CC49D)
+        AccentColor.PINK -> Color(0xFFD883A6)
+        AccentColor.PURPLE -> Color(0xFFB993E0)
     }
+} else {
+    when (this) {
+        AccentColor.BROWN -> Color(0xFF73513D)
+        AccentColor.BLUE -> Color(0xFF6F8EAD)
+        AccentColor.GREEN -> Color(0xFF6FA57F)
+        AccentColor.PINK -> Color(0xFFB95C84)
+        AccentColor.PURPLE -> Color(0xFF9B6BC9)
+    }
+}
 
 val LocalAppColors = staticCompositionLocalOf {
     AppColors()
