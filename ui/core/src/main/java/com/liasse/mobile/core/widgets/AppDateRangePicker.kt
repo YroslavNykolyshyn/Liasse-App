@@ -20,6 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
+import com.liasse.mobile.core.utils.ProvideAppLocale
+import com.liasse.mobile.core.utils.appLocale
 
 @Composable
 fun AppDataPickerField(
@@ -85,35 +87,32 @@ fun AppDataPickerField(
 }
 
 @Composable
-fun AppDatePicker(
-    onDateSelected: (Long?) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val datePickerState = rememberDatePickerState()
+fun AppDatePicker(onDateSelected: (Long?) -> Unit, onDismiss: () -> Unit) {
+    ProvideAppLocale {
+        val datePickerState = rememberDatePickerState()
 
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                onDateSelected(datePickerState.selectedDateMillis)
-                onDismiss()
-            }) {
-                Text("OK")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
+        DatePickerDialog(
+            onDismissRequest = onDismiss,
+            confirmButton = {
+                TextButton(onClick = {
+                    onDateSelected(datePickerState.selectedDateMillis)
+                    onDismiss()
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) {
+                    Text("Cancel")
+                }
+            },
+        ) {
+            DatePicker(state = datePickerState)
         }
-    ) {
-        DatePicker(state = datePickerState)
     }
 }
 
-private fun formatDate(millis: Long): String {
-    return java.text.SimpleDateFormat(
-        "dd MMM yyyy",
-        com.liasse.mobile.core.utils.appLocale(),
-    ).format(java.util.Date(millis))
-}
+private fun formatDate(millis: Long): String = java.text.SimpleDateFormat(
+    "dd MMM yyyy",
+    appLocale(),
+).format(java.util.Date(millis))
