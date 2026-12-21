@@ -5,8 +5,13 @@ import java.time.ZoneId
 
 val TestZone: ZoneId = ZoneId.of("Europe/Kyiv")
 
-fun millis(year: Int, month: Int, day: Int, hour: Int = 12, minute: Int = 0): Long =
-    LocalDateTime.of(year, month, day, hour, minute).atZone(TestZone).toInstant().toEpochMilli()
+fun millis(
+    year: Int,
+    month: Int,
+    day: Int,
+    hour: Int = 12,
+    minute: Int = 0,
+): Long = LocalDateTime.of(year, month, day, hour, minute).atZone(TestZone).toInstant().toEpochMilli()
 
 fun record(
     id: String,
@@ -28,16 +33,28 @@ fun record(
     endPage = endPage,
 )
 
-fun finished(id: String, at: Long) = FinishedBook(id = id, title = id, finishedDate = at)
+fun finished(
+    id: String,
+    at: Long,
+) = FinishedBook(id = id, title = id, finishedDate = at)
 
-fun monthGoal(year: Int, month: Int, target: Int, createdAt: Long = 0) = ReadingGoal(
+fun monthGoal(
+    year: Int,
+    month: Int,
+    target: Int,
+    createdAt: Long = 0,
+) = ReadingGoal(
     period = GoalPeriod.Month(java.time.YearMonth.of(year, month)),
     metric = GoalMetric.BOOKS_FINISHED,
     target = target,
     createdAt = createdAt,
 )
 
-fun yearGoal(year: Int, target: Int, createdAt: Long = 0) = ReadingGoal(
+fun yearGoal(
+    year: Int,
+    target: Int,
+    createdAt: Long = 0,
+) = ReadingGoal(
     period = GoalPeriod.Year(year),
     metric = GoalMetric.BOOKS_FINISHED,
     target = target,

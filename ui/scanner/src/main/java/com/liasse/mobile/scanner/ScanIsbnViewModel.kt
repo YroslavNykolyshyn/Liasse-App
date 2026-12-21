@@ -22,14 +22,14 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.util.UUID
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel(assistedFactory = ScanIsbnViewModel.Factory::class)
 class ScanIsbnViewModel @AssistedInject constructor(
@@ -40,7 +40,6 @@ class ScanIsbnViewModel @AssistedInject constructor(
     private val time: ITimeSource,
     private val logger: ILogger,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(ScanIsbnUIState(targetStatus = entryStatus))
     val uiState: StateFlow<ScanIsbnUIState> = _uiState.asStateFlow()
 

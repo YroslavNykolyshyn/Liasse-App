@@ -28,27 +28,20 @@ private fun AppColors.toColorScheme(darkTheme: Boolean): ColorScheme =
     (if (darkTheme) darkColorScheme() else lightColorScheme()).copy(
         primary = primary,
         onPrimary = onPrimary,
-
         secondary = secondary,
         onSecondary = onSecondary,
-
         background = background,
         onBackground = textPrimary,
-
         surface = surface,
         onSurface = textPrimary,
-
         surfaceVariant = surfaceVariant,
         onSurfaceVariant = textPrimary,
-
         outline = outline,
         outlineVariant = border,
-
         surfaceTint = primary,
         inverseSurface = textPrimary,
         inverseOnSurface = background,
         inversePrimary = accent,
-
         surfaceContainerLowest = background,
         surfaceContainerLow = surface,
         surfaceContainer = surface,
@@ -57,7 +50,6 @@ private fun AppColors.toColorScheme(darkTheme: Boolean): ColorScheme =
     )
 
 object AppTheme {
-
     val colors: AppColors
         @Composable
         @ReadOnlyComposable
@@ -76,14 +68,20 @@ fun ThemeMode.isDark(): Boolean = when (this) {
     ThemeMode.DARK -> true
 }
 
-private fun contrastRatio(a: Color, b: Color): Float {
+private fun contrastRatio(
+    a: Color,
+    b: Color,
+): Float {
     val la = a.luminance()
     val lb = b.luminance()
     return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
 }
 
-private fun readableOn(background: Color, light: Color, dark: Color): Color =
-    if (contrastRatio(background, light) >= contrastRatio(background, dark)) light else dark
+private fun readableOn(
+    background: Color,
+    light: Color,
+    dark: Color,
+): Color = if (contrastRatio(background, light) >= contrastRatio(background, dark)) light else dark
 
 @Composable
 fun MaterialAppTheme(

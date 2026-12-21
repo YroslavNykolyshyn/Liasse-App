@@ -7,6 +7,7 @@ import org.junit.Test
 
 class NavigationTest {
     private object Library : NavKey
+
     private object Details : NavKey
 
     @Test

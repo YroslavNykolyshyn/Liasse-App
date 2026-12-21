@@ -296,7 +296,10 @@ class EditLibraryBookViewModel @AssistedInject constructor(
         updateFieldValidation(BookValidationField.TOTAL_PAGES, value)
     }
 
-    private fun updateFieldValidation(field: BookValidationField, value: String) {
+    private fun updateFieldValidation(
+        field: BookValidationField,
+        value: String,
+    ) {
         update {
             copy(
                 validationErrors = validationErrors
@@ -319,6 +322,7 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             )
         }
     }
+
     companion object {
         private const val TAG = "EditLibraryBookViewModel"
     }

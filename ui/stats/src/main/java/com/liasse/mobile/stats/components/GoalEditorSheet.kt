@@ -25,7 +25,12 @@ import com.liasse.mobile.stats.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GoalEditorSheet(editor: GoalEditorUi, onValueChange: (String) -> Unit, onSave: () -> Unit, onDismiss: () -> Unit) {
+fun GoalEditorSheet(
+    editor: GoalEditorUi,
+    onValueChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val dimensions = AppTheme.dimensions
     val locale = currentLocale()
     val periodLabel = remember(editor.periodType, editor.month, locale) {

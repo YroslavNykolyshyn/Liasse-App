@@ -39,5 +39,8 @@ interface ReadingSessionDao {
         ORDER BY s.startedAt
         """,
     )
-    fun observeHistoryBetween(from: Long, to: Long): Flow<List<SessionHistoryRow>>
+    fun observeHistoryBetween(
+        from: Long,
+        to: Long,
+    ): Flow<List<SessionHistoryRow>>
 }

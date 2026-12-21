@@ -21,7 +21,10 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
-class CameraPermissionRequester(val request: () -> Unit, val openSettings: () -> Unit)
+class CameraPermissionRequester(
+    val request: () -> Unit,
+    val openSettings: () -> Unit,
+)
 
 @Composable
 fun rememberCameraPermissionRequester(

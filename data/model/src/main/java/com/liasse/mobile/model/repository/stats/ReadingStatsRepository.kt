@@ -11,11 +11,11 @@ import com.liasse.mobile.model.stats.ReadingDayAggregator
 import com.liasse.mobile.model.stats.range
 import com.liasse.mobile.model.stats.toDomain
 import com.liasse.mobile.model.time.ITimeSource
-import java.time.YearMonth
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import java.time.YearMonth
+import javax.inject.Inject
 
 class ReadingStatsRepository @Inject constructor(
     private val sessionDao: ReadingSessionDao,
@@ -23,7 +23,6 @@ class ReadingStatsRepository @Inject constructor(
     private val time: ITimeSource,
     private val coverStorage: BookCoverStorage,
 ) : IReadingStatsRepository {
-
     override fun observeMonth(month: YearMonth): Flow<MonthReadingStats> {
         val zone = time.zone()
         val range = month.range(zone)
@@ -50,8 +49,10 @@ class ReadingStatsRepository @Inject constructor(
     override fun observeTotalBooksRead(): Flow<Int> =
         bookDao.observeBookCount(ReadingStatus.ALREADY_READ.value).distinctUntilChanged()
 
-    private fun observeFinishedBetween(from: Long, to: Long): Flow<List<FinishedBook>> =
-        bookDao.observeFinishedBetween(ReadingStatus.ALREADY_READ.value, from, to)
-            .distinctUntilChanged()
-            .map { rows -> rows.map { it.toDomain() } }
+    private fun observeFinishedBetween(
+        from: Long,
+        to: Long,
+    ): Flow<List<FinishedBook>> = bookDao.observeFinishedBetween(ReadingStatus.ALREADY_READ.value, from, to)
+        .distinctUntilChanged()
+        .map { rows -> rows.map { it.toDomain() } }
 }

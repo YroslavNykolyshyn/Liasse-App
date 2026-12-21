@@ -18,7 +18,6 @@ import javax.inject.Inject
 
 @ActivityRetainedScoped
 class Navigation @Inject constructor() : INavigation {
-
     override val mainBackStack: SnapshotStateList<NavKey> = mutableStateListOf(Home)
 
     private var lockedState by mutableStateOf(false)

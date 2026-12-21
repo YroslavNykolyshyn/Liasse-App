@@ -8,8 +8,6 @@ import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.repository.IBookRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
-import kotlin.collections.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +16,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+import kotlin.collections.map
 
 @HiltViewModel
 class LibraryViewModel @Inject constructor(

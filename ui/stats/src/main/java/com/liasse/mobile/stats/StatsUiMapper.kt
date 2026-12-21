@@ -16,8 +16,11 @@ import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
 object StatsUiMapper {
-
-    fun overview(stats: MonthReadingStats, booksRead: Int, today: LocalDate) = StatsOverviewUi(
+    fun overview(
+        stats: MonthReadingStats,
+        booksRead: Int,
+        today: LocalDate,
+    ) = StatsOverviewUi(
         booksRead = booksRead,
         readingDays = stats.readingDayCount,
         month = stats.month,
@@ -52,7 +55,12 @@ object StatsUiMapper {
         )
     }
 
-    fun dayDetails(date: LocalDate, day: ReadingDay?, zone: ZoneId, nowMillis: Long): DayDetailsUi {
+    fun dayDetails(
+        date: LocalDate,
+        day: ReadingDay?,
+        zone: ZoneId,
+        nowMillis: Long,
+    ): DayDetailsUi {
         if (day == null) {
             return DayDetailsUi(date, totalMinutes = 0, pagesRead = 0, books = emptyList(), sessions = emptyList())
         }
@@ -83,7 +91,11 @@ object StatsUiMapper {
         )
     }
 
-    fun goal(progress: GoalProgress, month: YearMonth, today: LocalDate) = GoalUi(
+    fun goal(
+        progress: GoalProgress,
+        month: YearMonth,
+        today: LocalDate,
+    ) = GoalUi(
         periodType = progress.period.type,
         month = month,
         hasGoal = progress.goal != null,
@@ -109,7 +121,11 @@ object StatsUiMapper {
         val yearKey = GoalPeriod.Year(month.year).key
         val byId = unlocked.associateBy { it.id }
 
-        fun current(type: AchievementType, key: String, progress: GoalProgress): AchievementUi? {
+        fun current(
+            type: AchievementType,
+            key: String,
+            progress: GoalProgress,
+        ): AchievementUi? {
             val achievement = byId[Achievement.idFor(type, key)]
             if (achievement == null && progress.goal == null) return null
             return achievement?.toUi(zone) ?: AchievementUi(

@@ -16,19 +16,31 @@ interface ReadingGoalDao {
         LIMIT 1
         """,
     )
-    fun observeEffective(period: String, periodKey: String): Flow<ReadingGoalEntity?>
+    fun observeEffective(
+        period: String,
+        periodKey: String,
+    ): Flow<ReadingGoalEntity?>
 
     @Query("SELECT * FROM reading_goal ORDER BY period, periodKey")
     fun observeAll(): Flow<List<ReadingGoalEntity>>
 
     @Query("SELECT * FROM reading_goal WHERE period = :period AND periodKey = :periodKey")
-    suspend fun get(period: String, periodKey: String): ReadingGoalEntity?
+    suspend fun get(
+        period: String,
+        periodKey: String,
+    ): ReadingGoalEntity?
 
     @Upsert
     suspend fun upsert(goal: ReadingGoalEntity)
 
     @Transaction
-    suspend fun setTarget(period: String, periodKey: String, metric: String, target: Int, now: Long) {
+    suspend fun setTarget(
+        period: String,
+        periodKey: String,
+        metric: String,
+        target: Int,
+        now: Long,
+    ) {
         val existing = get(period, periodKey)
         upsert(
             ReadingGoalEntity(

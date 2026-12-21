@@ -9,8 +9,6 @@ import androidx.core.content.getSystemService
 import com.liasse.mobile.di.IoDispatcher
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -21,13 +19,14 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.shareIn
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class NetworkMonitor @Inject constructor(
     @ApplicationContext private val appContext: Context,
     @IoDispatcher ioDispatcher: CoroutineDispatcher,
 ) : INetworkMonitor {
-
     private val connectivityManager: ConnectivityManager by lazy {
         requireNotNull(appContext.getSystemService<ConnectivityManager>())
     }
@@ -36,7 +35,10 @@ class NetworkMonitor @Inject constructor(
 
     override val isOnlineFlow: Flow<Boolean> = callbackFlow {
         val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+            override fun onCapabilitiesChanged(
+                network: Network,
+                caps: NetworkCapabilities,
+            ) {
                 trySend(caps.isUsable())
             }
 

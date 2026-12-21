@@ -11,16 +11,15 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.storage.StorageRestException
 import io.github.jan.supabase.storage.storage
+import kotlinx.serialization.Serializable
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.serialization.Serializable
 
 @Singleton
 class SupabaseSyncDataSource @Inject constructor(
     private val config: CloudConfig,
     private val client: Lazy<SupabaseClient>,
 ) : RemoteSyncDataSource {
-
     override val isAvailable: Boolean
         get() = config.isConfigured
 
@@ -33,14 +32,20 @@ class SupabaseSyncDataSource @Inject constructor(
 
     override suspend fun upsertSessions(rows: List<RemoteReadingSession>) = upsert(SESSIONS, rows)
 
-    override suspend fun genresChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteGenre> =
-        changedSince(GENRES, cursor, limit)
+    override suspend fun genresChangedSince(
+        cursor: SyncCursor?,
+        limit: Int,
+    ): List<RemoteGenre> = changedSince(GENRES, cursor, limit)
 
-    override suspend fun booksChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteBook> =
-        changedSince(BOOKS, cursor, limit)
+    override suspend fun booksChangedSince(
+        cursor: SyncCursor?,
+        limit: Int,
+    ): List<RemoteBook> = changedSince(BOOKS, cursor, limit)
 
-    override suspend fun sessionsChangedSince(cursor: SyncCursor?, limit: Int): List<RemoteReadingSession> =
-        changedSince(SESSIONS, cursor, limit)
+    override suspend fun sessionsChangedSince(
+        cursor: SyncCursor?,
+        limit: Int,
+    ): List<RemoteReadingSession> = changedSince(SESSIONS, cursor, limit)
 
     override suspend fun genresByIds(ids: Collection<String>): List<RemoteGenre> = byIds(GENRES, ids)
 
@@ -57,7 +62,10 @@ class SupabaseSyncDataSource @Inject constructor(
         }.decodeList<RemoteGenre>().firstOrNull { it.name.equals(name, ignoreCase = true) }
     }
 
-    override suspend fun uploadCover(objectPath: String, bytes: ByteArray) {
+    override suspend fun uploadCover(
+        objectPath: String,
+        bytes: ByteArray,
+    ) {
         objectStorage { covers().upload(objectPath, bytes) { upsert = true } }
     }
 
@@ -73,7 +81,10 @@ class SupabaseSyncDataSource @Inject constructor(
         if (objectPaths.isNotEmpty()) covers().delete(objectPaths)
     }
 
-    private suspend inline fun <reified T : Any> upsert(table: String, rows: List<T>): Set<String> {
+    private suspend inline fun <reified T : Any> upsert(
+        table: String,
+        rows: List<T>,
+    ): Set<String> {
         if (rows.isEmpty()) return emptySet()
         return postgrest(rejectsRows = true) {
             client.get().from(table).upsert(rows) {
@@ -84,7 +95,10 @@ class SupabaseSyncDataSource @Inject constructor(
         }
     }
 
-    private suspend inline fun <reified T : Any> byIds(table: String, ids: Collection<String>): List<T> {
+    private suspend inline fun <reified T : Any> byIds(
+        table: String,
+        ids: Collection<String>,
+    ): List<T> {
         if (ids.isEmpty()) return emptyList()
         return postgrest(rejectsRows = false) {
             client.get().from(table).select {
@@ -94,7 +108,9 @@ class SupabaseSyncDataSource @Inject constructor(
     }
 
     @Serializable
-    private data class RowId(val id: String)
+    private data class RowId(
+        val id: String,
+    )
 
     private suspend inline fun <reified T : Any> changedSince(
         table: String,
@@ -137,7 +153,10 @@ class SupabaseSyncDataSource @Inject constructor(
         }
     }
 
-    private inline fun <T> postgrest(rejectsRows: Boolean, block: () -> T): T = try {
+    private inline fun <T> postgrest(
+        rejectsRows: Boolean,
+        block: () -> T,
+    ): T = try {
         block()
     } catch (e: PostgrestRestException) {
         when (postgrestErrorKind(e.code, e.statusCode)) {

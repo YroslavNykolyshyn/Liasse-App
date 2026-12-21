@@ -32,7 +32,12 @@ fun GoogleVolumeItem.toIsbnBook(): IsbnBook? {
     )
 }
 
-fun IsbnBook.toBookData(id: String, status: ReadingStatus, totalPages: Long, now: Long): BookData {
+fun IsbnBook.toBookData(
+    id: String,
+    status: ReadingStatus,
+    totalPages: Long,
+    now: Long,
+): BookData {
     require(totalPages in TOTAL_PAGES_RANGE) { "Total pages must be between 1 and 100000" }
     val isReading = status == ReadingStatus.READING
     return BookData(

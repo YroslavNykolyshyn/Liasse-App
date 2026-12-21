@@ -1,8 +1,10 @@
 package com.liasse.mobile.model.isbn
 
 object IsbnBookMatcher {
-
-    fun match(isbn: Isbn, candidates: List<IsbnBook>): List<IsbnBook> = candidates
+    fun match(
+        isbn: Isbn,
+        candidates: List<IsbnBook>,
+    ): List<IsbnBook> = candidates
         .filter { it.title.isNotBlank() && it.matchOf(isbn) != Match.NONE }
         .sortedWith(
             compareBy<IsbnBook> { it.matchOf(isbn).ordinal }

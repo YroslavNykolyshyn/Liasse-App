@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
 class LiasseApplication :
     Application(),
     Configuration.Provider {
-
     @Inject
     lateinit var bookRepository: IBookRepository
 

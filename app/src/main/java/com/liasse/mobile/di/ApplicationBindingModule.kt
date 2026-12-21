@@ -12,7 +12,6 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class ApplicationBindingModule {
-
     @Binds
     abstract fun bindNetworkMonitor(impl: NetworkMonitor): INetworkMonitor
 

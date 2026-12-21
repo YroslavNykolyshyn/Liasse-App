@@ -8,9 +8,6 @@ import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import com.liasse.mobile.sync.SyncFlow
 import com.liasse.mobile.sync.SyncLogger
 import com.liasse.mobile.sync.SyncMetaKeys
-import java.time.Clock
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -22,6 +19,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.time.Clock
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class SyncCoordinator @Inject constructor(

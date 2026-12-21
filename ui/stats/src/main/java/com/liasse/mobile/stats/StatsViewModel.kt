@@ -14,13 +14,6 @@ import com.liasse.mobile.model.time.ITimeSource
 import com.liasse.mobile.sharedapp.logger.ILogger
 import com.liasse.mobile.stats.StatsUiMapper.periodFor
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.WeekFields
-import java.util.Locale
-import javax.inject.Inject
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -35,6 +28,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.WeekFields
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class StatsViewModel @Inject constructor(
@@ -44,7 +44,6 @@ class StatsViewModel @Inject constructor(
     private val time: ITimeSource,
     private val logger: ILogger,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(StatsUIState())
     val uiState: StateFlow<StatsUIState> = _uiState.asStateFlow()
 
@@ -112,7 +111,10 @@ class StatsViewModel @Inject constructor(
         ::MonthData,
     )
 
-    private fun render(data: MonthData, current: StatsSelection) {
+    private fun render(
+        data: MonthData,
+        current: StatsSelection,
+    ) {
         val today = time.today()
         val zone = time.zone()
         val month = current.month
@@ -202,7 +204,10 @@ class StatsViewModel @Inject constructor(
         _uiState.update { state -> state.copy(goalEditor = state.goalEditor?.transform()) }
     }
 
-    private data class StatsSelection(val month: YearMonth, val selectedDate: LocalDate?)
+    private data class StatsSelection(
+        val month: YearMonth,
+        val selectedDate: LocalDate?,
+    )
 
     private data class MonthData(
         val stats: MonthReadingStats,

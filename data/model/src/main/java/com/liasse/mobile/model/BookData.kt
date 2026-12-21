@@ -17,7 +17,9 @@ data class BookData(
     val currentPage: Long? = null,
 )
 
-enum class ReadingStatus(val value: String) {
+enum class ReadingStatus(
+    val value: String,
+) {
     TO_READ("to_read"),
     READING("reading"),
     ALREADY_READ("already_read"),

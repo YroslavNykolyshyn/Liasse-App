@@ -10,7 +10,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class IsbnBookMappersTest {
-
     @Test
     fun `Google volume is mapped`() {
         val item = GoogleVolumeItem(

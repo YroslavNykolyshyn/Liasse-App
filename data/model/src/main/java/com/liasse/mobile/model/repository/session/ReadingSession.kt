@@ -2,7 +2,12 @@ package com.liasse.mobile.model.repository.session
 
 import com.liasse.mobile.model.BookData
 
-data class ReadingSession(val id: String, val book: BookData, val startedAt: Long, val startPage: Long) {
+data class ReadingSession(
+    val id: String,
+    val book: BookData,
+    val startedAt: Long,
+    val startPage: Long,
+) {
     val pagesRead: Long
         get() = ((book.currentPage ?: 0L) - startPage).coerceAtLeast(0L)
 }

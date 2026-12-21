@@ -11,22 +11,30 @@ data object Home : NavKey
 data object AddBookInProgress : NavKey
 
 @Serializable
-data class EditBookInProgress(val bookId: String) : NavKey
+data class EditBookInProgress(
+    val bookId: String,
+) : NavKey
 
 @Serializable
 data object AddBookToRead : NavKey
 
 @Serializable
-data class EditBookToRead(val bookId: String) : NavKey
+data class EditBookToRead(
+    val bookId: String,
+) : NavKey
 
 @Serializable
-data class FinishBook(val bookId: String) : NavKey
+data class FinishBook(
+    val bookId: String,
+) : NavKey
 
 @Serializable
 data object ViewAllToReadBooks : NavKey
 
 @Serializable
-data class ScanIsbn(val status: ReadingStatus) : NavKey
+data class ScanIsbn(
+    val status: ReadingStatus,
+) : NavKey
 
 @Serializable
 data object Library : NavKey
@@ -35,7 +43,9 @@ data object Library : NavKey
 data object AddLibraryBook : NavKey
 
 @Serializable
-data class EditLibraryBook(val id: String) : NavKey
+data class EditLibraryBook(
+    val id: String,
+) : NavKey
 
 @Serializable
 data object Stats : NavKey

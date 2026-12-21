@@ -18,7 +18,6 @@ class SyncWorker @AssistedInject constructor(
     private val engine: SyncEngine,
     private val log: SyncLogger,
 ) : CoroutineWorker(context, params) {
-
     override suspend fun doWork(): Result {
         val request = "reason=${inputData.getString(KEY_REASON) ?: "unknown"} attempt=${runAttemptCount + 1}"
         log.start(SyncFlow.Worker, request)

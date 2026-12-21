@@ -129,12 +129,18 @@ internal class SyncPusher(
         return rejected
     }
 
-    private fun nextAttempt(attempts: Int, rejectedVersion: Long?, updatedAt: Long): Int =
-        if (rejectedVersion == updatedAt) attempts + 1 else 1
+    private fun nextAttempt(
+        attempts: Int,
+        rejectedVersion: Long?,
+        updatedAt: Long,
+    ): Int = if (rejectedVersion == updatedAt) attempts + 1 else 1
 
     private fun retryAt(attempt: Int): Long = clock.millis() + retryDelayMillis(attempt)
 
-    private suspend fun resolveRejectedGenre(genre: BookGenreEntity, e: RemoteRejectedException): Boolean {
+    private suspend fun resolveRejectedGenre(
+        genre: BookGenreEntity,
+        e: RemoteRejectedException,
+    ): Boolean {
         if (!e.isUniqueViolation || genre.deletedAt != null) return false
         val existing = remote.findGenreByName(genre.name) ?: return false
         if (existing.id == genre.id) return false
@@ -143,7 +149,10 @@ internal class SyncPusher(
         return true
     }
 
-    private suspend fun resolveRejectedSession(session: ReadingSessionEntity, e: RemoteRejectedException): Boolean {
+    private suspend fun resolveRejectedSession(
+        session: ReadingSessionEntity,
+        e: RemoteRejectedException,
+    ): Boolean {
         if (!e.isUniqueViolation || session.endedAt != null || session.deletedAt != null) return false
 
         syncDao.endSession(session.id, clock.millis())

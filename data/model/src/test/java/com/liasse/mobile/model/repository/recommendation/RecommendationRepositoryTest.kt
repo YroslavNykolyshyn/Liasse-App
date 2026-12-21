@@ -11,12 +11,12 @@ import com.liasse.mobile.database.LibraryBookRow
 import com.liasse.mobile.sharedapp.logger.ILogger
 import io.mockk.coEvery
 import io.mockk.mockk
-import java.io.IOException
-import kotlin.random.Random
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
+import kotlin.random.Random
 
 class RecommendationRepositoryTest {
     private val api = mockk<GoogleBooksApi>()
@@ -140,18 +140,26 @@ class RecommendationRepositoryTest {
         assertTrue(result.isFailure)
     }
 
-    private fun givenGenre(genre: String, vararg volumes: GoogleVolumeItem) {
+    private fun givenGenre(
+        genre: String,
+        vararg volumes: GoogleVolumeItem,
+    ) {
         coEvery { api.searchVolumes("subject:\"$genre\"", "key", any(), any(), any()) } returns
             GoogleBooksResponse(totalItems = volumes.size, items = volumes.toList())
     }
 
-    private fun volume(id: String, title: String = "Title $id", pageCount: Int? = 100) = GoogleVolumeItem(
+    private fun volume(
+        id: String,
+        title: String = "Title $id",
+        pageCount: Int? = 100,
+    ) = GoogleVolumeItem(
         id = id,
         volumeInfo = GoogleVolumeInfo(title = title, authors = listOf("Author"), pageCount = pageCount),
     )
 
     private object LastChoiceRandom : Random() {
         override fun nextBits(bitCount: Int): Int = 0
+
         override fun nextInt(until: Int): Int = until - 1
     }
 

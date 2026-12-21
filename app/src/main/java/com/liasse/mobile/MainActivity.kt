@@ -18,12 +18,11 @@ import com.liasse.mobile.core.theme.MaterialAppTheme
 import com.liasse.mobile.core.theme.isDark
 import com.liasse.mobile.session.ReadingSessionNotificationController
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
     @Inject
     lateinit var navigation: INavigation
 

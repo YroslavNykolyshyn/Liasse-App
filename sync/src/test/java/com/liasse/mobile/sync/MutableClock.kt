@@ -5,7 +5,9 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-class MutableClock(var millis: Long) : Clock() {
+class MutableClock(
+    var millis: Long,
+) : Clock() {
     override fun getZone(): ZoneId = ZoneOffset.UTC
 
     override fun withZone(zone: ZoneId): Clock = this

@@ -23,7 +23,12 @@ data class StatsUIState(
 )
 
 @Immutable
-data class StatsOverviewUi(val booksRead: Int, val readingDays: Int, val month: YearMonth, val isCurrentMonth: Boolean)
+data class StatsOverviewUi(
+    val booksRead: Int,
+    val readingDays: Int,
+    val month: YearMonth,
+    val isCurrentMonth: Boolean,
+)
 
 @Immutable
 data class CalendarMonthUi(
@@ -38,7 +43,9 @@ data class CalendarMonthUi(
 sealed interface CalendarCellUi {
     val key: String
 
-    data class Blank(val index: Int) : CalendarCellUi {
+    data class Blank(
+        val index: Int,
+    ) : CalendarCellUi {
         override val key: String = "blank-$index"
     }
 

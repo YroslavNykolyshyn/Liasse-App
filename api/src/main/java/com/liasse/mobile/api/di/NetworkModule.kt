@@ -19,7 +19,6 @@ import retrofit2.converter.gson.GsonConverterFactory
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-
     private const val GOOGLE_BOOKS_BASE_URL = "https://www.googleapis.com/"
 
     @Provides

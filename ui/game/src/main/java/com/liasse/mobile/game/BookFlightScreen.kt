@@ -151,7 +151,10 @@ private fun FrameLoop(
 }
 
 @Composable
-private fun PlayingOverlay(uiState: BookFlightState, modifier: Modifier = Modifier) {
+private fun PlayingOverlay(
+    uiState: BookFlightState,
+    modifier: Modifier = Modifier,
+) {
     val colors = AppTheme.colors
 
     Column(
@@ -191,7 +194,11 @@ private fun PlayingOverlay(uiState: BookFlightState, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun OverlayVisibility(visible: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun OverlayVisibility(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
@@ -203,7 +210,11 @@ private fun OverlayVisibility(visible: Boolean, modifier: Modifier = Modifier, c
 }
 
 @Composable
-private fun ReadyCard(uiState: BookFlightState, world: () -> BookFlightWorld, onStart: () -> Unit) {
+private fun ReadyCard(
+    uiState: BookFlightState,
+    world: () -> BookFlightWorld,
+    onStart: () -> Unit,
+) {
     GameCard {
         Title(stringResource(R.string.book_flight_title))
         FlyingBookIllustration(
@@ -223,7 +234,10 @@ private fun ReadyCard(uiState: BookFlightState, world: () -> BookFlightWorld, on
 }
 
 @Composable
-private fun GameOverCard(uiState: BookFlightState, onRestart: () -> Unit) {
+private fun GameOverCard(
+    uiState: BookFlightState,
+    onRestart: () -> Unit,
+) {
     val colors = AppTheme.colors
 
     GameCard {
@@ -292,7 +306,10 @@ private fun Body(text: String) {
 }
 
 @Composable
-private fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun BackButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     IconButton(
         onClick = onClick,
         modifier = modifier

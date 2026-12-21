@@ -30,8 +30,8 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import com.liasse.mobile.model.repository.auth.AuthState
 import com.liasse.mobile.preferences.auth.clearGoogleCredentialState
 import com.liasse.mobile.preferences.auth.requestGoogleIdToken
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 @Composable
 fun PreferencesRouter(viewModel: SettingsViewModel = hiltViewModel()) {
@@ -131,7 +131,11 @@ private fun googleSignInFailed(e: Exception): PreferencesUIAction {
     return PreferencesUIAction.OnGoogleSignInFailed(R.string.account_error_sign_in)
 }
 
-private fun Context.openEmail(email: String, subject: String, body: String? = null): Boolean {
+private fun Context.openEmail(
+    email: String,
+    subject: String,
+    body: String? = null,
+): Boolean {
     val uri = buildString {
         append("mailto:").append(Uri.encode(email, "@"))
         append("?subject=").append(Uri.encode(subject))

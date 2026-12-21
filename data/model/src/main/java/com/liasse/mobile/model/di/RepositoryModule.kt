@@ -35,7 +35,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
-
     @Binds
     @Singleton
     abstract fun bindBookRepository(implementation: BookRepository): IBookRepository
@@ -72,7 +71,8 @@ abstract class RepositoryModule {
     companion object {
         @Provides
         @Singleton
-        fun provideSettingsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-            context.settingsDataStore
+        fun provideSettingsDataStore(
+            @ApplicationContext context: Context,
+        ): DataStore<Preferences> = context.settingsDataStore
     }
 }

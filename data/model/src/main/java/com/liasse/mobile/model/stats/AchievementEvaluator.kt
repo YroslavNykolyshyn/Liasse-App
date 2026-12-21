@@ -4,7 +4,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 object AchievementEvaluator {
-
     fun evaluate(
         goals: List<ReadingGoal>,
         finishedBooks: List<FinishedBook>,

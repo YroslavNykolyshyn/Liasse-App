@@ -10,10 +10,6 @@ import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.functions.functions
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -26,11 +22,16 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 
 @Singleton
-class AuthRepository @Inject constructor(private val config: CloudConfig, private val client: Lazy<SupabaseClient>) :
-    IAuthRepository {
-
+class AuthRepository @Inject constructor(
+    private val config: CloudConfig,
+    private val client: Lazy<SupabaseClient>,
+) : IAuthRepository {
     private val auth: Auth get() = client.get().auth
 
     override val googleWebClientId: String?
@@ -48,7 +49,10 @@ class AuthRepository @Inject constructor(private val config: CloudConfig, privat
                 }
         }
 
-    override suspend fun signInWithGoogle(googleIdToken: String, rawNonce: String) {
+    override suspend fun signInWithGoogle(
+        googleIdToken: String,
+        rawNonce: String,
+    ) {
         auth.signInWith(IDToken) {
             idToken = googleIdToken
             provider = Google

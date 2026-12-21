@@ -12,13 +12,17 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.navigation3.runtime.NavKey
 import com.liasse.mobile.R
-import com.liasse.mobile.core.R as CoreR
 import com.liasse.mobile.core.navigation.Home
 import com.liasse.mobile.core.navigation.Library
 import com.liasse.mobile.core.navigation.Preferences
 import com.liasse.mobile.core.navigation.Stats
+import com.liasse.mobile.core.R as CoreR
 
-sealed class BottomBarItem(val key: NavKey, @StringRes val label: Int, val icon: @Composable () -> Painter) {
+sealed class BottomBarItem(
+    val key: NavKey,
+    @StringRes val label: Int,
+    val icon: @Composable () -> Painter,
+) {
     data object HomeBottomBarItem : BottomBarItem(
         key = Home,
         label = R.string.nav_home,

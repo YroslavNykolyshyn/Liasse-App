@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 
 sealed interface ButtonStyle {
-
     data object White : ButtonStyle
 
     data object Primary : ButtonStyle

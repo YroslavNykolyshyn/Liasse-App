@@ -4,7 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.liasse.mobile.core.R
 
-data class BookValidationResult(val isValid: Boolean, val errors: Set<BookValidationError> = emptySet())
+data class BookValidationResult(
+    val isValid: Boolean,
+    val errors: Set<BookValidationError> = emptySet(),
+)
 
 enum class BookValidationField {
     TITLE,
@@ -12,7 +15,9 @@ enum class BookValidationField {
     TOTAL_PAGES,
 }
 
-enum class BookValidationError(val field: BookValidationField) {
+enum class BookValidationError(
+    val field: BookValidationField,
+) {
     TITLE_REQUIRED(BookValidationField.TITLE),
     TITLE_TOO_SHORT(BookValidationField.TITLE),
     TITLE_TOO_LONG(BookValidationField.TITLE),
@@ -25,7 +30,6 @@ enum class BookValidationError(val field: BookValidationField) {
 }
 
 object BookValidator {
-
     private const val MIN_TITLE_LENGTH = 2
     private const val MAX_TITLE_LENGTH = 120
 
@@ -34,7 +38,11 @@ object BookValidator {
 
     private const val MAX_TOTAL_PAGES = 100_000L
 
-    fun validate(title: String, author: String, totalPages: String): BookValidationResult {
+    fun validate(
+        title: String,
+        author: String,
+        totalPages: String,
+    ): BookValidationResult {
         val errors = buildSet {
             validateTitle(title)?.let(::add)
             validateAuthor(author)?.let(::add)
@@ -47,7 +55,10 @@ object BookValidator {
         )
     }
 
-    fun validateField(field: BookValidationField, value: String): Set<BookValidationError> {
+    fun validateField(
+        field: BookValidationField,
+        value: String,
+    ): Set<BookValidationError> {
         val error = when (field) {
             BookValidationField.TITLE -> validateTitle(value)
             BookValidationField.AUTHOR -> validateAuthor(value)

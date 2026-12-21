@@ -5,8 +5,10 @@ import com.liasse.mobile.model.isbn.IsbnBook
 import com.liasse.mobile.model.isbn.IsbnValidation
 
 internal object IsbnBookUiMapper {
-
-    fun toUiModel(book: IsbnBook, scanned: Isbn): IsbnBookUiModel = IsbnBookUiModel(
+    fun toUiModel(
+        book: IsbnBook,
+        scanned: Isbn,
+    ): IsbnBookUiModel = IsbnBookUiModel(
         id = book.id,
         title = book.title,
         authors = book.authors.joinToString(", ").ifBlank { null },

@@ -4,13 +4,13 @@ import com.liasse.mobile.database.sync.SyncDao
 import com.liasse.mobile.model.repository.sync.ISyncController
 import com.liasse.mobile.model.repository.sync.SyncStatus
 import com.liasse.mobile.sync.schedule.SyncScheduler
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.withTimeoutOrNull
 
 @Singleton
 class SyncController @Inject constructor(
@@ -19,7 +19,6 @@ class SyncController @Inject constructor(
     private val scheduler: SyncScheduler,
     private val log: SyncLogger,
 ) : ISyncController {
-
     override val status: Flow<SyncStatus> = combine(
         syncDao.observeMeta(SyncMetaKeys.LAST_SYNCED_AT),
         engine.isSyncing,

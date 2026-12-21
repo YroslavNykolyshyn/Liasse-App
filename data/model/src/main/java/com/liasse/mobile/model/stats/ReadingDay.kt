@@ -38,6 +38,9 @@ data class ReadingDay(
     val pagesRead: Long,
 )
 
-data class MonthReadingStats(val month: YearMonth, val days: Map<LocalDate, ReadingDay>) {
+data class MonthReadingStats(
+    val month: YearMonth,
+    val days: Map<LocalDate, ReadingDay>,
+) {
     val readingDayCount: Int get() = days.size
 }

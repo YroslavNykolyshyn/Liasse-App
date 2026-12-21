@@ -1,12 +1,12 @@
 package com.liasse.mobile.model.stats
 
-import java.time.LocalDate
-import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.YearMonth
 
 class GoalProgressCalculatorTest {
     private val period = GoalPeriod.Month(YearMonth.of(2026, 10))

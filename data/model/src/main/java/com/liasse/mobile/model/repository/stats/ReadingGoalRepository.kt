@@ -9,18 +9,17 @@ import com.liasse.mobile.model.stats.ReadingGoal
 import com.liasse.mobile.model.stats.isEditable
 import com.liasse.mobile.model.stats.toDomain
 import com.liasse.mobile.model.time.ITimeSource
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
 class ReadingGoalRepository @Inject constructor(
     private val goalDao: ReadingGoalDao,
     private val statsRepository: IReadingStatsRepository,
     private val time: ITimeSource,
 ) : IReadingGoalRepository {
-
     override fun observeGoal(period: GoalPeriod): Flow<ReadingGoal?> =
         goalDao.observeEffective(period.type.value, period.key)
             .distinctUntilChanged()
@@ -37,7 +36,10 @@ class ReadingGoalRepository @Inject constructor(
         .distinctUntilChanged()
         .map { rows -> rows.mapNotNull { it.toDomain() } }
 
-    override suspend fun setGoal(period: GoalPeriod, target: Int) {
+    override suspend fun setGoal(
+        period: GoalPeriod,
+        target: Int,
+    ) {
         require(target > 0) { "Goal target must be positive" }
         require(period.isEditable(time.today())) { "Past goals are read-only" }
         goalDao.setTarget(

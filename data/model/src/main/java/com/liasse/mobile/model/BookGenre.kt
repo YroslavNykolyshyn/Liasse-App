@@ -1,6 +1,10 @@
 package com.liasse.mobile.model
 
-data class BookGenre(val id: String, val name: String, val isCustom: Boolean = false)
+data class BookGenre(
+    val id: String,
+    val name: String,
+    val isCustom: Boolean = false,
+)
 
 object BookGenres {
     const val FICTION = "fiction"
@@ -26,12 +30,20 @@ object BookGenres {
         BookGenre(HISTORY, "History"),
         BookGenre(BIOGRAPHY, "Biography"),
         BookGenre(SELF_HELP, "Self Help"),
-
         // Other genres
     )
 
     val ordered = listOf(
-        FICTION, FANTASY, SCIENCE_FICTION, MYSTERY, THRILLER, ROMANCE, HORROR, HISTORY, BIOGRAPHY, SELF_HELP,
+        FICTION,
+        FANTASY,
+        SCIENCE_FICTION,
+        MYSTERY,
+        THRILLER,
+        ROMANCE,
+        HORROR,
+        HISTORY,
+        BIOGRAPHY,
+        SELF_HELP,
     )
 
     val BookGenre.searchTerm: String

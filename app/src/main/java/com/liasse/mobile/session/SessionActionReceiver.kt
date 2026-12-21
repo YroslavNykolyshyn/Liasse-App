@@ -7,11 +7,11 @@ import android.content.Intent
 import com.liasse.mobile.model.di.ApplicationScope
 import com.liasse.mobile.model.repository.session.IReadingSessionRepository
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
 class SessionActionReceiver : BroadcastReceiver() {
@@ -22,7 +22,10 @@ class SessionActionReceiver : BroadcastReceiver() {
     @Inject @ApplicationScope
     lateinit var appScope: CoroutineScope
 
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         val pending = goAsync()
         appScope.launch {
             try {
@@ -54,8 +57,13 @@ class SessionActionReceiver : BroadcastReceiver() {
 }
 
 sealed interface PageInput {
-    data class Absolute(val page: Long) : PageInput
-    data class Relative(val delta: Long) : PageInput
+    data class Absolute(
+        val page: Long,
+    ) : PageInput
+
+    data class Relative(
+        val delta: Long,
+    ) : PageInput
 
     companion object {
         fun parse(text: String): PageInput? {

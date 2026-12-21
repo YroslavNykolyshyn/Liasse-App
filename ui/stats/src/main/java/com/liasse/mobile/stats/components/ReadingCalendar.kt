@@ -153,7 +153,10 @@ fun ReadingCalendar(
 }
 
 @Composable
-private fun SelectedDayDetails(day: DayDetailsUi?, onCollapse: () -> Unit) {
+private fun SelectedDayDetails(
+    day: DayDetailsUi?,
+    onCollapse: () -> Unit,
+) {
     val dimensions = AppTheme.dimensions
     var shownDay by remember { mutableStateOf(day) }
     if (day != null) shownDay = day
@@ -172,7 +175,10 @@ private fun SelectedDayDetails(day: DayDetailsUi?, onCollapse: () -> Unit) {
 }
 
 @Composable
-private fun CalendarDayCell(day: CalendarCellUi.Day, onClick: () -> Unit) {
+private fun CalendarDayCell(
+    day: CalendarCellUi.Day,
+    onClick: () -> Unit,
+) {
     val colors = AppTheme.colors
     val dimensions = AppTheme.dimensions
     val fill = when {
@@ -243,7 +249,10 @@ private fun CalendarLegend() {
 }
 
 @Composable
-private fun LegendItem(label: String, marker: @Composable () -> Modifier) {
+private fun LegendItem(
+    label: String,
+    marker: @Composable () -> Modifier,
+) {
     val dimensions = AppTheme.dimensions
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(dimensions.paddingExtraSmall).then(marker()))

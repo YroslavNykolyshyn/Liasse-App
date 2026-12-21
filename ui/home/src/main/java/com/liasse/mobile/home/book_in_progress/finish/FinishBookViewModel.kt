@@ -23,7 +23,6 @@ class FinishBookViewModel @AssistedInject constructor(
     private val bookRepository: IBookRepository,
     private val navigation: INavigation,
 ) : ViewModel() {
-
     @AssistedFactory
     interface Factory {
         fun create(bookId: String): FinishBookViewModel

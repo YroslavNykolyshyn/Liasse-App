@@ -5,5 +5,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface IAchievementRepository {
     fun observeAchievements(): Flow<List<Achievement>>
+
     suspend fun unlockIfAbsent(achievement: Achievement): Boolean
 }

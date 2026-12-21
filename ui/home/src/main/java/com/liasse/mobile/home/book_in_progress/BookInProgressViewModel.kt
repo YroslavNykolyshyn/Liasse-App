@@ -20,13 +20,13 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.util.UUID
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel(assistedFactory = BookInProgressViewModel.Factory::class)
 class BookInProgressViewModel @AssistedInject constructor(
@@ -264,7 +264,10 @@ class BookInProgressViewModel @AssistedInject constructor(
         updateFieldValidation(BookValidationField.TOTAL_PAGES, value)
     }
 
-    private fun updateFieldValidation(field: BookValidationField, value: String) {
+    private fun updateFieldValidation(
+        field: BookValidationField,
+        value: String,
+    ) {
         update {
             copy(
                 validationErrors = validationErrors

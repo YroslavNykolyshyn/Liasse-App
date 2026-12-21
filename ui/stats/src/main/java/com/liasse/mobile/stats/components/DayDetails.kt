@@ -25,7 +25,11 @@ import com.liasse.mobile.stats.DayDetailsUi
 import com.liasse.mobile.stats.R
 
 @Composable
-fun DayDetails(day: DayDetailsUi, onCollapse: () -> Unit, modifier: Modifier = Modifier) {
+fun DayDetails(
+    day: DayDetailsUi,
+    onCollapse: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val dimensions = AppTheme.dimensions
     val colors = AppTheme.colors
     val locale = currentLocale()

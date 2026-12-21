@@ -1,9 +1,14 @@
 package com.liasse.mobile.model.isbn
 
 sealed interface IsbnValidation {
-    data class Valid(val isbn: Isbn) : IsbnValidation
+    data class Valid(
+        val isbn: Isbn,
+    ) : IsbnValidation
+
     data object InvalidChecksum : IsbnValidation
+
     data object NotAnIsbn : IsbnValidation
+
     data object InvalidFormat : IsbnValidation
 }
 

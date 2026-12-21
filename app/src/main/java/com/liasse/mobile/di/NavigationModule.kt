@@ -11,7 +11,6 @@ import dagger.hilt.android.scopes.ActivityRetainedScoped
 @Module
 @InstallIn(ActivityRetainedComponent::class)
 abstract class NavigationModule {
-
     @Binds
     @ActivityRetainedScoped
     abstract fun bindNavigation(implementation: Navigation): INavigation

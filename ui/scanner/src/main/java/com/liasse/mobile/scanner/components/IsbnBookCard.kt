@@ -26,7 +26,11 @@ import com.liasse.mobile.scanner.IsbnBookUiModel
 import com.liasse.mobile.scanner.R
 
 @Composable
-internal fun IsbnBookCard(book: IsbnBookUiModel, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun IsbnBookCard(
+    book: IsbnBookUiModel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium)
 
     Row(
@@ -48,7 +52,10 @@ internal fun IsbnBookCard(book: IsbnBookUiModel, onClick: () -> Unit, modifier: 
 }
 
 @Composable
-internal fun IsbnBookCover(book: IsbnBookUiModel, modifier: Modifier = Modifier) {
+internal fun IsbnBookCover(
+    book: IsbnBookUiModel,
+    modifier: Modifier = Modifier,
+) {
     AppBookCover(
         coverPath = book.coverUrl,
         title = book.title,
@@ -60,7 +67,10 @@ internal fun IsbnBookCover(book: IsbnBookUiModel, modifier: Modifier = Modifier)
 }
 
 @Composable
-internal fun BookDetails(book: IsbnBookUiModel, modifier: Modifier = Modifier) {
+internal fun BookDetails(
+    book: IsbnBookUiModel,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingTinyExtra),

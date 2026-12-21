@@ -11,11 +11,11 @@ import com.liasse.mobile.sharedapp.logger.ILogger
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
-import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 class IsbnBookRepositoryTest {
     private val isbn = IsbnValidator.parse("9780306406157")!!

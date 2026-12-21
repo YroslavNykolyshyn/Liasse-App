@@ -8,15 +8,15 @@ import com.liasse.mobile.model.stats.GoalProgress
 import com.liasse.mobile.model.stats.MonthReadingStats
 import com.liasse.mobile.model.stats.ReadingDay
 import com.liasse.mobile.model.stats.ReadingGoal
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneOffset
 
 class StatsUiMapperTest {
     private val october = YearMonth.of(2026, 10)
@@ -116,7 +116,10 @@ class StatsUiMapperTest {
         assertNull(StatsUiMapper.dayDetails(today, null, ZoneOffset.UTC, 0).sessions.firstOrNull())
     }
 
-    private fun progress(period: GoalPeriod, target: Int?) = GoalProgress(
+    private fun progress(
+        period: GoalPeriod,
+        target: Int?,
+    ) = GoalProgress(
         period = period,
         goal = target?.let { ReadingGoal(period, GoalMetric.BOOKS_FINISHED, it, createdAt = 0) },
         current = 0,

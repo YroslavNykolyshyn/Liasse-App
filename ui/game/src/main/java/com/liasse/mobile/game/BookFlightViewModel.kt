@@ -10,7 +10,6 @@ import com.liasse.mobile.model.di.ApplicationScope
 import com.liasse.mobile.model.repository.game.IGameRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
-import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +18,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 @HiltViewModel
 class BookFlightViewModel @Inject constructor(
@@ -27,7 +27,6 @@ class BookFlightViewModel @Inject constructor(
     // Saving must outlive the screen: the player may leave right after a record.
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
-
     private val engine = BookFlightEngine()
 
     private val _uiState = MutableStateFlow(BookFlightState())
@@ -57,7 +56,10 @@ class BookFlightViewModel @Inject constructor(
     }
 
     /** Called once per display frame while the screen is resumed. */
-    fun onFrame(deltaSeconds: Float, worldWidth: Float) {
+    fun onFrame(
+        deltaSeconds: Float,
+        worldWidth: Float,
+    ) {
         val state = _uiState.value
         when {
             state.phase == FlightPhase.READY ->

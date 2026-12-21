@@ -1,11 +1,12 @@
 package com.liasse.mobile.game.engine
 
-import com.liasse.mobile.game.engine.BookFlightConfig as Config
 import kotlin.random.Random
+import com.liasse.mobile.game.engine.BookFlightConfig as Config
 
 /** Physics, obstacle generation and collisions. Pure Kotlin, so it is unit testable. */
-class BookFlightEngine(private val random: Random = Random.Default) {
-
+class BookFlightEngine(
+    private val random: Random = Random.Default,
+) {
     fun flap(world: BookFlightWorld): BookFlightWorld = if (world.isCrashed) {
         world
     } else {
@@ -13,15 +14,21 @@ class BookFlightEngine(private val random: Random = Random.Default) {
     }
 
     /** Advances only the animation clock, for the hovering book before a run. */
-    fun idle(world: BookFlightWorld, deltaSeconds: Float): BookFlightWorld =
-        world.copy(time = world.time + deltaSeconds.coerceIn(0f, Config.MAX_FRAME_SECONDS))
+    fun idle(
+        world: BookFlightWorld,
+        deltaSeconds: Float,
+    ): BookFlightWorld = world.copy(time = world.time + deltaSeconds.coerceIn(0f, Config.MAX_FRAME_SECONDS))
 
     /**
      * Advances a run by one frame.
      *
      * @param worldWidth visible width in world units.
      */
-    fun step(world: BookFlightWorld, deltaSeconds: Float, worldWidth: Float): BookFlightWorld {
+    fun step(
+        world: BookFlightWorld,
+        deltaSeconds: Float,
+        worldWidth: Float,
+    ): BookFlightWorld {
         if (world.isCrashed) return world
         val dt = deltaSeconds.coerceIn(0f, Config.MAX_FRAME_SECONDS)
 
@@ -48,7 +55,11 @@ class BookFlightEngine(private val random: Random = Random.Default) {
         (Config.START_GAP - score * Config.GAP_SHRINK_PER_POINT).coerceAtLeast(Config.MIN_GAP)
 
     /** True if the book's hitbox leaves the playfield or overlaps a stack. */
-    fun collides(bookY: Float, obstacles: List<Obstacle>, distance: Float): Boolean {
+    fun collides(
+        bookY: Float,
+        obstacles: List<Obstacle>,
+        distance: Float,
+    ): Boolean {
         val halfWidth = Config.BOOK_WIDTH / 2f - Config.HITBOX_INSET
         val halfHeight = Config.BOOK_HEIGHT / 2f - Config.HITBOX_INSET
         val top = bookY - halfHeight
@@ -88,7 +99,11 @@ class BookFlightEngine(private val random: Random = Random.Default) {
     }
 
     /** Returns the same list instance on frames where nothing is added or removed. */
-    private fun updateObstacles(current: List<Obstacle>, distance: Float, worldWidth: Float): List<Obstacle> {
+    private fun updateObstacles(
+        current: List<Obstacle>,
+        distance: Float,
+        worldWidth: Float,
+    ): List<Obstacle> {
         val last = current.lastOrNull()
         val needsSpawn = last == null || last.x - distance < worldWidth
         val first = current.firstOrNull()
@@ -104,7 +119,11 @@ class BookFlightEngine(private val random: Random = Random.Default) {
         return updated
     }
 
-    private fun hasPassedNext(obstacles: List<Obstacle>, score: Int, distance: Float): Boolean {
+    private fun hasPassedNext(
+        obstacles: List<Obstacle>,
+        score: Int,
+        distance: Float,
+    ): Boolean {
         val bookLeft = Config.BOOK_X - Config.BOOK_WIDTH / 2f + Config.HITBOX_INSET
         for (index in obstacles.indices) {
             val obstacle = obstacles[index]

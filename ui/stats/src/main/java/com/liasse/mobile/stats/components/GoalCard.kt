@@ -31,7 +31,11 @@ import com.liasse.mobile.stats.GoalUi
 import com.liasse.mobile.stats.R
 
 @Composable
-fun GoalCard(goal: GoalUi, onEdit: () -> Unit, modifier: Modifier = Modifier) {
+fun GoalCard(
+    goal: GoalUi,
+    onEdit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val dimensions = AppTheme.dimensions
     val colors = AppTheme.colors
     val locale = currentLocale()
@@ -130,7 +134,10 @@ fun GoalCard(goal: GoalUi, onEdit: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun GoalProgressBar(fraction: Float, modifier: Modifier = Modifier) {
+fun GoalProgressBar(
+    fraction: Float,
+    modifier: Modifier = Modifier,
+) {
     val dimensions = AppTheme.dimensions
     val shape = RoundedCornerShape(dimensions.progressBarHeight)
     Box(

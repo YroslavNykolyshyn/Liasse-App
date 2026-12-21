@@ -17,11 +17,11 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.LocalDarkTheme
-import com.liasse.mobile.game.engine.BookFlightConfig as Config
 import com.liasse.mobile.game.engine.BookFlightWorld
 import com.liasse.mobile.game.engine.Obstacle
 import kotlin.math.PI
 import kotlin.math.sin
+import com.liasse.mobile.game.engine.BookFlightConfig as Config
 
 /** Game colours, all taken from the app theme. */
 @Immutable
@@ -61,7 +61,11 @@ internal fun rememberBookFlightPalette(): BookFlightPalette {
  * invalidates drawing without recomposing.
  */
 @Composable
-internal fun BookFlightCanvas(world: () -> BookFlightWorld, showBook: Boolean, modifier: Modifier = Modifier) {
+internal fun BookFlightCanvas(
+    world: () -> BookFlightWorld,
+    showBook: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val palette = rememberBookFlightPalette()
     val wing = remember { wingPath() }
 
@@ -85,7 +89,10 @@ internal fun BookFlightCanvas(world: () -> BookFlightWorld, showBook: Boolean, m
 
 /** The book on its own, for the start card. */
 @Composable
-internal fun FlyingBookIllustration(world: () -> BookFlightWorld, modifier: Modifier = Modifier) {
+internal fun FlyingBookIllustration(
+    world: () -> BookFlightWorld,
+    modifier: Modifier = Modifier,
+) {
     val palette = rememberBookFlightPalette()
     val wing = remember { wingPath() }
 
@@ -102,7 +109,11 @@ internal fun FlyingBookIllustration(world: () -> BookFlightWorld, modifier: Modi
     }
 }
 
-private fun DrawScope.drawFlyingBook(world: BookFlightWorld, palette: BookFlightPalette, wing: Path) {
+private fun DrawScope.drawFlyingBook(
+    world: BookFlightWorld,
+    palette: BookFlightPalette,
+    wing: Path,
+) {
     val sinceFlap = world.time - world.lastFlapTime
     val flapping = sinceFlap < FLAP_ANIMATION_SECONDS
     val wingAngle = if (flapping) {
@@ -124,7 +135,11 @@ private fun DrawScope.drawFlyingBook(world: BookFlightWorld, palette: BookFlight
 }
 
 /** Draws the book centred on the origin. */
-private fun DrawScope.drawBook(wingAngle: Float, palette: BookFlightPalette, wing: Path) {
+private fun DrawScope.drawBook(
+    wingAngle: Float,
+    palette: BookFlightPalette,
+    wing: Path,
+) {
     val halfWidth = Config.BOOK_WIDTH / 2f
     val halfHeight = Config.BOOK_HEIGHT / 2f
     val corner = CornerRadius(8f, 8f)
@@ -155,7 +170,12 @@ private fun DrawScope.drawBook(wingAngle: Float, palette: BookFlightPalette, win
     drawWing(wingAngle, Offset(-14f, -6f), palette, wing)
 }
 
-private fun DrawScope.drawWing(angle: Float, root: Offset, palette: BookFlightPalette, wing: Path) {
+private fun DrawScope.drawWing(
+    angle: Float,
+    root: Offset,
+    palette: BookFlightPalette,
+    wing: Path,
+) {
     translate(left = root.x, top = root.y) {
         rotate(degrees = angle, pivot = Offset.Zero) {
             drawPath(wing, palette.paper)
@@ -174,7 +194,11 @@ private fun wingPath() = Path().apply {
     close()
 }
 
-private fun DrawScope.drawObstacle(obstacle: Obstacle, distance: Float, palette: BookFlightPalette) {
+private fun DrawScope.drawObstacle(
+    obstacle: Obstacle,
+    distance: Float,
+    palette: BookFlightPalette,
+) {
     val x = obstacle.x - distance
     drawStack(x, fromY = obstacle.gapTop, direction = -1f, seed = obstacle.id * 2, palette = palette)
     drawStack(x, fromY = obstacle.gapBottom, direction = 1f, seed = obstacle.id * 2 + 1, palette = palette)
@@ -184,7 +208,13 @@ private fun DrawScope.drawObstacle(obstacle: Obstacle, distance: Float, palette:
  * Piles books from the gap edge towards the screen edge. The book at the gap is exactly
  * as wide as the hitbox; the others are inset slightly for a hand-stacked look.
  */
-private fun DrawScope.drawStack(x: Float, fromY: Float, direction: Float, seed: Int, palette: BookFlightPalette) {
+private fun DrawScope.drawStack(
+    x: Float,
+    fromY: Float,
+    direction: Float,
+    seed: Int,
+    palette: BookFlightPalette,
+) {
     var edge = fromY
     var index = 0
     while (edge > 0f && edge < Config.WORLD_HEIGHT) {
@@ -215,7 +245,11 @@ private fun DrawScope.drawStack(x: Float, fromY: Float, direction: Float, seed: 
 }
 
 /** Faint bookshelves that scroll slowly behind the stacks. */
-private fun DrawScope.drawShelves(distance: Float, worldWidth: Float, palette: BookFlightPalette) {
+private fun DrawScope.drawShelves(
+    distance: Float,
+    worldWidth: Float,
+    palette: BookFlightPalette,
+) {
     val color = palette.shelf.copy(alpha = 0.6f)
     val offset = (distance * SHELF_PARALLAX) % SHELF_BOOK_PITCH
     val skipped = (distance * SHELF_PARALLAX / SHELF_BOOK_PITCH).toInt()
@@ -239,7 +273,12 @@ private fun DrawScope.drawShelves(distance: Float, worldWidth: Float, palette: B
     }
 }
 
-private fun DrawScope.drawFloatingPages(time: Float, distance: Float, worldWidth: Float, palette: BookFlightPalette) {
+private fun DrawScope.drawFloatingPages(
+    time: Float,
+    distance: Float,
+    worldWidth: Float,
+    palette: BookFlightPalette,
+) {
     val span = worldWidth + PAGE_MARGIN * 2f
     for (index in 0 until PAGE_COUNT) {
         val drift = distance * 0.5f + time * 14f

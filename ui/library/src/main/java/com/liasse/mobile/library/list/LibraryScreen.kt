@@ -79,7 +79,11 @@ import com.liasse.mobile.core.widgets.SwipeableBookItem
 import com.liasse.mobile.model.BookGenre
 
 @Composable
-fun LibraryScreen(state: LibraryUiState, onAction: (LibraryUIAction) -> Unit, modifier: Modifier = Modifier) {
+fun LibraryScreen(
+    state: LibraryUiState,
+    onAction: (LibraryUIAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = colors.background,
@@ -203,7 +207,11 @@ fun LibraryScreen(state: LibraryUiState, onAction: (LibraryUIAction) -> Unit, mo
 }
 
 @Composable
-private fun LibraryBookItem(book: LibraryBookUiModel, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun LibraryBookItem(
+    book: LibraryBookUiModel,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -391,7 +399,11 @@ fun LibraryToolbar(
 }
 
 @Composable
-private fun ToolbarActionButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+private fun ToolbarActionButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+) {
     IconButton(
         onClick = onClick,
         colors = IconButtonDefaults.iconButtonColors(

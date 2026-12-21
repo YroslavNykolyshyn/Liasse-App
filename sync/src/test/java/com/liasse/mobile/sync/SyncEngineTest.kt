@@ -12,12 +12,6 @@ import com.liasse.mobile.database.session.ReadingSessionEntity
 import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.image.CoverEncoder
 import com.liasse.mobile.sharedapp.logger.LogcatLogger
-import java.io.File
-import java.io.IOException
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
-import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
@@ -35,11 +29,16 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.File
+import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SyncEngineTest {
-
     private lateinit var db: BookDatabase
     private lateinit var dao: BookDao
     private lateinit var remote: FakeRemoteSyncDataSource
@@ -822,7 +821,10 @@ class SyncEngineTest {
         return File(dir, name)
     }
 
-    private class Device(val db: BookDatabase, val engine: SyncEngine)
+    private class Device(
+        val db: BookDatabase,
+        val engine: SyncEngine,
+    )
 
     private fun otherDevice(): Device {
         val context = RuntimeEnvironment.getApplication()
@@ -843,12 +845,19 @@ class SyncEngineTest {
     private fun liveRemoteGenreIdsNamed(name: String): List<String> =
         remote.genres.values.filter { it.deletedAt == null && it.name.equals(name, ignoreCase = true) }.map { it.id }
 
-    private fun liveGenreIdsNamed(device: BookDatabase, name: String): List<String> =
+    private fun liveGenreIdsNamed(
+        device: BookDatabase,
+        name: String,
+    ): List<String> =
         device.query("SELECT id FROM book_genres WHERE name = ? AND deletedAt IS NULL", arrayOf(name)).use { cursor ->
             buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
         }
 
-    private fun olderLocalChange(id: String, title: String, at: Long) {
+    private fun olderLocalChange(
+        id: String,
+        title: String,
+        at: Long,
+    ) {
         db.openHelper.writableDatabase.execSQL(
             "UPDATE book SET title = ?, updatedAt = ?, dirty = 1 WHERE id = ?",
             arrayOf<Any>(title, at, id),
@@ -857,7 +866,11 @@ class SyncEngineTest {
 
     private suspend fun localBook(id: String): BookEntity = requireNotNull(dao.getBookEntity(id))
 
-    private fun book(id: String, title: String = "Dune", currentPage: Long? = null) = BookEntity(
+    private fun book(
+        id: String,
+        title: String = "Dune",
+        currentPage: Long? = null,
+    ) = BookEntity(
         id = id,
         title = title,
         author = "Frank Herbert",
@@ -865,9 +878,15 @@ class SyncEngineTest {
         currentPage = currentPage,
     )
 
-    private fun genre(id: String, name: String) = BookGenreEntity(id = id, name = name, isCustom = true)
+    private fun genre(
+        id: String,
+        name: String,
+    ) = BookGenreEntity(id = id, name = name, isCustom = true)
 
-    private fun session(id: String, bookId: String) = ReadingSessionEntity(
+    private fun session(
+        id: String,
+        bookId: String,
+    ) = ReadingSessionEntity(
         id = id,
         bookId = bookId,
         startedAt = 50,
@@ -875,7 +894,11 @@ class SyncEngineTest {
         updatedAt = 50,
     )
 
-    private fun remoteGenre(id: String, name: String, isCustom: Boolean = true) = RemoteGenre(
+    private fun remoteGenre(
+        id: String,
+        name: String,
+        isCustom: Boolean = true,
+    ) = RemoteGenre(
         id = id,
         name = name,
         isCustom = isCustom,
@@ -893,15 +916,39 @@ class SyncEngineTest {
         deletedAt: String? = null,
         coverObjectPath: String? = null,
     ) = RemoteBook(
-        id = id, title = title, author = "Frank Herbert", genreId = genreId, status = "reading",
-        rating = null, startedDate = null, finishedDate = null, summary = null, note = null,
-        coverObjectPath = coverObjectPath, favorite = favorite, totalPages = null, currentPage = null,
-        clientUpdatedAt = clientUpdatedAt, deletedAt = deletedAt, updatedAt = remote.nextTimestamp(),
+        id = id,
+        title = title,
+        author = "Frank Herbert",
+        genreId = genreId,
+        status = "reading",
+        rating = null,
+        startedDate = null,
+        finishedDate = null,
+        summary = null,
+        note = null,
+        coverObjectPath = coverObjectPath,
+        favorite = favorite,
+        totalPages = null,
+        currentPage = null,
+        clientUpdatedAt = clientUpdatedAt,
+        deletedAt = deletedAt,
+        updatedAt = remote.nextTimestamp(),
     )
 
-    private fun remoteSession(id: String, bookId: String, endedAt: Long? = null) = RemoteReadingSession(
-        id = id, bookId = bookId, startedAt = 1, endedAt = endedAt, startPage = 0, endPage = null,
-        clientUpdatedAt = 10, deletedAt = null, updatedAt = remote.nextTimestamp(),
+    private fun remoteSession(
+        id: String,
+        bookId: String,
+        endedAt: Long? = null,
+    ) = RemoteReadingSession(
+        id = id,
+        bookId = bookId,
+        startedAt = 1,
+        endedAt = endedAt,
+        startPage = 0,
+        endPage = null,
+        clientUpdatedAt = 10,
+        deletedAt = null,
+        updatedAt = remote.nextTimestamp(),
     )
 
     private companion object {

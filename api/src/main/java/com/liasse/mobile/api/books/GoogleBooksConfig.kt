@@ -1,3 +1,5 @@
 package com.liasse.mobile.api.books
 
-data class GoogleBooksConfig(val apiKey: String?)
+data class GoogleBooksConfig(
+    val apiKey: String?,
+)

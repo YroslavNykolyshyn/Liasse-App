@@ -3,7 +3,7 @@
 ## Formatting
 
 Kotlin code is checked with [ktlint](https://pinterest.github.io/ktlint/), using the rules in
-`.editorconfig` (Android Studio style, 120 columns, trailing commas allowed).
+`.editorconfig` (`ktlint_official` style with seven rules off, 120 columns, trailing commas allowed).
 
 - Check a module: `./gradlew :ui:stats:ktlintCheck`
 - Fix what can be fixed automatically: `./gradlew :ui:stats:ktlintFormat`

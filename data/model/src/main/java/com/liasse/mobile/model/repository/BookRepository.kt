@@ -13,10 +13,6 @@ import com.liasse.mobile.model.di.ApplicationScope
 import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.toDomain
 import com.liasse.mobile.model.toEntity
-import java.io.File
-import java.time.Clock
-import java.util.UUID
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +20,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.io.File
+import java.time.Clock
+import java.util.UUID
+import javax.inject.Inject
 
 class BookRepository @Inject constructor(
     private val dao: BookDao,
@@ -46,7 +46,10 @@ class BookRepository @Inject constructor(
 
     override suspend fun isCoverTooLarge(uri: Uri): Boolean = coverStorage.isTooLarge(uri)
 
-    override suspend fun saveBook(book: BookData, selectedCoverUri: Uri?) {
+    override suspend fun saveBook(
+        book: BookData,
+        selectedCoverUri: Uri?,
+    ) {
         val oldCoverPath = book.coverPath
 
         val savedCoverPath = selectedCoverUri?.let {
@@ -156,7 +159,10 @@ class BookRepository @Inject constructor(
         dao.deleteGenre(genreId, now())
     }
 
-    override suspend fun addRecommendedBook(book: BookData, remoteCoverUrl: String?) {
+    override suspend fun addRecommendedBook(
+        book: BookData,
+        remoteCoverUrl: String?,
+    ) {
         val tempCoverUri = remoteCoverUrl?.let { coverDownloader.download(it) }
         try {
             // If the download failed, tempCoverUri is null and the book is saved without a cover.

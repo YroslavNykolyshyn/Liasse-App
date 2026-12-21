@@ -37,7 +37,10 @@ import com.liasse.mobile.core.theme.MaterialAppTheme
 import com.liasse.mobile.core.utils.LocalBottomBarInsets
 
 @Composable
-fun BottomBarNavigation(selectedDestination: NavKey?, onDestinationClick: (NavKey) -> Unit) {
+fun BottomBarNavigation(
+    selectedDestination: NavKey?,
+    onDestinationClick: (NavKey) -> Unit,
+) {
     val insets = LocalBottomBarInsets.current
     val density = LocalDensity.current
 
@@ -70,7 +73,12 @@ fun BottomBarNavigation(selectedDestination: NavKey?, onDestinationClick: (NavKe
 }
 
 @Composable
-private fun FloatingNavigationItem(selected: Boolean, icon: Painter, label: String, onClick: () -> Unit) {
+private fun FloatingNavigationItem(
+    selected: Boolean,
+    icon: Painter,
+    label: String,
+    onClick: () -> Unit,
+) {
     Surface(
         onClick = onClick,
         selected = selected,

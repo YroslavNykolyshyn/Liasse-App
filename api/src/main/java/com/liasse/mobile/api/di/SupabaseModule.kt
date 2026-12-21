@@ -19,7 +19,6 @@ import kotlinx.serialization.json.Json
 @Module
 @InstallIn(SingletonComponent::class)
 object SupabaseModule {
-
     @Provides
     @Singleton
     fun provideCloudConfig() = CloudConfig(

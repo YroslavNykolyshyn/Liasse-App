@@ -14,10 +14,14 @@ internal fun currentLocale(): Locale = appLocale(LocalLocale.current.platformLoc
 
 internal object StatsFormats {
     fun monthYear(locale: Locale): DateTimeFormatter = DateTimeFormatter.ofPattern("LLLL yyyy", locale)
+
     fun month(locale: Locale): DateTimeFormatter = DateTimeFormatter.ofPattern("LLLL", locale)
+
     fun fullDay(locale: Locale): DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, MMMM d", locale)
+
     fun shortDate(locale: Locale): DateTimeFormatter =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+
     fun time(locale: Locale): DateTimeFormatter =
         DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
 }

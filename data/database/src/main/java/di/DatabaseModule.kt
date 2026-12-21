@@ -19,10 +19,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
-
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): BookDatabase = Room.databaseBuilder(
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+    ): BookDatabase = Room.databaseBuilder(
         context,
         BookDatabase::class.java,
         "books.db",

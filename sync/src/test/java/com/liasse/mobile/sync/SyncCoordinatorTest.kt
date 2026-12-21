@@ -11,9 +11,6 @@ import com.liasse.mobile.sharedapp.logger.LogcatLogger
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import com.liasse.mobile.sync.schedule.SyncCoordinator
 import com.liasse.mobile.sync.schedule.SyncScheduler
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,11 +28,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SyncCoordinatorTest {
-
     private lateinit var db: BookDatabase
     private lateinit var scope: CoroutineScope
     private val authState = MutableStateFlow<AuthState>(AuthState.Loading)
@@ -297,26 +296,44 @@ class SyncCoordinatorTest {
     private class RecordingScheduler : SyncScheduler {
         private val recorded = mutableListOf<String>()
         val calls: List<String> get() = synchronized(recorded) { recorded.toList() }
+
         private fun record(call: String) = synchronized(recorded) { recorded += call }
+
         override fun requestSync() = record("requestSync")
+
         override fun syncNow() = record("syncNow")
+
         override fun schedulePeriodic() = record("schedulePeriodic")
+
         override fun cancelAll() = record("cancelAll")
     }
 
-    private class FakeLifecycle(private val state: MutableStateFlow<Boolean>) : IAppLifecycle {
+    private class FakeLifecycle(
+        private val state: MutableStateFlow<Boolean>,
+    ) : IAppLifecycle {
         override val isForegroundFlow: Flow<Boolean> = state
     }
 
-    private class FakeNetwork(private val state: MutableStateFlow<Boolean>) : INetworkMonitor {
+    private class FakeNetwork(
+        private val state: MutableStateFlow<Boolean>,
+    ) : INetworkMonitor {
         override val isOnlineFlow: Flow<Boolean> = state
+
         override suspend fun isOnline() = state.value
     }
 
-    private class FakeAuth(override val authState: MutableStateFlow<AuthState>) : IAuthRepository {
+    private class FakeAuth(
+        override val authState: MutableStateFlow<AuthState>,
+    ) : IAuthRepository {
         override val googleWebClientId: String? = null
-        override suspend fun signInWithGoogle(googleIdToken: String, rawNonce: String) = Unit
+
+        override suspend fun signInWithGoogle(
+            googleIdToken: String,
+            rawNonce: String,
+        ) = Unit
+
         override suspend fun signOut() = Unit
+
         override suspend fun deleteAccount() = Unit
     }
 

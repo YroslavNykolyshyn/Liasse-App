@@ -11,7 +11,10 @@ import com.liasse.mobile.model.repository.session.ReadingSession
 fun BookWithGenre.toDomain(coverFile: (String) -> String) =
     book.toDomain(genre = genre?.toDomain(), coverFile = coverFile)
 
-fun BookEntity.toDomain(genre: BookGenre?, coverFile: (String) -> String) = BookData(
+fun BookEntity.toDomain(
+    genre: BookGenre?,
+    coverFile: (String) -> String,
+) = BookData(
     id = id,
     title = title,
     author = author,
@@ -57,7 +60,10 @@ fun BookGenre.toEntity() = BookGenreEntity(
     isCustom = isCustom,
 )
 
-fun RecommendedBook.toBookData(status: ReadingStatus, selectedGenres: List<BookGenre>) = BookData(
+fun RecommendedBook.toBookData(
+    status: ReadingStatus,
+    selectedGenres: List<BookGenre>,
+) = BookData(
     id = id,
     title = title,
     author = author,

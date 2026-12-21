@@ -15,7 +15,6 @@ class IsbnBookRepository @Inject constructor(
     private val googleBooksConfig: GoogleBooksConfig,
     private val logger: ILogger,
 ) : IIsbnBookRepository {
-
     override suspend fun findByIsbn(isbn: Isbn): Result<List<IsbnBook>> {
         logger.i(TAG, "START ISBN lookup")
         return try {

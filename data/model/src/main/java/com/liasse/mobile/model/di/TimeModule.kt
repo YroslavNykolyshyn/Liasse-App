@@ -12,7 +12,6 @@ import java.time.Clock
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class TimeModule {
-
     @Binds
     abstract fun bindTimeSource(implementation: SystemTimeSource): ITimeSource
 

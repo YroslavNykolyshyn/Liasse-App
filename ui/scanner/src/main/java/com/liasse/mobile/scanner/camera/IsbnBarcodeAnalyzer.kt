@@ -11,10 +11,10 @@ import com.google.mlkit.vision.common.InputImage
 import java.io.Closeable
 import java.util.concurrent.atomic.AtomicBoolean
 
-class IsbnBarcodeAnalyzer(private val onBarcodeDetected: (String) -> Unit) :
-    ImageAnalysis.Analyzer,
+class IsbnBarcodeAnalyzer(
+    private val onBarcodeDetected: (String) -> Unit,
+) : ImageAnalysis.Analyzer,
     Closeable {
-
     private val scanner = BarcodeScanning.getClient(
         BarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8)

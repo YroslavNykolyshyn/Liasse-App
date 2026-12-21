@@ -52,7 +52,10 @@ import com.liasse.mobile.model.BookGenres
 import com.liasse.mobile.model.RecommendedBook
 
 @Composable
-fun BookToReadListScreen(uiState: BookToReadListUiState, onAction: (BookToReadListUIAction) -> Unit) {
+fun BookToReadListScreen(
+    uiState: BookToReadListUiState,
+    onAction: (BookToReadListUIAction) -> Unit,
+) {
     Scaffold(topBar = {
         AppTopBar(title = "Your to read shelf", onAction = {
             onAction(BookToReadListUIAction.OnBackClicked)
@@ -128,7 +131,10 @@ fun BookToReadListScreen(uiState: BookToReadListUiState, onAction: (BookToReadLi
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecommendationSheet(state: BookToReadListUiState, onAction: (BookToReadListUIAction) -> Unit) {
+fun RecommendationSheet(
+    state: BookToReadListUiState,
+    onAction: (BookToReadListUIAction) -> Unit,
+) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -211,7 +217,7 @@ fun RecommendationSheet(state: BookToReadListUiState, onAction: (BookToReadListU
                         (
                             bookToReadState.selectedGenres.isNotEmpty() ||
                                 bookToReadState.customGenreInput.isNotBlank()
-                            ),
+                        ),
                 ) { Text("Find books") }
             }
 
@@ -247,7 +253,10 @@ fun RecommendationSheet(state: BookToReadListUiState, onAction: (BookToReadListU
 }
 
 @Composable
-private fun RecommendedBookRow(book: RecommendedBook, onClick: () -> Unit) {
+private fun RecommendedBookRow(
+    book: RecommendedBook,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

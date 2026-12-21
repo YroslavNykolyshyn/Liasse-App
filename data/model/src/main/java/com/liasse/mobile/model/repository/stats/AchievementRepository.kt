@@ -4,13 +4,14 @@ import com.liasse.mobile.database.stats.AchievementDao
 import com.liasse.mobile.model.stats.Achievement
 import com.liasse.mobile.model.stats.toDomain
 import com.liasse.mobile.model.stats.toEntity
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-class AchievementRepository @Inject constructor(private val achievementDao: AchievementDao) : IAchievementRepository {
-
+class AchievementRepository @Inject constructor(
+    private val achievementDao: AchievementDao,
+) : IAchievementRepository {
     override fun observeAchievements(): Flow<List<Achievement>> = achievementDao.observeAll()
         .distinctUntilChanged()
         .map { rows -> rows.mapNotNull { it.toDomain() } }

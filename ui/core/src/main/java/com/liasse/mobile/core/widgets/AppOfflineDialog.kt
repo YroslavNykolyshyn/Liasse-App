@@ -17,7 +17,10 @@ import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 
 @Composable
-fun AppOfflineDialog(message: String, onDismiss: () -> Unit) {
+fun AppOfflineDialog(
+    message: String,
+    onDismiss: () -> Unit,
+) {
     val context = LocalContext.current
 
     AlertDialog(

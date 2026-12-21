@@ -242,7 +242,11 @@ class ChangeTrackingTest {
         assertEquals(Triple(500L, 500L, 1), row)
     }
 
-    private fun book(title: String = "Dune", coverPath: String? = null, totalPages: Long? = null) = BookEntity(
+    private fun book(
+        title: String = "Dune",
+        coverPath: String? = null,
+        totalPages: Long? = null,
+    ) = BookEntity(
         id = "b1",
         title = title,
         author = "Frank Herbert",
@@ -251,8 +255,11 @@ class ChangeTrackingTest {
         totalPages = totalPages,
     )
 
-    private fun genre(id: String, name: String, isCustom: Boolean = false) =
-        BookGenreEntity(id = id, name = name, isCustom = isCustom)
+    private fun genre(
+        id: String,
+        name: String,
+        isCustom: Boolean = false,
+    ) = BookGenreEntity(id = id, name = name, isCustom = isCustom)
 
     private fun session() = ReadingSessionEntity(
         id = "s1",
@@ -268,7 +275,10 @@ class ChangeTrackingTest {
         }
     }
 
-    private suspend fun assertChanged(bookId: String, at: Long) {
+    private suspend fun assertChanged(
+        bookId: String,
+        at: Long,
+    ) {
         val book = requireNotNull(dao.getBookEntity(bookId))
         assertTrue("book should be dirty", book.dirty)
         assertEquals(at, book.updatedAt)

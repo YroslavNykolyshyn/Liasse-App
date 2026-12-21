@@ -15,13 +15,13 @@ import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.repository.session.IReadingSessionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -125,6 +125,7 @@ class HomeViewModel @Inject constructor(
                 }
         }
     }
+
     private fun updateReadingProgress(currentPage: Long) {
         val book = _uiState.value.bookInProgress ?: return
 

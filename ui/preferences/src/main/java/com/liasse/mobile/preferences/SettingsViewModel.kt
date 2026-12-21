@@ -12,9 +12,6 @@ import com.liasse.mobile.model.repository.sync.ISyncController
 import com.liasse.mobile.sharedapp.logger.ILogger
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
-import java.io.IOException
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +21,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -34,7 +34,6 @@ class SettingsViewModel @Inject constructor(
     private val profilePhotoStorage: ProfilePhotoStorage,
     private val logger: ILogger,
 ) : ViewModel() {
-
     private val accountProgress = MutableStateFlow(AccountUiState())
 
     val googleWebClientId: String? get() = authRepository.googleWebClientId
@@ -193,7 +192,10 @@ class SettingsViewModel @Inject constructor(
         profilePhotoStorage.deleteAll()
     }
 
-    private fun runAccountTask(task: AccountTask, block: suspend () -> Unit) {
+    private fun runAccountTask(
+        task: AccountTask,
+        block: suspend () -> Unit,
+    ) {
         accountProgress.update { it.copy(isBusy = true, errorMessage = null, failedTask = null) }
         navigation.setLocked(true)
         viewModelScope.launch {

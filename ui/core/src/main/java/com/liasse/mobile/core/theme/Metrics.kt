@@ -16,20 +16,17 @@ data class AppMetrics(
     val paddingBig: Dp = 24.dp,
     val paddingLarge: Dp = 32.dp,
     val paddingExtraLarge: Dp = 40.dp,
-
     // Icons
     val iconSizeSmall: Dp = 20.dp,
     val iconSizeTiny: Dp = 32.dp,
     val iconSizeMedium: Dp = 48.dp,
     val iconSizeExtraLarge: Dp = 128.dp,
-
     // Shapes
     val cornerRadiusSmall: Dp = 16.dp,
     val cornerRadiusMedium: Dp = 20.dp,
     val cornerRadiusLarge: Dp = 24.dp,
     val cornerRadiusExtraLarge: Dp = 28.dp,
     val borderWidthThick: Dp = 2.dp,
-
     // Components
     val minTouchTarget: Dp = 48.dp,
     val progressBarHeight: Dp = 8.dp,

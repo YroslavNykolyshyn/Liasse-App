@@ -431,7 +431,12 @@ fun GenreTile(
 }
 
 @Composable
-fun CustomGenreField(value: String, onValueChange: (String) -> Unit, onConfirm: () -> Unit, onCancel: () -> Unit) {
+fun CustomGenreField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 

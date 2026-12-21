@@ -56,7 +56,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.liasse.mobile.core.R as CoreR
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.DMSerifDisplay
@@ -70,12 +69,16 @@ import com.liasse.mobile.core.widgets.SwipeItemType
 import com.liasse.mobile.core.widgets.SwipeableBookItem
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.repository.session.ReadingSession
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
+import com.liasse.mobile.core.R as CoreR
 
 @Composable
-fun HomeScreen(uiState: HomeUIState, onAction: (HomeUIAction) -> Unit) {
+fun HomeScreen(
+    uiState: HomeUIState,
+    onAction: (HomeUIAction) -> Unit,
+) {
     if (uiState.isLoading) {
         Box(
             modifier = Modifier
@@ -511,7 +514,11 @@ private fun formatElapsed(millis: Long): String {
 }
 
 @Composable
-fun BookToReadUIItem(book: BookData, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun BookToReadUIItem(
+    book: BookData,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -573,7 +580,11 @@ fun BookToReadUIItem(book: BookData, modifier: Modifier = Modifier, onClick: () 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShelfPickerSheet(books: List<BookData>, isStarting: Boolean, onAction: (HomeUIAction) -> Unit) {
+fun ShelfPickerSheet(
+    books: List<BookData>,
+    isStarting: Boolean,
+    onAction: (HomeUIAction) -> Unit,
+) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -613,7 +624,11 @@ fun ShelfPickerSheet(books: List<BookData>, isStarting: Boolean, onAction: (Home
 }
 
 @Composable
-private fun ShelfBookRow(book: BookData, enabled: Boolean, onClick: () -> Unit) {
+private fun ShelfBookRow(
+    book: BookData,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

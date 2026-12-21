@@ -8,9 +8,6 @@ import com.liasse.mobile.database.sync.SyncMetaEntity
 import com.liasse.mobile.model.BookGenres
 import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.toEntity
-import java.time.Clock
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,12 +15,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.time.Clock
+import javax.inject.Inject
+import javax.inject.Singleton
 
 sealed interface SyncResult {
     data object NotSignedIn : SyncResult
+
     data object OtherAccountData : SyncResult
+
     data object NotAllowed : SyncResult
-    data class Synced(val rejectedRows: Int) : SyncResult
+
+    data class Synced(
+        val rejectedRows: Int,
+    ) : SyncResult
 }
 
 @Singleton

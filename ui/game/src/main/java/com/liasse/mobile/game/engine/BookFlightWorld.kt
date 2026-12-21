@@ -5,7 +5,12 @@ package com.liasse.mobile.game.engine
  * subtract [BookFlightWorld.distance] to get the on-screen position.
  * [id] counts up from 0, so it equals the score needed to reach this obstacle.
  */
-data class Obstacle(val id: Int, val x: Float, val gapTop: Float, val gapBottom: Float)
+data class Obstacle(
+    val id: Int,
+    val x: Float,
+    val gapTop: Float,
+    val gapBottom: Float,
+)
 
 data class BookFlightWorld(
     /** Vertical centre of the book. */
