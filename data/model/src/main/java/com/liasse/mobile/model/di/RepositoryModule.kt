@@ -5,7 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.liasse.mobile.model.repository.BookRepository
 import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.model.repository.auth.AccountActions
 import com.liasse.mobile.model.repository.auth.AuthRepository
+import com.liasse.mobile.model.repository.auth.IAccountActions
 import com.liasse.mobile.model.repository.auth.IAuthRepository
 import com.liasse.mobile.model.repository.game.GameRepository
 import com.liasse.mobile.model.repository.game.IGameRepository
@@ -60,6 +62,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindAuthRepository(implementation: AuthRepository): IAuthRepository
+
+    @Binds
+    abstract fun bindAccountActions(implementation: AccountActions): IAccountActions
 
     @Binds
     abstract fun bindSettingsRepository(impl: SettingsRepository): ISettingsRepository

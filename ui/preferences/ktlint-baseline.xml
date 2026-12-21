@@ -83,35 +83,31 @@
     <file name="src/main/java/com/liasse/mobile/preferences/PreferencesViewModel.kt">
         <error line="1" column="1" source="standard:filename" />
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="48" column="1" source="standard:indent" />
-        <error line="49" column="1" source="standard:indent" />
-        <error line="50" column="1" source="standard:indent" />
-        <error line="51" column="1" source="standard:indent" />
         <error line="52" column="1" source="standard:indent" />
-        <error line="57" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="58" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="64" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="67" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="69" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="71" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="73" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="75" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="53" column="1" source="standard:indent" />
+        <error line="54" column="1" source="standard:indent" />
+        <error line="55" column="1" source="standard:indent" />
+        <error line="56" column="1" source="standard:indent" />
+        <error line="61" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="62" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="70" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="74" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="76" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="78" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="80" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="82" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="84" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="86" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="88" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="92" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="94" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="95" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="97" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="101" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="103" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="96" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="98" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="100" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="104" column="1" source="standard:blank-line-between-when-conditions" />
         <error line="105" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="107" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="111" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="112" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="120" column="47" source="standard:trailing-comma-on-declaration-site" />
-        <error line="147" column="32" source="standard:function-signature" />
-        <error line="147" column="95" source="standard:function-signature" />
-        <error line="147" column="120" source="standard:function-signature" />
-        <error line="147" column="120" source="standard:max-line-length" />
-        <error line="173" column="1" source="standard:final-newline" />
+        <error line="113" column="47" source="standard:trailing-comma-on-declaration-site" />
+        <error line="151" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/liasse/mobile/preferences/auth/Nonce.kt">
         <error line="9" column="48" source="standard:function-signature" />
