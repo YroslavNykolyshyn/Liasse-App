@@ -1,6 +1,7 @@
 package com.liasse.mobile.sync.schedule
 
 import android.content.Context
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -40,6 +41,7 @@ class WorkManagerSyncScheduler @Inject constructor(
     override fun schedulePeriodic() {
         val request = PeriodicWorkRequestBuilder<SyncWorker>(PERIOD_HOURS, TimeUnit.HOURS)
             .setConstraints(needsNetwork)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_DELAY_MINUTES, TimeUnit.MINUTES)
             .setInputData(reason("periodic"))
             .build()
         workManager.enqueueUniquePeriodicWork(PERIODIC_WORK, ExistingPeriodicWorkPolicy.KEEP, request)
@@ -51,6 +53,7 @@ class WorkManagerSyncScheduler @Inject constructor(
 
     private fun oneTimeRequest(reason: String) = OneTimeWorkRequestBuilder<SyncWorker>()
         .setConstraints(needsNetwork)
+        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_DELAY_MINUTES, TimeUnit.MINUTES)
         .setInputData(reason(reason))
         .build()
 
@@ -61,5 +64,6 @@ class WorkManagerSyncScheduler @Inject constructor(
         const val NOW_WORK = "sync-now"
         const val PERIODIC_WORK = "sync-periodic"
         const val PERIOD_HOURS = 12L
+        const val RETRY_DELAY_MINUTES = 1L
     }
 }
