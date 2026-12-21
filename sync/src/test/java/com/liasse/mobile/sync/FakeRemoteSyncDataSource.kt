@@ -22,6 +22,8 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     var coverLimitBytes = Int.MAX_VALUE
     var offline = false
     var notAllowed = false
+    var fetchByIdsFails = false
+    val fetchedIdRequestSizes = mutableListOf<Int>()
     var beforeBookUpsert: suspend () -> Unit = {}
 
     private var clock = Instant.parse("2027-01-01T00:00:00Z")
@@ -87,11 +89,18 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
         )
     }
 
-    override suspend fun genresByIds(ids: Collection<String>) = ids.mapNotNull { genres[it] }
+    override suspend fun genresByIds(ids: Collection<String>) = byIds(genres, ids)
 
-    override suspend fun booksByIds(ids: Collection<String>) = ids.mapNotNull { books[it] }
+    override suspend fun booksByIds(ids: Collection<String>) = byIds(books, ids)
 
-    override suspend fun sessionsByIds(ids: Collection<String>) = ids.mapNotNull { sessions[it] }
+    override suspend fun sessionsByIds(ids: Collection<String>) = byIds(sessions, ids)
+
+    private fun <T> byIds(table: Map<String, T>, ids: Collection<String>): List<T> {
+        failIfUnreachable()
+        if (fetchByIdsFails) throw java.io.IOException("fetch failed")
+        fetchedIdRequestSizes += ids.size
+        return ids.mapNotNull { table[it] }
+    }
 
     override suspend fun findGenreByName(name: String) =
         genres.values.firstOrNull { it.name.equals(name, ignoreCase = true) && it.deletedAt == null }

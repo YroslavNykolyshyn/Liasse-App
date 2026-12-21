@@ -123,7 +123,8 @@ class SyncEngine @Inject constructor(
                 val attempt = nextAttempt(row.syncAttempts, row.rejectedVersion, row.updatedAt)
                 syncDao.markGenreRejected(row.id, row.updatedAt, attempt, e.code, retryAt(attempt))
             },
-            refetch = { ids -> applyAll(remote.genresByIds(ids)) { applyGenre(it) } },
+            fetchNewer = remote::genresByIds,
+            applyNewer = ::applyGenre,
             resolve = ::resolveRejectedGenre,
         ) + pushTable(
             name = "books",
@@ -135,9 +136,8 @@ class SyncEngine @Inject constructor(
                 val attempt = nextAttempt(row.syncAttempts, row.rejectedVersion, row.updatedAt)
                 syncDao.markBookRejected(row.id, row.updatedAt, attempt, e.code, retryAt(attempt))
             },
-            refetch = { ids ->
-                applyAll(remote.booksByIds(ids)) { applyBook(it)?.let(coversToDelete::add) }
-            },
+            fetchNewer = remote::booksByIds,
+            applyNewer = { applyBook(it)?.let(coversToDelete::add) },
             resolve = { _, _ -> false },
         ) + pushTable(
             name = "sessions",
@@ -149,7 +149,8 @@ class SyncEngine @Inject constructor(
                 val attempt = nextAttempt(row.syncAttempts, row.rejectedVersion, row.updatedAt)
                 syncDao.markSessionRejected(row.id, row.updatedAt, attempt, e.code, retryAt(attempt))
             },
-            refetch = { ids -> applyAll(remote.sessionsByIds(ids)) { applySession(it) } },
+            fetchNewer = remote::sessionsByIds,
+            applyNewer = ::applySession,
             resolve = ::resolveRejectedSession,
         )
         syncDao.purgeSyncedTombstones()
@@ -225,32 +226,31 @@ class SyncEngine @Inject constructor(
         }
     }
 
-    private suspend fun <T> pushTable(
+    private suspend fun <T, R> pushTable(
         name: String,
         rows: List<T>,
         id: (T) -> String,
         upload: suspend (List<T>) -> Set<String>,
         markClean: suspend (T) -> Unit,
         markRejected: suspend (T, RemoteRejectedException) -> Unit,
-        refetch: suspend (List<String>) -> Unit,
+        fetchNewer: suspend (List<String>) -> List<R>,
+        applyNewer: suspend (R) -> Unit,
         resolve: suspend (T, RemoteRejectedException) -> Boolean,
     ): Int {
         if (rows.isEmpty()) return 0
         log.start(SyncFlow.Upload, "$name count=${rows.size}")
         var rejected = 0
-        val skippedByServer = mutableListOf<String>()
 
         for (batch in rows.chunked(PUSH_BATCH_SIZE)) {
-            try {
-                val written = upload(batch)
-                db.withTransaction { batch.forEach { markClean(it) } }
-                batch.map(id).filterNotTo(skippedByServer) { it in written }
+            var accepted = batch
+            val written = try {
+                upload(batch)
             } catch (_: RemoteRejectedException) {
-                for (row in batch) {
+                val writtenOneByOne = mutableSetOf<String>()
+                accepted = batch.filter { row ->
                     try {
-                        val written = upload(listOf(row))
-                        markClean(row)
-                        if (id(row) !in written) skippedByServer += id(row)
+                        writtenOneByOne += upload(listOf(row))
+                        true
                     } catch (e: RemoteRejectedException) {
                         if (!resolve(row, e)) {
                             rejected++
@@ -263,15 +263,23 @@ class SyncEngine @Inject constructor(
                         } else {
                             log.item(SyncFlow.Upload, "$name ${id(row)} conflict resolved locally")
                         }
+                        false
                     }
                 }
+                writtenOneByOne
+            }
+
+            val skipped = accepted.map(id).filterNot { it in written }
+            if (skipped.isNotEmpty()) {
+                log.warn(SyncFlow.Upload, "$name ${skipped.size} local changes lost, the server has newer versions")
+            }
+            val newer = skipped.chunked(FETCH_BATCH_SIZE).flatMap { fetchNewer(it) }
+            db.withTransaction {
+                accepted.filter { id(it) in written }.forEach { markClean(it) }
+                newer.forEach { applyNewer(it) }
             }
         }
 
-        if (skippedByServer.isNotEmpty()) {
-            log.info(SyncFlow.Upload, "$name ${skippedByServer.size} skipped, the server has newer versions")
-            refetch(skippedByServer)
-        }
         log.end(SyncFlow.Upload, "$name rejected=$rejected")
         return rejected
     }
@@ -280,10 +288,6 @@ class SyncEngine @Inject constructor(
         if (rejectedVersion == updatedAt) attempts + 1 else 1
 
     private fun retryAt(attempt: Int): Long = clock.millis() + retryDelayMillis(attempt)
-
-    private suspend fun <T> applyAll(rows: List<T>, apply: suspend (T) -> Unit) {
-        db.withTransaction { rows.forEach { apply(it) } }
-    }
 
     private suspend fun resolveRejectedGenre(genre: BookGenreEntity, e: RemoteRejectedException): Boolean {
         if (!e.isUniqueViolation || genre.deletedAt != null) return false
@@ -449,6 +453,7 @@ class SyncEngine @Inject constructor(
     private companion object {
         const val PAGE_SIZE = 500
         const val PUSH_BATCH_SIZE = 200
+        const val FETCH_BATCH_SIZE = 100
         val PULL_OVERLAP: Duration = Duration.ofMinutes(2)
         const val GENRES_CURSOR = "pull_cursor_genres"
         const val BOOKS_CURSOR = "pull_cursor_books"

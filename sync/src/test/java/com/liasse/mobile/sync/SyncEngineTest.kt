@@ -206,6 +206,49 @@ class SyncEngineTest {
     }
 
     @Test
+    fun push_fetchOfNewerServerRowsFails_keepsThemDirtyAndFixesThemNextSync() = runBlocking {
+        remote.books["b1"] = remoteBook("b1", title = "Newer title", clientUpdatedAt = 500)
+        engine.sync()
+        remote.advanceMinutes(10)
+        remote.books["b2"] = remoteBook("b2")
+        engine.sync()
+        dao.saveBook(book("b1", title = "Stale title"), now = 300)
+        remote.fetchByIdsFails = true
+
+        val failure = runCatching { engine.sync() }.exceptionOrNull()
+
+        assertTrue(failure is java.io.IOException)
+        assertTrue(localBook("b1").dirty)
+
+        remote.fetchByIdsFails = false
+        engine.sync()
+
+        assertEquals("Newer title", localBook("b1").title)
+        assertFalse(localBook("b1").dirty)
+    }
+
+    @Test
+    fun push_manyRowsWithNewerServerVersions_areFetchedInRequestsOfAtMost100() = runBlocking {
+        val ids = (1..150).map { "b$it" }
+        ids.forEach { remote.books[it] = remoteBook(it, title = "Server $it", clientUpdatedAt = 500) }
+        engine.sync()
+        remote.advanceMinutes(10)
+        remote.books["late"] = remoteBook("late")
+        engine.sync()
+        ids.forEach { dao.saveBook(book(it, title = "Stale"), now = 300) }
+        remote.fetchedIdRequestSizes.clear()
+
+        engine.sync()
+
+        assertEquals(150, remote.fetchedIdRequestSizes.sum())
+        assertTrue(remote.fetchedIdRequestSizes.all { it <= 100 })
+        ids.forEach {
+            assertEquals("Server $it", localBook(it).title)
+            assertFalse(localBook(it).dirty)
+        }
+    }
+
+    @Test
     fun push_newerLocalChangeOverwritesServer() = runBlocking {
         remote.books["b1"] = remoteBook("b1", title = "Old title", clientUpdatedAt = 100)
         dao.saveBook(book("b1", title = "New title"), now = 300)
