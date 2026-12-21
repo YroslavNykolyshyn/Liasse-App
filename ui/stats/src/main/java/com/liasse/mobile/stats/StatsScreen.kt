@@ -46,18 +46,15 @@ import java.time.YearMonth
 
 @Composable
 fun StatsScreen(uiState: StatsUIState, onAction: (StatsUIAction) -> Unit, modifier: Modifier = Modifier) {
-    val calendar = uiState.calendar
-    when {
-        calendar == null && uiState.error != null -> StatsError(
+    when (val calendar = uiState.calendar) {
+        null if uiState.error != null -> StatsError(
             message = stringResource(uiState.error),
             onRetry = { onAction(StatsUIAction.OnRetry) },
             modifier = modifier,
         )
-
-        calendar == null -> Box(modifier = modifier.fillMaxSize()) {
+        null -> Box(modifier = modifier.fillMaxSize()) {
             AppCircularLoadingIndicator()
         }
-
         else -> StatsContent(uiState = uiState, calendar = calendar, onAction = onAction, modifier = modifier)
     }
 

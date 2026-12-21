@@ -1,14 +1,10 @@
 package com.liasse.mobile.stats.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
@@ -18,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -27,7 +22,6 @@ import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.stats.DayBookUi
 import com.liasse.mobile.stats.DayDetailsUi
-import com.liasse.mobile.stats.DaySessionUi
 import com.liasse.mobile.stats.R
 
 @Composable
@@ -74,36 +68,8 @@ fun DayDetails(
             return@Column
         }
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(dimensions.paddingSmall),
-            verticalArrangement = Arrangement.spacedBy(dimensions.paddingSmall),
-        ) {
-            StatChip(pluralStringResource(R.plurals.stats_minutes, day.totalMinutes.toQuantity(), day.totalMinutes))
-            StatChip(pluralStringResource(R.plurals.stats_sessions, day.sessionCount, day.sessionCount))
-            StatChip(pluralStringResource(R.plurals.stats_pages, day.pagesRead.toQuantity(), day.pagesRead))
-        }
-
         day.books.forEach { book -> DayBookRow(book) }
-
-        Column(verticalArrangement = Arrangement.spacedBy(dimensions.paddingTiny)) {
-            day.sessions.forEach { session -> DaySessionRow(session) }
-        }
     }
-}
-
-@Composable
-private fun StatChip(text: String) {
-    val dimensions = AppTheme.dimensions
-    Text(
-        text = text,
-        modifier = Modifier
-            .clip(RoundedCornerShape(dimensions.cornerRadiusSmall))
-            .background(AppTheme.colors.surfaceVariant)
-            .padding(horizontal = dimensions.paddingExtraSmall, vertical = dimensions.paddingTiny),
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = AppTheme.colors.textPrimary,
-    )
 }
 
 @Composable
@@ -128,30 +94,6 @@ private fun DayBookRow(book: DayBookUi) {
             color = colors.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun DaySessionRow(session: DaySessionUi) {
-    val colors = AppTheme.colors
-    val locale = currentLocale()
-    val formatter = remember(locale) { StatsFormats.time(locale) }
-    val end = session.end?.format(formatter) ?: stringResource(R.string.stats_session_in_progress)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(R.string.stats_session_time_range, session.start.format(formatter), end),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textPrimary,
-        )
-        Text(
-            text = listOf(
-                pluralStringResource(R.plurals.stats_minutes, session.minutes.toQuantity(), session.minutes),
-                pluralStringResource(R.plurals.stats_pages, session.pagesRead.toQuantity(), session.pagesRead),
-            ).joinToString(SEPARATOR),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textSecondary,
         )
     }
 }
