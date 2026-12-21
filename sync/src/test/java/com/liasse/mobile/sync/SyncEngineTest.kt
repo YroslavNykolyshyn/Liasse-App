@@ -39,6 +39,7 @@ class SyncEngineTest {
     private lateinit var dao: BookDao
     private lateinit var remote: FakeRemoteSyncDataSource
     private lateinit var engine: SyncEngine
+    private val clock = MutableClock(NOW)
 
     @Before
     fun setUp() {
@@ -53,7 +54,7 @@ class SyncEngineTest {
             syncDao = db.syncDao(),
             remote = remote,
             coverStorage = BookCoverStorage(context, CoverEncoder()),
-            clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC),
+            clock = clock,
             log = SyncLogger(LogcatLogger()),
         )
     }
@@ -124,7 +125,7 @@ class SyncEngineTest {
         assertFalse(covers.exists())
         assertEquals(
             com.liasse.mobile.model.BookGenres.ordered.toSet(),
-            db.syncDao().dirtyGenres().map { it.id }.toSet(),
+            db.syncDao().genresToPush(now = NOW).map { it.id }.toSet(),
         )
     }
 
@@ -227,6 +228,65 @@ class SyncEngineTest {
         assertTrue(localBook("bad").dirty)
         assertFalse(localBook("good").dirty)
         assertNotNull(remote.books["good"])
+    }
+
+    @Test
+    fun push_rejectedRow_waitsBeforeItIsPushedAgain() = runBlocking {
+        dao.saveBook(book("bad"), now = 100)
+        remote.rejectedBookIds += "bad"
+        engine.sync()
+        remote.pushedBookIds.clear()
+
+        engine.sync()
+
+        assertEquals(emptyList<String>(), remote.pushedBookIds)
+        val bad = localBook("bad")
+        assertTrue(bad.dirty)
+        assertEquals(1, bad.syncAttempts)
+        assertEquals("23514", bad.syncError)
+        assertEquals(NOW + MINUTE, bad.nextSyncAt)
+    }
+
+    @Test
+    fun push_rejectedRow_isPushedAgainAfterItsDelayAndWaitsTwiceAsLong() = runBlocking {
+        dao.saveBook(book("bad"), now = 100)
+        remote.rejectedBookIds += "bad"
+        engine.sync()
+        remote.pushedBookIds.clear()
+
+        clock.millis = NOW + MINUTE
+        engine.sync()
+
+        assertEquals(setOf("bad"), remote.pushedBookIds.toSet())
+        assertEquals(2, localBook("bad").syncAttempts)
+        assertEquals(NOW + 3 * MINUTE, localBook("bad").nextSyncAt)
+    }
+
+    @Test
+    fun push_rejectedRowEditedLocally_isPushedAtOnce() = runBlocking {
+        dao.saveBook(book("bad"), now = 100)
+        remote.rejectedBookIds += "bad"
+        engine.sync()
+        remote.rejectedBookIds.clear()
+
+        dao.saveBook(localBook("bad").copy(title = "Fixed"), now = 200)
+        engine.sync()
+
+        assertEquals("Fixed", remote.books["bad"]?.title)
+        val fixed = localBook("bad")
+        assertFalse(fixed.dirty)
+        assertEquals(0, fixed.syncAttempts)
+        assertNull(fixed.syncError)
+        assertNull(fixed.nextSyncAt)
+    }
+
+    @Test
+    fun retryDelay_doublesFromOneMinuteUpToOneDay() {
+        assertEquals(MINUTE, retryDelayMillis(1))
+        assertEquals(2 * MINUTE, retryDelayMillis(2))
+        assertEquals(1024 * MINUTE, retryDelayMillis(11))
+        assertEquals(24 * 60 * MINUTE, retryDelayMillis(12))
+        assertEquals(24 * 60 * MINUTE, retryDelayMillis(1_000))
     }
 
     @Test
@@ -525,5 +585,6 @@ class SyncEngineTest {
 
     private companion object {
         const val NOW = 10_000L
+        const val MINUTE = 60_000L
     }
 }

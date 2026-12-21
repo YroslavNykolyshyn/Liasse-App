@@ -17,6 +17,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     val sessions = linkedMapOf<String, RemoteReadingSession>()
 
     val rejectedBookIds = mutableSetOf<String>()
+    val pushedBookIds = mutableListOf<String>()
     var coverLimitBytes = Int.MAX_VALUE
     var offline = false
     var beforeBookUpsert: suspend () -> Unit = {}
@@ -47,6 +48,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     override suspend fun upsertBooks(rows: List<RemoteBook>): Set<String> {
         failIfOffline()
         beforeBookUpsert()
+        rows.mapTo(pushedBookIds) { it.id }
         if (rows.any { it.id in rejectedBookIds }) throw rejected("23514")
         val stamp = nextTimestamp()
         return write(books, rows, RemoteBook::id, RemoteBook::clientUpdatedAt) { it.copy(updatedAt = stamp) }

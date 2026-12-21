@@ -61,24 +61,25 @@ Done when: no cover can make `sync()` throw except for network errors.
 
   | Column | Type | Meaning |
   | --- | --- | --- |
-  | `syncAttempts` | `Int` | Failed pushes since the last local edit |
+  | `syncAttempts` | `Int` | Failed pushes of the rejected version |
   | `syncError` | `String?` | Last rejection code, for example `23514` |
-  | `nextSyncAt` | `Long?` | Do not push before this time; `NULL` means now |
+  | `rejectedVersion` | `Long?` | The `updatedAt` of the version the server rejected |
+  | `nextSyncAt` | `Long?` | Do not push that version again before this time |
 
   Room is still at `version = 1` and unreleased, so change the schema in place (see
   [Book sync plan](BOOK_SYNC_PLAN.md), gap 8).
-- `SyncDao.dirtyBooks/Genres/Sessions(now)`: `WHERE dirty = 1 AND (nextSyncAt IS NULL OR
-  nextSyncAt <= :now)`.
-- On rejection: `syncAttempts + 1`, `syncError = code`, `nextSyncAt = now + backoff`, with
-  backoff doubling from 1 minute up to 24 hours. `markClean` clears all three.
-- Every local write that sets `dirty = 1` also resets `syncAttempts = 0, syncError = NULL,
-  nextSyncAt = NULL`, so a user's fix is pushed at once. These are the writes in `BookDao`,
-  `ReadingSessionDao`, `ReadingSessionRepository` and `SyncDao` (`setCoverObjectPath`,
-  `moveBooksToGenre`, `endSession`).
-- `SyncCoordinator.pushPendingChangesWhileOnline`: observe the count of rows *ready* to push
-  (`nextSyncAt IS NULL`), add `distinctUntilChanged()`, and request a sync only when it goes up.
-- Tests: `SyncCoordinatorTest` with a permanently rejected row → `requestSync` is called once,
-  not again after the pull; `SyncEngineTest` → backoff grows, a local edit resets it.
+- `SyncDao.genresToPush/booksToPush/sessionsToPush(now)`: `WHERE dirty = 1 AND
+  (rejectedVersion IS NULL OR rejectedVersion != updatedAt OR nextSyncAt <= :now)`.
+- On rejection: `syncAttempts + 1` (or `1` for a new version), `syncError = code`,
+  `rejectedVersion = updatedAt`, `nextSyncAt = now + backoff`, with backoff doubling from
+  1 minute up to 24 hours. `markClean` clears all four.
+- A local edit changes `updatedAt`, so the row no longer matches `rejectedVersion` and is pushed
+  at once. No local write has to reset the columns.
+- `SyncCoordinator.pushPendingChangesWhileOnline`: observe the count and latest `updatedAt` of
+  rows not waiting after a rejection, add `distinctUntilChanged()`, and request a sync only when
+  that changes.
+- Tests: `SyncCoordinatorTest` with a rejected row → `requestSync` is not called again by other
+  writes; `SyncEngineTest` → backoff grows, a local edit resets it.
 
 Done when: a permanently rejected row causes no extra syncs and is retried with backoff.
 

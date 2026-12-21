@@ -5,13 +5,13 @@
     </file>
     <file name="src/main/java/com/liasse/mobile/sync/SyncEngine.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="273" column="9" source="standard:function-signature" />
-        <error line="274" column="9" source="standard:function-signature" />
-        <error line="274" column="36" source="standard:function-signature" />
-        <error line="299" column="25" source="standard:argument-list-wrapping" />
-        <error line="299" column="42" source="standard:argument-list-wrapping" />
-        <error line="300" column="46" source="standard:argument-list-wrapping" />
-        <error line="392" column="89" source="standard:trailing-comma-on-call-site" />
+        <error line="293" column="9" source="standard:function-signature" />
+        <error line="294" column="9" source="standard:function-signature" />
+        <error line="294" column="36" source="standard:function-signature" />
+        <error line="319" column="25" source="standard:argument-list-wrapping" />
+        <error line="319" column="42" source="standard:argument-list-wrapping" />
+        <error line="320" column="46" source="standard:argument-list-wrapping" />
+        <error line="412" column="89" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/com/liasse/mobile/sync/schedule/SyncCoordinator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -23,9 +23,9 @@
         <error line="19" column="54" source="standard:class-signature" />
     </file>
     <file name="src/test/java/com/liasse/mobile/sync/FakeRemoteSyncDataSource.kt">
-        <error line="78" column="30" source="standard:argument-list-wrapping" />
-        <error line="78" column="38" source="standard:argument-list-wrapping" />
-        <error line="79" column="46" source="standard:argument-list-wrapping" />
+        <error line="80" column="30" source="standard:argument-list-wrapping" />
+        <error line="80" column="38" source="standard:argument-list-wrapping" />
+        <error line="81" column="46" source="standard:argument-list-wrapping" />
     </file>
     <file name="src/test/java/com/liasse/mobile/sync/SyncControllerTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -44,34 +44,34 @@
         <error line="115" column="135" source="standard:argument-list-wrapping" />
         <error line="115" column="138" source="standard:argument-list-wrapping" />
         <error line="115" column="157" source="standard:argument-list-wrapping" />
-        <error line="235" column="27" source="standard:statement-wrapping" />
-        <error line="235" column="35" source="standard:statement-wrapping" />
-        <error line="235" column="55" source="standard:statement-wrapping" />
-        <error line="235" column="85" source="standard:statement-wrapping" />
-        <error line="235" column="94" source="standard:statement-wrapping" />
-        <error line="246" column="38" source="standard:statement-wrapping" />
-        <error line="246" column="61" source="standard:statement-wrapping" />
-        <error line="247" column="34" source="standard:statement-wrapping" />
-        <error line="247" column="53" source="standard:statement-wrapping" />
-        <error line="248" column="43" source="standard:statement-wrapping" />
-        <error line="248" column="71" source="standard:statement-wrapping" />
-        <error line="249" column="36" source="standard:statement-wrapping" />
-        <error line="249" column="57" source="standard:statement-wrapping" />
+        <error line="280" column="27" source="standard:statement-wrapping" />
+        <error line="280" column="35" source="standard:statement-wrapping" />
+        <error line="280" column="55" source="standard:statement-wrapping" />
+        <error line="280" column="85" source="standard:statement-wrapping" />
+        <error line="280" column="94" source="standard:statement-wrapping" />
+        <error line="291" column="38" source="standard:statement-wrapping" />
+        <error line="291" column="61" source="standard:statement-wrapping" />
+        <error line="292" column="34" source="standard:statement-wrapping" />
+        <error line="292" column="53" source="standard:statement-wrapping" />
+        <error line="293" column="43" source="standard:statement-wrapping" />
+        <error line="293" column="71" source="standard:statement-wrapping" />
+        <error line="294" column="36" source="standard:statement-wrapping" />
+        <error line="294" column="57" source="standard:statement-wrapping" />
     </file>
     <file name="src/test/java/com/liasse/mobile/sync/SyncEngineTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="492" column="18" source="standard:argument-list-wrapping" />
-        <error line="492" column="33" source="standard:argument-list-wrapping" />
-        <error line="492" column="59" source="standard:argument-list-wrapping" />
-        <error line="492" column="79" source="standard:argument-list-wrapping" />
-        <error line="498" column="18" source="standard:argument-list-wrapping" />
-        <error line="498" column="35" source="standard:argument-list-wrapping" />
-        <error line="498" column="51" source="standard:argument-list-wrapping" />
-        <error line="498" column="66" source="standard:argument-list-wrapping" />
-        <error line="502" column="18" source="standard:argument-list-wrapping" />
-        <error line="502" column="31" source="standard:argument-list-wrapping" />
-        <error line="502" column="52" source="standard:argument-list-wrapping" />
-        <error line="503" column="27" source="standard:argument-list-wrapping" />
+        <error line="552" column="18" source="standard:argument-list-wrapping" />
+        <error line="552" column="33" source="standard:argument-list-wrapping" />
+        <error line="552" column="59" source="standard:argument-list-wrapping" />
+        <error line="552" column="79" source="standard:argument-list-wrapping" />
+        <error line="558" column="18" source="standard:argument-list-wrapping" />
+        <error line="558" column="35" source="standard:argument-list-wrapping" />
+        <error line="558" column="51" source="standard:argument-list-wrapping" />
+        <error line="558" column="66" source="standard:argument-list-wrapping" />
+        <error line="562" column="18" source="standard:argument-list-wrapping" />
+        <error line="562" column="31" source="standard:argument-list-wrapping" />
+        <error line="562" column="52" source="standard:argument-list-wrapping" />
+        <error line="563" column="27" source="standard:argument-list-wrapping" />
     </file>
     <file name="src/test/java/com/liasse/mobile/sync/SyncMappersTest.kt">
         <error line="58" column="24" source="standard:argument-list-wrapping" />
