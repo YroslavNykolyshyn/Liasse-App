@@ -1,5 +1,6 @@
 package com.liasse.mobile.database.genre
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -10,7 +11,7 @@ import androidx.room.PrimaryKey
 )
 data class BookGenreEntity(
     @PrimaryKey val id: String,
-    val name: String,
+    @ColumnInfo(collate = ColumnInfo.NOCASE) val name: String,
     val isCustom: Boolean = false,
     val updatedAt: Long = 0,
     val deletedAt: Long? = null,

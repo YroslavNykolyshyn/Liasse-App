@@ -94,8 +94,8 @@ interface SyncDao {
     @Query("DELETE FROM reading_session WHERE id = :id")
     suspend fun deleteSession(id: String)
 
-    @Query("UPDATE book_genres SET name = :name WHERE id = :id")
-    suspend fun renameGenre(id: String, name: String)
+    @Query("UPDATE book_genres SET name = :name, deletedAt = :now, updatedAt = :now, dirty = 1 WHERE id = :id")
+    suspend fun tombstoneMergedGenre(id: String, name: String, now: Long)
 
     @Query("UPDATE book SET genreId = :toId, updatedAt = :now, dirty = 1 WHERE genreId = :fromId")
     suspend fun moveBooksToGenre(fromId: String, toId: String, now: Long)
@@ -114,10 +114,9 @@ interface SyncDao {
 
     @Transaction
     suspend fun mergeGenreInto(localId: String, target: BookGenreEntity, now: Long) {
-        getGenre(localId)?.let { renameGenre(it.id, "${it.name}\u0000${it.id}") }
+        getGenre(localId)?.let { tombstoneMergedGenre(it.id, "${it.name} (${it.id})", now) }
         upsertGenre(target)
         moveBooksToGenre(fromId = localId, toId = target.id, now = now)
-        deleteGenre(localId)
     }
 
     @Query("DELETE FROM reading_session WHERE deletedAt IS NOT NULL AND dirty = 0")
