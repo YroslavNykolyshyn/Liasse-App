@@ -107,7 +107,9 @@ fun AppDatePicker(onDateSelected: (Long?) -> Unit, onDismiss: () -> Unit) {
                 }
             },
         ) {
-            DatePicker(state = datePickerState)
+            ProvideAppLocale {
+                DatePicker(state = datePickerState)
+            }
         }
     }
 }
