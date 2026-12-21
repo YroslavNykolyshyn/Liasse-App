@@ -20,6 +20,9 @@ interface BookDao {
     @Query("SELECT COUNT(*) FROM book WHERE status = :status AND deletedAt IS NULL")
     fun observeBookCount(status: String): Flow<Int>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM book WHERE deletedAt IS NULL)")
+    fun observeHasBooks(): Flow<Boolean>
+
     @Query("SELECT * FROM book WHERE status = :status AND deletedAt IS NULL")
     fun observeBooksByStatus(status: String): Flow<List<BookWithGenre>>
 

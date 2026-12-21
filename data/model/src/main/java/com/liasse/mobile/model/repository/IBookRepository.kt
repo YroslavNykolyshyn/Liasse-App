@@ -11,6 +11,7 @@ interface IBookRepository {
     fun observeBooks(status: ReadingStatus): Flow<List<BookData>>
 
     suspend fun observeBooksCount(status: ReadingStatus): Flow<Int>
+    fun observeHasBooks(): Flow<Boolean>
     suspend fun getBookById(id: String): BookData?
     suspend fun isCoverTooLarge(uri: Uri): Boolean
     suspend fun saveBook(
