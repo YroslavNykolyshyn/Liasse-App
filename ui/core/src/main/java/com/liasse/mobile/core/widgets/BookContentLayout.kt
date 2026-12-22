@@ -31,10 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
+import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.getErrorMessage
@@ -182,12 +184,6 @@ fun BookContentLayout(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
-                        } else {
-                            Text(
-                                text = stringResource(CoreR.string.book_not_rated),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.secondary,
-                            )
                         }
 
                         if (isFavorite) {
@@ -207,10 +203,15 @@ fun BookContentLayout(
                                     color = colors.secondary,
                                 )
                             }
-                        } else {
+                        }
+
+                        if (rating <= 0f || !isFavorite) {
                             Text(
-                                text = stringResource(CoreR.string.book_not_favorite),
-                                style = MaterialTheme.typography.bodyMedium,
+                                text = stringResource(CoreR.string.book_poem),
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontFamily = DMSerifDisplay,
+                                    fontStyle = FontStyle.Italic,
+                                ),
                                 color = colors.secondary,
                             )
                         }
