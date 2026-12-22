@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,6 +79,7 @@ import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.model.repository.auth.AuthState
 import com.liasse.mobile.model.repository.settings.AccentColor
+import com.liasse.mobile.model.repository.settings.AppLanguage
 import com.liasse.mobile.model.repository.settings.ThemeMode
 import kotlin.math.roundToInt
 
@@ -313,6 +315,13 @@ private fun AppearanceCard(
                 AccentSection(
                     selected = uiState.accentColor,
                     onSelect = { onAction(PreferencesUIAction.OnAccentColorChanged(it)) },
+                )
+
+                HorizontalDivider(color = colors.border.copy(alpha = 0.5f))
+
+                LanguageSection(
+                    selected = uiState.language,
+                    onSelect = { onAction(PreferencesUIAction.OnLanguageChanged(it)) },
                 )
 
                 HorizontalDivider(color = colors.border.copy(alpha = 0.5f))
@@ -690,9 +699,33 @@ private fun ThemeSection(
 }
 
 @Composable
+private fun LanguageSection(
+    selected: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall)) {
+        SectionTitle(stringResource(R.string.preferences_language))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
+        ) {
+            AppLanguage.entries.forEach { language ->
+                ThemeChip(
+                    label = stringResource(language.label),
+                    icon = null,
+                    selected = language == selected,
+                    onClick = { onSelect(language) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ThemeChip(
     label: String,
-    icon: ImageVector,
+    icon: ImageVector?,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -723,13 +756,15 @@ private fun ThemeChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = colors.primary,
-            modifier = Modifier.size(AppTheme.dimensions.iconSizeSmall),
-        )
-        Spacer(Modifier.width(AppTheme.dimensions.paddingSmall))
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(AppTheme.dimensions.iconSizeSmall),
+            )
+            Spacer(Modifier.width(AppTheme.dimensions.paddingSmall))
+        }
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
@@ -861,6 +896,14 @@ private val AccentColor.color: Color
         AccentColor.GREEN -> Color(0xFF6FA57F)
         AccentColor.PINK -> Color(0xFFB95C84)
         AccentColor.PURPLE -> Color(0xFF9B6BC9)
+    }
+
+@get:StringRes
+private val AppLanguage.label: Int
+    get() = when (this) {
+        AppLanguage.SYSTEM -> R.string.language_system
+        AppLanguage.ENGLISH -> R.string.language_english
+        AppLanguage.UKRAINIAN -> R.string.language_ukrainian
     }
 
 @get:StringRes

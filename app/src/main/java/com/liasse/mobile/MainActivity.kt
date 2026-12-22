@@ -1,5 +1,6 @@
 package com.liasse.mobile
 
+import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -16,8 +17,15 @@ import com.liasse.mobile.core.navigation.EntryProviderInstaller
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.theme.MaterialAppTheme
 import com.liasse.mobile.core.theme.isDark
+import com.liasse.mobile.model.repository.settings.AppLanguage
+import com.liasse.mobile.model.repository.settings.AppLanguageStore
+import com.liasse.mobile.model.repository.settings.applyDefaultLocale
+import com.liasse.mobile.model.repository.settings.savedAppLanguage
+import com.liasse.mobile.model.repository.settings.systemHandlesAppLanguage
+import com.liasse.mobile.model.repository.settings.withAppLanguage
 import com.liasse.mobile.session.ReadingSessionNotificationController
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -33,13 +41,26 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var sessionNotifications: ReadingSessionNotificationController
 
+    @Inject
+    lateinit var languageStore: AppLanguageStore
+
     private val viewModel: MainViewModel by viewModels()
+
+    private var attachedLanguage = AppLanguage.SYSTEM
+
+    override fun attachBaseContext(newBase: Context) {
+        attachedLanguage = newBase.savedAppLanguage()
+        newBase.applyDefaultLocale()
+        super.attachBaseContext(newBase.withAppLanguage())
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
 
         splashScreen.setKeepOnScreenCondition { viewModel.settings.value == null }
+
+        if (!systemHandlesAppLanguage) recreateOnLanguageChange()
 
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -77,8 +98,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun recreateOnLanguageChange() {
+        lifecycleScope.launch {
+            languageStore.language.first { it != attachedLanguage }
+            recreate()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        languageStore.refresh()
         lifecycleScope.launch {
             sessionNotifications.refresh()
         }

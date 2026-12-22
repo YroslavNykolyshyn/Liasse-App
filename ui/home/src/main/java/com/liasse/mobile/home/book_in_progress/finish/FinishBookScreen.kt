@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.liasse.mobile.core.R
+import com.liasse.mobile.core.utils.localizedName
 import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppTopBar
@@ -48,7 +49,7 @@ fun FinishBookScreen(
             paddingValues = paddingValues,
             title = state.book?.title ?: "",
             author = state.book?.author ?: "",
-            genre = state.book?.genre?.name ?: "",
+            genre = state.book?.genre?.localizedName() ?: "",
             rating = state.rating,
             startedDate = state.book?.startedDate,
             finishedDate = System.currentTimeMillis(),

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_channel_name">Сеанс читання</string>
+    <string name="session_channel_description">Показує поточний сеанс читання та дає змогу змінити сторінку</string>
+    <string name="session_notification_subtext">Сеанс читання</string>
+    <string name="session_action_set_page">Вказати сторінку</string>
+    <string name="session_input_hint">Номер сторінки</string>
+    <string name="nav_home">Головна</string>
+    <string name="nav_library">Бібліотека</string>
+    <string name="nav_stats">Статистика</string>
+    <string name="nav_preferences">Налаштування</string>
+    <string name="sync_in_progress">Синхронізація…</string>
+</resources>

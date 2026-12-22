@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Liasse</string>
+    <string name="app_name" translatable="false">Liasse</string>
 
     // Session
     <string name="session_channel_name">Reading session</string>

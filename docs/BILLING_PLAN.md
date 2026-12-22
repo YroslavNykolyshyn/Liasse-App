@@ -30,7 +30,7 @@ Accent colours alone don't justify a subscription, so Pro needs new features.
 | 2 | **Page and time goals** | "Read 500 pages" or "10 hours" this month, besides book goals | Medium. `reading_goal.metric` exists, but `GoalProgressCalculator`, `AchievementEvaluator` and `setGoal` assume finished books |
 | 3 | **Year in review** | A summary of the year with an image to share | Medium. Builds on 1. The shared image also advertises the app |
 | 4 | Home screen widget | Current book, progress and Start session | Later |
-| 5 | Quotes from a photo | Photograph a page and save the text to the book | Later, and the largest: new table, sync and text recognition |
+| 5 | Quotes from a photo | Photograph a page and save the text to the book. Typing a quote by hand is free | Later, and the largest: new table, sync and text recognition. Readers use English and Ukrainian books, and Google's on-device recognition (ML Kit) is not known to support Cyrillic, so test a recogniser that reads Ukrainian before promising this |
 
 **First release: 1, 2 and the accent colours.** Then 3, timed for December. Add 4 and 5 only if
 people subscribe.

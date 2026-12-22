@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_book_title">Додати книгу</string>
+    <string name="edit_book_title">Редагувати книгу</string>
+    <string name="view_book_title">Перегляд книги</string>
+    <string name="book_rating_label">Особиста оцінка</string>
+    <string name="book_rating_placeholder">напр. 4,5 / 5</string>
+    <string name="reading_dates_title">Дати читання</string>
+    <string name="reading_started_label">Початок</string>
+    <string name="reading_finished_label">Завершення</string>
+    <string name="reading_started_placeholder">12 січ. 2025</string>
+    <string name="reading_finished_placeholder">28 січ. 2025</string>
+    <string name="library_title">Прочитане</string>
+    <string name="library_empty_title">Ваша бібліотека порожня.</string>
+    <string name="library_empty_message">Додайте першу книгу або почніть відстежувати своє читання.</string>
+    <string name="library_add_first_book">Додати книгу до бібліотеки</string>
+    <string name="library_search_hint">Пошук книг, авторів...</string>
+    <string name="library_clear_search">Очистити пошук</string>
+    <string name="library_search_empty_message">Спробуйте іншу назву або автора.</string>
+    <string name="library_rating_description">Оцінка</string>
+</resources>

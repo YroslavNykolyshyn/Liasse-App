@@ -61,6 +61,8 @@ class SettingsViewModel @Inject constructor(
 
             is PreferencesUIAction.OnFontScaleChanged -> save { repository.setFontScale(action.scale) }
 
+            is PreferencesUIAction.OnLanguageChanged -> save { repository.setLanguage(action.language) }
+
             PreferencesUIAction.OnEasterEggFound -> navigation.goTo(BookFlight)
 
             PreferencesUIAction.OnGoogleSignInClick ->
@@ -222,6 +224,7 @@ class SettingsViewModel @Inject constructor(
         accentColor = accentColor,
         fontScale = fontScale,
         profilePhotoPath = profilePhotoPath,
+        language = language,
     )
 
     private companion object {

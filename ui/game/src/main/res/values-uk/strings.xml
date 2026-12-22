@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_flight_title">Політ книги</string>
+    <string name="book_flight_instruction">Торкайтеся, щоб летіти. Обминайте стоси!</string>
+    <string name="book_flight_best">Рекорд: %1$d</string>
+    <string name="book_flight_start">Почати</string>
+    <string name="book_flight_paused">Пауза — торкніться, щоб продовжити</string>
+    <string name="book_flight_game_over">Кінець?</string>
+    <string name="book_flight_new_record">Новий рекорд!</string>
+    <string name="book_flight_message">Кожна сторінка — ще один шанс.</string>
+    <string name="book_flight_restart">Летіти знову</string>
+    <string name="book_flight_back">Назад</string>
+</resources>

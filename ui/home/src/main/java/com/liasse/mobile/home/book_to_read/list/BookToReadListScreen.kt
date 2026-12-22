@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
+import com.liasse.mobile.core.utils.localizedName
 import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.widgets.AppOfflineDialog
@@ -189,7 +190,7 @@ fun RecommendationSheet(
                     (BookGenres.predefined + customSelected).forEach { genre ->
                         val selected = bookToReadState.selectedGenres.any { it.id == genre.id }
                         GenreTile(
-                            label = genre.name,
+                            label = genre.localizedName(),
                             selected = selected,
                             enabled = selected || canAddMore,
                             onClick = { onAction(BookToReadListUIAction.OnGenreToggled(genre)) },

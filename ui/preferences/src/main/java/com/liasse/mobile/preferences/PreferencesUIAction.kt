@@ -3,6 +3,7 @@ package com.liasse.mobile.preferences
 import android.net.Uri
 import androidx.annotation.StringRes
 import com.liasse.mobile.model.repository.settings.AccentColor
+import com.liasse.mobile.model.repository.settings.AppLanguage
 import com.liasse.mobile.model.repository.settings.ThemeMode
 
 sealed interface PreferencesUIAction {
@@ -66,6 +67,10 @@ sealed interface PreferencesUIAction {
 
     data class OnAccentColorChanged(
         val accent: AccentColor,
+    ) : PreferencesUIAction
+
+    data class OnLanguageChanged(
+        val language: AppLanguage,
     ) : PreferencesUIAction
 
     data class OnFontScaleChanged(

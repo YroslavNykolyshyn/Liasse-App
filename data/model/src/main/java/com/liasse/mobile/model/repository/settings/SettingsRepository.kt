@@ -10,8 +10,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -21,6 +21,7 @@ val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(na
 @Singleton
 class SettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
+    private val languageStore: AppLanguageStore,
 ) : ISettingsRepository {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -33,12 +34,13 @@ class SettingsRepository @Inject constructor(
         .catch { e ->
             if (e is IOException) emit(emptyPreferences()) else throw e
         }
-        .map { prefs ->
+        .combine(languageStore.language) { prefs, language ->
             AppSettings(
                 themeMode = prefs[Keys.THEME_MODE].toEnumOrDefault(ThemeMode.SYSTEM),
                 accentColor = prefs[Keys.ACCENT_COLOR].toEnumOrDefault(AccentColor.BROWN),
                 fontScale = (prefs[Keys.FONT_SCALE] ?: 1f).coerceIn(FontScaleRange),
                 profilePhotoPath = prefs[Keys.PROFILE_PHOTO],
+                language = language,
             )
         }
         .distinctUntilChanged()
@@ -54,6 +56,8 @@ class SettingsRepository @Inject constructor(
     override suspend fun setFontScale(scale: Float) {
         dataStore.edit { it[Keys.FONT_SCALE] = scale.coerceIn(FontScaleRange) }
     }
+
+    override suspend fun setLanguage(language: AppLanguage) = languageStore.setLanguage(language)
 
     override suspend fun setProfilePhotoPath(path: String?) {
         dataStore.edit {

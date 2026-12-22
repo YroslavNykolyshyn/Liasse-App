@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_title">Ваша історія читання</string>
+    <string name="stats_error">Не вдалося завантажити статистику читання.</string>
+    <string name="stats_retry">Спробувати ще раз</string>
+    <string name="stats_books_read_label">Прочитано книг</string>
+    <string name="stats_books_read_caption">Ваша завершена колекція</string>
+    <string name="stats_reading_days_label">Дні з книгою</string>
+    <string name="stats_reading_days_caption_current">%1$s · до сьогодні</string>
+    <string name="stats_reading_days_caption_past">%1$s</string>
+    <string name="stats_previous_month">Попередній місяць</string>
+    <string name="stats_next_month">Наступний місяць</string>
+    <string name="stats_today_is">Сьогодні %1$s</string>
+    <string name="stats_legend_read">Читання</string>
+    <string name="stats_legend_no_entry">Без записів</string>
+    <string name="stats_legend_today">Сьогодні</string>
+    <string name="stats_day_read_description">%1$s, є записи про читання</string>
+    <string name="stats_day_no_reading_description">%1$s, без читання</string>
+    <string name="stats_collapse">Згорнути</string>
+    <string name="stats_day_empty_title">Цього дня немає записів про читання</string>
+    <string name="stats_day_empty_hint">Почніть сеанс читання на головному екрані, і він з\'явиться тут.</string>
+    <string name="stats_session_in_progress">Триває</string>
+    <string name="stats_session_time_range">%1$s – %2$s</string>
+    <string name="stats_goals_title">Цілі читання</string>
+    <string name="stats_monthly_goal">Ціль на місяць</string>
+    <string name="stats_yearly_goal">Ціль на рік</string>
+    <string name="stats_goal_metric">прочитано книг</string>
+    <string name="stats_goal_progress">%1$d / %2$d</string>
+    <string name="stats_goal_percent">%1$d%%</string>
+    <string name="stats_goal_reached">Ціль досягнуто</string>
+    <string name="stats_goal_over">Ціль досягнуто · +%1$d</string>
+    <string name="stats_goal_inherited">Та сама ціль, що й раніше</string>
+    <string name="stats_goal_empty">Ціль не встановлено</string>
+    <string name="stats_goal_set">Встановити ціль</string>
+    <string name="stats_goal_edit">Змінити ціль</string>
+    <string name="stats_goal_editor_monthly_title">Ціль на місяць · %1$s</string>
+    <string name="stats_goal_editor_yearly_title">Ціль на рік · %1$s</string>
+    <string name="stats_goal_editor_label">Скільки книг прочитати</string>
+    <string name="stats_goal_editor_placeholder">Введіть число</string>
+    <string name="stats_goal_editor_error">Введіть число, більше за 0</string>
+    <string name="stats_goal_save">Зберегти ціль</string>
+    <string name="stats_achievements_title">Досягнення</string>
+    <string name="stats_achievements_empty">Встановіть ціль, щоб отримувати досягнення.</string>
+    <string name="stats_achievements_earlier">Отримані раніше</string>
+    <string name="stats_achievement_monthly_title">Ціль на місяць · %1$s</string>
+    <string name="stats_achievement_yearly_title">Ціль на рік · %1$s</string>
+    <string name="stats_achievement_unlocked_on">Отримано %1$s</string>
+    <string name="stats_achievement_locked">Ще не отримано</string>
+    <plurals name="stats_minutes">
+        <item quantity="one">%d хв</item>
+        <item quantity="few">%d хв</item>
+        <item quantity="many">%d хв</item>
+        <item quantity="other">%d хв</item>
+    </plurals>
+    <plurals name="stats_pages">
+        <item quantity="one">%d сторінка</item>
+        <item quantity="few">%d сторінки</item>
+        <item quantity="many">%d сторінок</item>
+        <item quantity="other">%d сторінки</item>
+    </plurals>
+    <plurals name="stats_sessions">
+        <item quantity="one">%d сеанс</item>
+        <item quantity="few">%d сеанси</item>
+        <item quantity="many">%d сеансів</item>
+        <item quantity="other">%d сеансу</item>
+    </plurals>
+    <plurals name="stats_goal_remaining">
+        <item quantity="one">Залишилася %d книга</item>
+        <item quantity="few">Залишилося %d книги</item>
+        <item quantity="many">Залишилося %d книг</item>
+        <item quantity="other">Залишилося %d книги</item>
+    </plurals>
+    <plurals name="stats_achievement_description">
+        <item quantity="one">Прочитати %d книгу</item>
+        <item quantity="few">Прочитати %d книги</item>
+        <item quantity="many">Прочитати %d книг</item>
+        <item quantity="other">Прочитати %d книги</item>
+    </plurals>
+</resources>

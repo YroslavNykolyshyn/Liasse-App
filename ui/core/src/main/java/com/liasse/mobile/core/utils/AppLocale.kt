@@ -9,14 +9,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalProvidableLocaleList
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.intl.LocaleList
+import com.liasse.mobile.model.repository.settings.AppLanguage
 import java.util.Locale
 
-private val AppLanguage: String = Locale.ENGLISH.language
+private val FallbackLanguage: String = Locale.ENGLISH.language
 
-fun appLocale(deviceLocale: Locale = Locale.getDefault()): Locale = if (deviceLocale.language == AppLanguage) {
+private val TranslatedLanguages: Set<String> = AppLanguage.entries.mapNotNull { it.code }.toSet()
+
+fun appLocale(deviceLocale: Locale = Locale.getDefault()): Locale = if (deviceLocale.language in TranslatedLanguages) {
     deviceLocale
 } else {
-    Locale.Builder().setLanguage(AppLanguage).setRegion(deviceLocale.country).build()
+    Locale.Builder().setLanguage(FallbackLanguage).setRegion(deviceLocale.country).build()
 }
 
 @Composable

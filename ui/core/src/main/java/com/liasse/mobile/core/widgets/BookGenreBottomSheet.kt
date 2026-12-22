@@ -61,6 +61,7 @@ import androidx.compose.ui.text.input.ImeAction
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
+import com.liasse.mobile.core.utils.localizedName
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.BookGenres
 
@@ -187,7 +188,7 @@ fun BookGenreBottomSheet(
                             val selected = draftGenreId == genre.id
 
                             GenreTile(
-                                label = genre.name,
+                                label = genre.localizedName(),
                                 selected = selected,
                                 enabled = !isBusy,
                                 onClick = {
@@ -217,7 +218,7 @@ fun BookGenreBottomSheet(
                         ) {
                             customGenres.forEach { genre ->
                                 CustomGenreTile(
-                                    label = genre.name,
+                                    label = genre.localizedName(),
                                     selected = draftGenreId == genre.id,
                                     enabled = !isBusy,
                                     onClick = {
@@ -334,7 +335,7 @@ fun BookGenreBottomSheet(
             },
             text = {
                 Text(
-                    stringResource(R.string.genre_delete_message, genre.name),
+                    stringResource(R.string.genre_delete_message, genre.localizedName()),
                 )
             },
             confirmButton = {

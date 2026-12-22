@@ -59,6 +59,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.DMSerifDisplay
+import com.liasse.mobile.core.utils.localizedName
 import com.liasse.mobile.core.utils.plusBottomBar
 import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.AppAddBookCard
@@ -374,7 +375,7 @@ private fun BookInProgressItem(
                 )
 
                 Text(
-                    text = book.genre?.name ?: "",
+                    text = book.genre?.localizedName() ?: "",
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textSecondary,
                     maxLines = 1,
@@ -562,7 +563,7 @@ fun BookToReadUIItem(
 
             if (book.genre != null) {
                 Text(
-                    text = book.genre?.name ?: "",
+                    text = book.genre?.localizedName() ?: "",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     maxLines = 1,

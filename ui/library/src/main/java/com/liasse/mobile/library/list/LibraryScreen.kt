@@ -69,6 +69,7 @@ import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.theme.MaterialAppTheme
+import com.liasse.mobile.core.utils.localizedName
 import com.liasse.mobile.core.utils.plusBottomBar
 import com.liasse.mobile.core.widgets.AppAddBookCard
 import com.liasse.mobile.core.widgets.AppBookCover
@@ -260,7 +261,7 @@ private fun LibraryBookItem(
 
             if (book.genre != null) {
                 Text(
-                    text = book.genre.name,
+                    text = book.genre.localizedName(),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     maxLines = 1,

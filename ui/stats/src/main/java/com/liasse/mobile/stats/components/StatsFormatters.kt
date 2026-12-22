@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalLocale
 import com.liasse.mobile.core.utils.appLocale
+import com.liasse.mobile.model.repository.settings.AppLanguage
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -17,7 +18,10 @@ internal object StatsFormats {
 
     fun month(locale: Locale): DateTimeFormatter = DateTimeFormatter.ofPattern("LLLL", locale)
 
-    fun fullDay(locale: Locale): DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, MMMM d", locale)
+    fun fullDay(locale: Locale): DateTimeFormatter = DateTimeFormatter.ofPattern(
+        if (locale.language == AppLanguage.UKRAINIAN.code) "EEEE, d MMMM" else "EEEE, MMMM d",
+        locale,
+    )
 
     fun shortDate(locale: Locale): DateTimeFormatter =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)

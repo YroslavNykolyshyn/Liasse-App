@@ -50,6 +50,7 @@ import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.CameraImageProvider.createImageUri
 import com.liasse.mobile.core.utils.getErrorMessage
+import com.liasse.mobile.core.utils.localizedName
 import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppGenreInput
@@ -268,7 +269,7 @@ fun BookInProgressScreen(
                 // Genre
                 AppGenreInput(
                     label = stringResource(R.string.book_genre_label),
-                    value = item.genre?.name.orEmpty(),
+                    value = item.genre?.localizedName().orEmpty(),
                     placeholder = stringResource(R.string.book_genre_placeholder),
                     onClick = {
                         onAction(BookInProgressUIAction.OnShowGenreSheet)

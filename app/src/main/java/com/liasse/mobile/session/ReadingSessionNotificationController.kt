@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -18,6 +19,7 @@ import com.liasse.mobile.R
 import com.liasse.mobile.model.di.ApplicationScope
 import com.liasse.mobile.model.repository.session.IReadingSessionRepository
 import com.liasse.mobile.model.repository.session.ReadingSession
+import com.liasse.mobile.model.repository.settings.AppLanguageStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.catch
@@ -33,6 +35,7 @@ import javax.inject.Singleton
 @Singleton
 class ReadingSessionNotificationController @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val languageStore: AppLanguageStore,
     private val sessionRepository: IReadingSessionRepository,
     @ApplicationScope private val appScope: CoroutineScope,
 ) {
@@ -60,6 +63,7 @@ class ReadingSessionNotificationController @Inject constructor(
     }
 
     suspend fun refresh() {
+        createChannel()
         val session = sessionRepository.activeSession.first()
         latest = session
         render(session)
@@ -76,8 +80,8 @@ class ReadingSessionNotificationController @Inject constructor(
             CHANNEL_ID,
             NotificationManagerCompat.IMPORTANCE_DEFAULT,
         )
-            .setName(context.getString(R.string.session_channel_name))
-            .setDescription(context.getString(R.string.session_channel_description))
+            .setName(text(R.string.session_channel_name))
+            .setDescription(text(R.string.session_channel_description))
             .setShowBadge(false)
             .build()
         manager.createNotificationChannel(channel)
@@ -94,7 +98,7 @@ class ReadingSessionNotificationController @Inject constructor(
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher_round)
             .setContentTitle(book.title)
-            .setSubText(context.getString(R.string.session_notification_subtext))
+            .setSubText(text(R.string.session_notification_subtext))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -106,7 +110,7 @@ class ReadingSessionNotificationController @Inject constructor(
             .setContentIntent(openAppIntent())
             .setDeleteIntent(endActionIntent())
             .addAction(setPageAction())
-            .addAction(0, context.getString(com.liasse.mobile.home.R.string.end_session), endActionIntent())
+            .addAction(0, text(com.liasse.mobile.home.R.string.end_session), endActionIntent())
 
         if (total != null) {
             builder.setProgress(
@@ -118,6 +122,10 @@ class ReadingSessionNotificationController @Inject constructor(
 
         manager.notify(NOTIFICATION_ID, builder.build())
     }
+
+    private fun text(
+        @StringRes id: Int,
+    ): String = languageStore.localizedContext.getString(id)
 
     private fun canPost(): Boolean {
         val permissionOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -152,7 +160,7 @@ class ReadingSessionNotificationController @Inject constructor(
 
     private fun setPageAction(): NotificationCompat.Action {
         val remoteInput = RemoteInput.Builder(KEY_PAGE_INPUT)
-            .setLabel(context.getString(R.string.session_input_hint))
+            .setLabel(text(R.string.session_input_hint))
             .setAllowFreeFormInput(true)
             .build()
 
@@ -166,7 +174,7 @@ class ReadingSessionNotificationController @Inject constructor(
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        return NotificationCompat.Action.Builder(0, context.getString(R.string.session_action_set_page), pendingIntent)
+        return NotificationCompat.Action.Builder(0, text(R.string.session_action_set_page), pendingIntent)
             .addRemoteInput(remoteInput)
             .setAllowGeneratedReplies(false) // no AI smart-reply suggestions
             .setShowsUserInterface(false)

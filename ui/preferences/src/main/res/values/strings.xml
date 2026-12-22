@@ -53,5 +53,9 @@
     <string name="accent_green">Green</string>
     <string name="accent_pink">Pink</string>
     <string name="accent_purple">Purple</string>
+    <string name="preferences_language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_ukrainian" translatable="false">Українська</string>
     <string name="preferences_font_size">Font size</string>
 </resources>

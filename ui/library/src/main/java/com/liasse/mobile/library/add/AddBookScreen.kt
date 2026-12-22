@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.utils.CameraImageProvider.createImageUri
+import com.liasse.mobile.core.utils.localizedName
 import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
@@ -134,7 +135,7 @@ fun AddBookScreen(
             paddingValues = paddingValues,
             title = state.bookItem.title,
             author = state.bookItem.author,
-            genre = state.bookItem.genre?.name ?: "",
+            genre = state.bookItem.genre?.localizedName() ?: "",
             genres = genres,
             selectedGenreId = state.bookItem.genre?.id,
             rating = state.bookItem.rating,

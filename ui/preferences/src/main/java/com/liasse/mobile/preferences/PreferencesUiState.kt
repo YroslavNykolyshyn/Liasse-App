@@ -3,6 +3,7 @@ package com.liasse.mobile.preferences
 import androidx.annotation.StringRes
 import com.liasse.mobile.model.repository.auth.AuthState
 import com.liasse.mobile.model.repository.settings.AccentColor
+import com.liasse.mobile.model.repository.settings.AppLanguage
 import com.liasse.mobile.model.repository.settings.ThemeMode
 import com.liasse.mobile.model.repository.sync.SyncStatus
 
@@ -11,6 +12,7 @@ data class PreferencesUiState(
     val accentColor: AccentColor = AccentColor.BROWN,
     val fontScale: Float = 1f,
     val profilePhotoPath: String? = null,
+    val language: AppLanguage = AppLanguage.SYSTEM,
     val account: AccountUiState = AccountUiState(),
 )
 
