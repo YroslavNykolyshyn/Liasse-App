@@ -182,6 +182,12 @@ fun BookContentLayout(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
+                        } else {
+                            Text(
+                                text = stringResource(CoreR.string.book_not_rated),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.secondary,
+                            )
                         }
 
                         if (isFavorite) {
@@ -201,6 +207,12 @@ fun BookContentLayout(
                                     color = colors.secondary,
                                 )
                             }
+                        } else {
+                            Text(
+                                text = stringResource(CoreR.string.book_not_favorite),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.secondary,
+                            )
                         }
                     }
                 }
