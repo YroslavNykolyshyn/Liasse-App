@@ -23,10 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -207,17 +203,11 @@ fun BookContentLayout(
 
                         if (rating <= 0f || !isFavorite) {
                             Text(
-                                text = stringResource(CoreR.string.book_quote),
+                                text = stringResource(CoreR.string.book_poem),
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontFamily = DMSerifDisplay,
                                     fontStyle = FontStyle.Italic,
                                 ),
-                                color = colors.secondary,
-                            )
-
-                            Text(
-                                text = stringResource(CoreR.string.book_quote_source),
-                                style = MaterialTheme.typography.bodySmall,
                                 color = colors.secondary,
                             )
                         }
