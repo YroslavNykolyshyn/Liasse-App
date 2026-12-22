@@ -17,7 +17,9 @@
     <string name="reading_finished_placeholder">28 Jan 2025</string>
 
     <!-- Library list -->
+    <string name="library_eyebrow">YOUR LITTLE ESCAPE</string>
     <string name="library_title">Already read</string>
+    <string name="library_description">A quiet record of the stories you’ve finished, with the covers and ratings that stayed with you.</string>
     <string name="library_empty_title">Your library is empty.</string>
     <string name="library_empty_message">Add your first book or start tracking your reading journey.</string>
     <string name="library_add_first_book">Add book to library</string>
