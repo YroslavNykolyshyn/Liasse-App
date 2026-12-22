@@ -14,6 +14,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -26,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -43,6 +45,7 @@ import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.theme.MaterialAppTheme
 import com.liasse.mobile.core.widgets.AppActionButton
+import com.liasse.mobile.core.widgets.AppReadingProgressSlider
 import com.liasse.mobile.core.widgets.ButtonStyle
 import kotlinx.coroutines.launch
 import com.liasse.mobile.core.R as CoreR
@@ -159,6 +162,10 @@ private fun GuideStepContent(
                 textAlign = TextAlign.Center,
             )
 
+            if (step == GuideStep.BookInProgress) {
+                ProgressSliderDemo()
+            }
+
             step.link?.let { link ->
                 AppActionButton(
                     text = stringResource(link.label),
@@ -168,6 +175,24 @@ private fun GuideStepContent(
             }
         }
     }
+}
+
+@Composable
+private fun ProgressSliderDemo() {
+    val sliderState = rememberSliderState(
+        value = DEMO_CURRENT_PAGE,
+        trackRange = 0f..DEMO_TOTAL_PAGES.toFloat(),
+    )
+
+    AppReadingProgressSlider(
+        state = sliderState,
+        totalPages = DEMO_TOTAL_PAGES,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusExtraLarge))
+            .background(colors.surfaceVariant)
+            .padding(AppTheme.dimensions.paddingExtraMedium),
+    )
 }
 
 @Composable
@@ -210,3 +235,6 @@ private fun GuideScreenPreview() {
         GuideScreen(onAction = {})
     }
 }
+
+private const val DEMO_CURRENT_PAGE = 96f
+private const val DEMO_TOTAL_PAGES = 320L

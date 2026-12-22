@@ -9,7 +9,7 @@
     <string name="guide_welcome_description">Use the bar at the bottom to move between Home, Library, Stats and Preferences. Try things as you go: press Back to return to this guide.</string>
 
     <string name="guide_in_progress_title">What are you reading?</string>
-    <string name="guide_in_progress_description">Add your current book on Home, then track your pages and reading sessions.</string>
+    <string name="guide_in_progress_description">Add your current book on Home, then drag the slider to the page you are on. Try it here:</string>
     <string name="guide_in_progress_action">Add current book</string>
 
     <string name="guide_to_read_title">Plan your next book</string>
