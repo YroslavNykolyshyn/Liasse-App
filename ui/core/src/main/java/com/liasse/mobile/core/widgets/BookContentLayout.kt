@@ -207,11 +207,17 @@ fun BookContentLayout(
 
                         if (rating <= 0f || !isFavorite) {
                             Text(
-                                text = stringResource(CoreR.string.book_poem),
+                                text = stringResource(CoreR.string.book_quote),
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontFamily = DMSerifDisplay,
                                     fontStyle = FontStyle.Italic,
                                 ),
+                                color = colors.secondary,
+                            )
+
+                            Text(
+                                text = stringResource(CoreR.string.book_quote_source),
+                                style = MaterialTheme.typography.bodySmall,
                                 color = colors.secondary,
                             )
                         }

@@ -25,7 +25,8 @@
     <string name="book_cover_description_upload">Choose a photo or upload your book\'s cover.</string>
     <string name="change_book_cover">Change cover</string>
     <string name="book_pinned_label">Favorite</string>
-    <string name="book_poem">A book is a door left ajar,\na lamp in the window at night;\nit carries you quietly far,\nand home again, holding its light.</string>
+    <string name="book_quote">“I declare after all there is no enjoyment like reading! How much sooner one tires of anything than of a book!”</string>
+    <string name="book_quote_source">— Jane Austen, Pride and Prejudice</string>
 
     <!-- Book information -->
     <string name="book_title_label">Book title</string>
