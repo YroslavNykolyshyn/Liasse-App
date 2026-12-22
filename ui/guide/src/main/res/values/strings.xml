@@ -6,7 +6,7 @@
     <string name="guide_progress">Step %1$d of %2$d</string>
 
     <string name="guide_welcome_title">Welcome to Liasse</string>
-    <string name="guide_welcome_description">Use the bar at the bottom to move between Home, Library, Stats and Preferences. Try things as you go: press Back to return to this guide.</string>
+    <string name="guide_welcome_description">Liasse is your personal reading journal. Track the book you are reading, plan what comes next, keep a library of finished books and watch your reading habit grow.</string>
 
     <string name="guide_in_progress_title">What are you reading?</string>
     <string name="guide_in_progress_description">Add your current book on Home, then drag the slider to the page you are on. Try it here:</string>
