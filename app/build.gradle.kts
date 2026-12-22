@@ -58,6 +58,7 @@ dependencies {
     implementation(project(":ui:preferences"))
     implementation(project(":ui:stats"))
     implementation(project(":ui:game"))
+    implementation(project(":ui:guide"))
     implementation(project(":ui:scanner"))
 
     implementation(libs.androidx.activity.compose)
@@ -75,6 +76,7 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
 }

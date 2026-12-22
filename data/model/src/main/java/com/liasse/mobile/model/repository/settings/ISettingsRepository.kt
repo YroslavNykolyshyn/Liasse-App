@@ -12,4 +12,6 @@ interface ISettingsRepository {
     suspend fun setFontScale(scale: Float)
 
     suspend fun setProfilePhotoPath(path: String?)
+
+    suspend fun setGuideSeen()
 }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="reading_now">Reading now</string>
-    <string name="reading_progress_pages">%1$d of %2$d pages</string>
     <string name="update_progress">Update book</string>
     <string name="finish_book">Finish book</string>
     <string name="start_book">Start book</string>
@@ -14,7 +13,6 @@
         <item quantity="one">%d page</item>
         <item quantity="other">%d pages</item>
     </plurals>
-    <string name="reading_progress_percent">%1$d%%</string>
 
     <!-- Current book -->
     <string name="home_current_title">Your current chapter</string>

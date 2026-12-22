@@ -37,8 +37,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
@@ -64,13 +62,13 @@ import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.AppAddBookCard
 import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
+import com.liasse.mobile.core.widgets.AppReadingProgressSlider
 import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.core.widgets.SwipeItemType
 import com.liasse.mobile.core.widgets.SwipeableBookItem
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.repository.session.ReadingSession
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import com.liasse.mobile.core.R as CoreR
 
@@ -300,12 +298,6 @@ private fun BookInProgressItem(
         sliderState.value = currentPage.toFloat()
     }
 
-    val progress = if (totalPages > 0) {
-        (sliderState.value / totalPages).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -387,47 +379,11 @@ private fun BookInProgressItem(
             SessionStatusRow(session = activeSession)
         }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.reading_progress_pages,
-                        sliderState.value.roundToInt(),
-                        totalPages,
-                    ),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.textPrimary,
-                )
-
-                Text(
-                    text = stringResource(R.string.reading_progress_percent, (progress * 100).roundToInt()),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = colors.textPrimary,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-
-            Slider(
-                state = sliderState,
-                enabled = totalPages > 0,
-                onValueChange = { value -> sliderState.value = value },
-                onValueChangeFinished = {
-                    onUpdateProgress(sliderState.value.roundToInt().toLong())
-                },
-                colors = SliderDefaults.colors(
-                    thumbColor = colors.primary,
-                    activeTrackColor = colors.primary,
-                    inactiveTrackColor = colors.border,
-                    activeTickColor = colors.surface,
-                    inactiveTickColor = colors.border,
-                ),
-            )
-        }
+        AppReadingProgressSlider(
+            state = sliderState,
+            totalPages = totalPages,
+            onProgressChanged = onUpdateProgress,
+        )
 
         Row(
             modifier = Modifier.fillMaxWidth(),

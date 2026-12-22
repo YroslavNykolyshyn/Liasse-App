@@ -29,6 +29,8 @@
     <string name="account_error_title">Something went wrong</string>
     <string name="account_try_again">Try again</string>
 
+    <string name="preferences_guide">App guide</string>
+    <string name="preferences_guide_description">See what you can do in Liasse.</string>
     <string name="preferences_contact">Contact</string>
     <string name="preferences_contact_description">Send feedback or report an issue.</string>
     <string name="feedback_email_subject">Liasse App - Feedback</string>

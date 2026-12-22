@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_skip">Skip</string>
+    <string name="guide_next">Next</string>
+    <string name="guide_finish">Start reading</string>
+    <string name="guide_progress">Step %1$d of %2$d</string>
+
+    <string name="guide_welcome_title">Welcome to Liasse</string>
+    <string name="guide_welcome_description">Liasse is your personal reading journal. Track the book you are reading, plan what comes next, keep a library of finished books and watch your reading habit grow.</string>
+
+    <string name="guide_in_progress_title">What are you reading?</string>
+    <string name="guide_in_progress_description">Add your current book on Home, then drag the slider to the page you are on. Try it here:</string>
+    <string name="guide_in_progress_action">Add current book</string>
+
+    <string name="guide_to_read_title">Plan your next book</string>
+    <string name="guide_to_read_description">Keep the books you want to read later on your to-read shelf, also on Home.</string>
+    <string name="guide_to_read_action">Add future book</string>
+
+    <string name="guide_library_title">Build your library</string>
+    <string name="guide_library_description">Library keeps the books you have finished. Tap + there to add one with your rating, dates and notes.</string>
+    <string name="guide_library_action">Add finished book</string>
+
+    <string name="guide_stats_title">See your reading story</string>
+    <string name="guide_stats_description">Stats marks every day you had a reading session. Tap a day to see what you read, and set monthly and yearly goals. Here is an example:</string>
+    <string name="guide_stats_action">Open Stats</string>
+    <string name="guide_sample_book_title">Pride and Prejudice</string>
+    <string name="guide_sample_book_author">Jane Austen</string>
+
+    <string name="guide_preferences_title">Make it yours</string>
+    <string name="guide_preferences_description">Choose the theme, accent color and font size under Appearance in Preferences.</string>
+    <string name="guide_preferences_action">Open Preferences</string>
+
+    <string name="guide_google_title">Keep your books safe</string>
+    <string name="guide_google_description">Tap Continue with Google in Preferences to sign in and sync your books with your account. You can also use Liasse without signing in.</string>
+    <string name="guide_google_action">Go to sign-in</string>
+
+    <string name="guide_game_title">Take a break</string>
+    <string name="guide_game_description">There is a small game hidden in Preferences. Quickly tap your profile name five times to find it, or open it from here.</string>
+    <string name="guide_game_action">Play the game</string>
+</resources>

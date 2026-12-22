@@ -3,6 +3,7 @@ package com.liasse.mobile.model.repository.settings
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
@@ -27,6 +28,7 @@ class SettingsRepository @Inject constructor(
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
         val FONT_SCALE = floatPreferencesKey("font_scale")
         val PROFILE_PHOTO = stringPreferencesKey("profile_photo_path")
+        val GUIDE_SEEN = booleanPreferencesKey("guide_seen")
     }
 
     override val settings: Flow<AppSettings> = dataStore.data
@@ -39,6 +41,7 @@ class SettingsRepository @Inject constructor(
                 accentColor = prefs[Keys.ACCENT_COLOR].toEnumOrDefault(AccentColor.BROWN),
                 fontScale = (prefs[Keys.FONT_SCALE] ?: 1f).coerceIn(FontScaleRange),
                 profilePhotoPath = prefs[Keys.PROFILE_PHOTO],
+                isGuideSeen = prefs[Keys.GUIDE_SEEN] ?: false,
             )
         }
         .distinctUntilChanged()
@@ -59,6 +62,10 @@ class SettingsRepository @Inject constructor(
         dataStore.edit {
             if (path == null) it.remove(Keys.PROFILE_PHOTO) else it[Keys.PROFILE_PHOTO] = path
         }
+    }
+
+    override suspend fun setGuideSeen() {
+        dataStore.edit { it[Keys.GUIDE_SEEN] = true }
     }
 }
 

@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
@@ -110,6 +111,13 @@ fun PreferencesScreen(
             onAction = onAction,
         )
         SettingsNavItem(
+            icon = Icons.AutoMirrored.Outlined.HelpOutline,
+            title = stringResource(R.string.preferences_guide),
+            description = stringResource(R.string.preferences_guide_description),
+            trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            onClick = { onAction(PreferencesUIAction.OnGuideClick) },
+        )
+        SettingsNavItem(
             icon = Icons.Outlined.ChatBubbleOutline,
             title = stringResource(R.string.preferences_contact),
             description = stringResource(R.string.preferences_contact_description),
@@ -172,6 +180,7 @@ private fun SettingsNavItem(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    trailingIcon: ImageVector = Icons.AutoMirrored.Filled.OpenInNew,
 ) {
     val colors = AppTheme.colors
 
@@ -205,7 +214,7 @@ private fun SettingsNavItem(
         }
 
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+            imageVector = trailingIcon,
             contentDescription = null,
             tint = colors.textSecondary,
         )

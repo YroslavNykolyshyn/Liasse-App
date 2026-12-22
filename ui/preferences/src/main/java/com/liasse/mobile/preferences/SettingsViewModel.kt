@@ -3,6 +3,7 @@ package com.liasse.mobile.preferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.BookFlight
+import com.liasse.mobile.core.navigation.Guide
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.model.image.ProfilePhotoStorage
 import com.liasse.mobile.model.repository.auth.IAuthRepository
@@ -62,6 +63,8 @@ class SettingsViewModel @Inject constructor(
             is PreferencesUIAction.OnFontScaleChanged -> save { repository.setFontScale(action.scale) }
 
             PreferencesUIAction.OnEasterEggFound -> navigation.goTo(BookFlight)
+
+            PreferencesUIAction.OnGuideClick -> navigation.goTo(Guide)
 
             PreferencesUIAction.OnGoogleSignInClick ->
                 accountProgress.update { it.copy(isBusy = true, errorMessage = null) }
