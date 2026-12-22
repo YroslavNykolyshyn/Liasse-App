@@ -38,3 +38,20 @@ work truly depends on it.
   `LA-37 Add book upload`.
 - Open the pull request against `develop`, titled with the same `LA-<number>`.
 - Follow-up fixes after review use the same branch.
+
+## Before every push and pull request
+
+Check which branch you are on and where the push goes:
+
+    git branch --show-current
+    git status -sb
+
+- The name must match the table above. If it doesn't, create a correctly named branch from the
+  current one before the first push.
+- Never push directly to `develop` or `main`.
+- The branch must start from the latest `develop`, and the pull request must target `develop`.
+
+**For Claude:** do this check before each push and before opening a pull request, and tell the user
+the branch name. Cloud sessions start on a generated branch such as `claude/friendly-lovelace-tlj6u3`.
+Don't push it: propose a name from the table and ask the user to confirm it. If the session only
+allows pushes to the generated branch, say so and ask before pushing.
