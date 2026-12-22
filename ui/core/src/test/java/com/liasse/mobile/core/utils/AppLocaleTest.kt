@@ -13,11 +13,18 @@ class AppLocaleTest {
     }
 
     @Test
+    fun ukrainianDeviceLocale_isKept() {
+        val ukrainian = Locale.forLanguageTag("uk-UA")
+
+        assertEquals(ukrainian, appLocale(ukrainian))
+    }
+
+    @Test
     fun otherLanguage_becomesEnglishWithSameRegion() {
-        val locale = appLocale(Locale.forLanguageTag("uk-UA"))
+        val locale = appLocale(Locale.GERMANY)
 
         assertEquals("en", locale.language)
-        assertEquals("UA", locale.country)
+        assertEquals("DE", locale.country)
         assertEquals("January", Month.JANUARY.getDisplayName(TextStyle.FULL_STANDALONE, locale))
     }
 
