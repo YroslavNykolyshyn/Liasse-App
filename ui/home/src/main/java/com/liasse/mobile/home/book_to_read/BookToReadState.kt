@@ -1,5 +1,6 @@
 package com.liasse.mobile.home.book_to_read
 
+import androidx.annotation.StringRes
 import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
@@ -13,6 +14,7 @@ data class BookToReadState(
     val isGenreSheetVisible: Boolean = false,
     val isCoverTooLarge: Boolean = false,
     val isOfflineDialogVisible: Boolean = false,
+    @StringRes val error: Int? = null,
 )
 
 data class BookToReadItem(

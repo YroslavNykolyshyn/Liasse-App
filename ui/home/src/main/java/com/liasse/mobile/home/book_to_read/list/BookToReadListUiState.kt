@@ -10,6 +10,7 @@ data class BookToReadListUiState(
     val recommendation: RecommendationUIState = RecommendationUIState(),
     val isOnline: Boolean = true,
     val isOfflineDialogVisible: Boolean = false,
+    @StringRes val error: Int? = null,
 )
 
 data class RecommendationUIState(

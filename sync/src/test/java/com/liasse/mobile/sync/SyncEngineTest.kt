@@ -76,6 +76,18 @@ class SyncEngineTest {
     }
 
     @Test
+    fun sync_doesNotWorkOnTheCallersThread() = runBlocking {
+        val caller = Thread.currentThread()
+        var worker: Thread? = null
+        remote.beforeBooksChangedSince = { worker = Thread.currentThread() }
+
+        engine.sync()
+
+        assertNotNull(worker)
+        assertTrue(worker !== caller)
+    }
+
+    @Test
     fun firstSync_claimsTheDeviceForTheSignedInAccount() = runBlocking {
         engine.sync()
 

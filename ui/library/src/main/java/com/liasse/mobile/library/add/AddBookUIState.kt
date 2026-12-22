@@ -1,5 +1,6 @@
 package com.liasse.mobile.library.add
 
+import androidx.annotation.StringRes
 import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
@@ -12,6 +13,7 @@ data class AddBookUiState(
     val isGenreSheetVisible: Boolean = false,
     val isCoverTooLarge: Boolean = false,
     val isOfflineDialogVisible: Boolean = false,
+    @StringRes val error: Int? = null,
 )
 
 data class AddBookItem(

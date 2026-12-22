@@ -14,10 +14,12 @@ import com.liasse.mobile.model.image.BookCoverStorage
 import com.liasse.mobile.model.toDomain
 import com.liasse.mobile.model.toEntity
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.io.File
@@ -37,6 +39,8 @@ class BookRepository @Inject constructor(
         .map { entities ->
             entities.map { it.toDomain(coverStorage::absolutePath) }
         }
+        .distinctUntilChanged()
+        .flowOn(Dispatchers.Default)
 
     override suspend fun observeBooksCount(status: ReadingStatus): Flow<Int> = dao.observeBookCount(status.value)
 
@@ -61,7 +65,12 @@ class BookRepository @Inject constructor(
                 coverPath = savedCoverPath ?: oldCoverPath,
             )
 
-            dao.insertBookEnsuringGenre(bookToSave.toEntity(), bookToSave.genre?.toEntity(), now())
+            dao.insertBookEnsuringGenre(
+                book = bookToSave.toEntity(),
+                genre = bookToSave.genre?.toEntity(),
+                now = now(),
+                keepCover = savedCoverPath == null,
+            )
 
             if (savedCoverPath != null && oldCoverPath != null) {
                 runCatching {
@@ -91,12 +100,7 @@ class BookRepository @Inject constructor(
         }
     }
 
-    override suspend fun deleteBook(book: BookData) {
-        dao.deleteBook(book.id, now())
-        book.coverPath?.let { path ->
-            coverStorage.delete(path)
-        }
-    }
+    override suspend fun deleteBook(book: BookData) = deleteBookById(book.id)
 
     override suspend fun deleteBookById(bookId: String) {
         val coverPath = dao.getCoverPath(bookId)
@@ -109,8 +113,11 @@ class BookRepository @Inject constructor(
         }
     }
 
-    override suspend fun updateBook(book: BookData) {
-        dao.updateBook(book.toEntity(), now())
+    override suspend fun updateCurrentPage(
+        bookId: String,
+        page: Long,
+    ) {
+        dao.setCurrentPageClamped(bookId, page, now())
     }
 
     override suspend fun finishBook(book: BookData) {

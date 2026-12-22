@@ -45,4 +45,6 @@ sealed interface BookInProgressUIAction {
     data class OnDeleteCustomGenre(
         val value: String,
     ) : BookInProgressUIAction
+
+    data object OnErrorShown : BookInProgressUIAction
 }

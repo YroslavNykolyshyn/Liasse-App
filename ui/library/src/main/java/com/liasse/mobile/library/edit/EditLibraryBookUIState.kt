@@ -1,5 +1,6 @@
 package com.liasse.mobile.library.edit
 
+import androidx.annotation.StringRes
 import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.model.BookGenre
 
@@ -10,6 +11,7 @@ data class EditLibraryBookUIState(
     val validationErrors: Set<BookValidationError> = emptySet(),
     val isGenreSheetVisible: Boolean = false,
     val isCoverTooLarge: Boolean = false,
+    @StringRes val error: Int? = null,
 )
 
 data class EditLibraryBookItem(

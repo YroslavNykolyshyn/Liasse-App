@@ -108,6 +108,7 @@ interface BookDao {
         book: BookEntity,
         genre: BookGenreEntity?,
         now: Long,
+        keepCover: Boolean = false,
     ) {
         val genreId = genre?.let { g ->
             val row = getGenreById(g.id) // already there
@@ -118,7 +119,21 @@ interface BookDao {
             if (row.deletedAt != null) restoreGenre(row.id, now)
             row.id
         }
-        saveBook(book.copy(genreId = genreId), now)
+        val existing = getBookEntity(book.id)?.takeIf { it.deletedAt == null }
+        saveBook(book.copy(genreId = genreId).keepingProgressOf(existing, keepCover), now)
+    }
+
+    private fun BookEntity.keepingProgressOf(
+        existing: BookEntity?,
+        keepCover: Boolean,
+    ): BookEntity {
+        if (existing == null) return this
+        return copy(
+            status = existing.status,
+            favorite = existing.favorite,
+            currentPage = existing.currentPage?.coerceAtMost(totalPages ?: Long.MAX_VALUE),
+            coverPath = if (keepCover) existing.coverPath else coverPath,
+        )
     }
 
     @Transaction

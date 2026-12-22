@@ -45,4 +45,6 @@ sealed interface BookToReadUIAction {
     data class OnDeleteCustomGenre(
         val value: String,
     ) : BookToReadUIAction
+
+    data object OnErrorShown : BookToReadUIAction
 }

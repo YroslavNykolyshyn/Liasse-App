@@ -7,6 +7,7 @@ import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.navigation.ScanIsbn
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
+import com.liasse.mobile.core.utils.launchCatching
 import com.liasse.mobile.home.book_in_progress.add.BookInProgressItem
 import com.liasse.mobile.home.book_in_progress.add.BookInProgressState
 import com.liasse.mobile.model.BookData
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
+import com.liasse.mobile.core.R as CoreR
 
 @HiltViewModel(assistedFactory = BookInProgressViewModel.Factory::class)
 class BookInProgressViewModel @AssistedInject constructor(
@@ -84,6 +86,8 @@ class BookInProgressViewModel @AssistedInject constructor(
 
     fun onAction(action: BookInProgressUIAction) {
         when (action) {
+            BookInProgressUIAction.OnErrorShown -> update { copy(error = null) }
+
             BookInProgressUIAction.OnBackClicked -> {
                 navigation.goBack()
             }
@@ -213,8 +217,16 @@ class BookInProgressViewModel @AssistedInject constructor(
         }
     }
 
+    private fun showError(
+        message: String,
+        cause: Exception,
+    ) {
+        logger.e(TAG, message, cause)
+        update { copy(error = CoreR.string.error_save_changes) }
+    }
+
     fun addCustomGenre(name: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to add a genre", it) }) {
             val newGenre = bookRepository.addCustomGenre(name)
             updateBookItem {
                 copy(genre = newGenre)
@@ -223,7 +235,7 @@ class BookInProgressViewModel @AssistedInject constructor(
     }
 
     fun deleteCustomGenre(genreId: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to delete genre $genreId", it) }) {
             bookRepository.deleteGenreById(genreId)
             updateBookItem {
                 if (genre?.id == genreId) copy(genre = null) else this

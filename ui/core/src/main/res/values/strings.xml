@@ -66,6 +66,8 @@
     <string name="validation_invalid_total_pages">Total pages must be between 1 and 100,000</string>
 
     <string name="cover_too_large">This image is too big. Please choose another one, up to 10 MB.</string>
+    <string name="error_save_changes">Couldn\'t save your changes. Please try again.</string>
+    <string name="error_delete_book">Couldn\'t delete this book. Please try again.</string>
 
     <!-- Common actions -->
     <string name="action_ok">OK</string>

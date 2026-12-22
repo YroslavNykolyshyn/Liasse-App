@@ -7,6 +7,7 @@ import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.navigation.ScanIsbn
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
+import com.liasse.mobile.core.utils.launchCatching
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
+import com.liasse.mobile.core.R as CoreR
 
 @HiltViewModel(assistedFactory = BookToReadViewModel.Factory::class)
 class BookToReadViewModel @AssistedInject constructor(
@@ -81,6 +83,8 @@ class BookToReadViewModel @AssistedInject constructor(
 
     fun onAction(action: BookToReadUIAction) {
         when (action) {
+            BookToReadUIAction.OnErrorShown -> update { copy(error = null) }
+
             BookToReadUIAction.OnBackClicked -> {
                 navigation.goBack()
             }
@@ -204,8 +208,16 @@ class BookToReadViewModel @AssistedInject constructor(
         }
     }
 
+    private fun showError(
+        message: String,
+        cause: Exception,
+    ) {
+        logger.e(TAG, message, cause)
+        update { copy(error = CoreR.string.error_save_changes) }
+    }
+
     fun addCustomGenre(name: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to add a genre", it) }) {
             val newGenre = bookRepository.addCustomGenre(name)
             updateBookItem {
                 copy(genre = newGenre)
@@ -214,7 +226,7 @@ class BookToReadViewModel @AssistedInject constructor(
     }
 
     fun deleteCustomGenre(genreId: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to delete genre $genreId", it) }) {
             bookRepository.deleteGenreById(genreId)
             updateBookItem {
                 if (genre?.id == genreId) copy(genre = null) else this

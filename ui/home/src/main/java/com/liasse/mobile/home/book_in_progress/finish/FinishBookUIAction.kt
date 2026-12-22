@@ -38,4 +38,6 @@ sealed interface FinishBookUIAction {
     data class OnTotalPagesChanged(
         val value: String,
     ) : FinishBookUIAction
+
+    data object OnErrorShown : FinishBookUIAction
 }

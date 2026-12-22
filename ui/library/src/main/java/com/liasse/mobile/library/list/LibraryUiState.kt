@@ -1,11 +1,14 @@
 package com.liasse.mobile.library.list
 
+import androidx.annotation.StringRes
 import com.liasse.mobile.model.BookGenre
 
 data class LibraryUiState(
     val books: List<LibraryBookUiModel> = emptyList(),
+    val isLibraryEmpty: Boolean = false,
     val isLoading: Boolean = true,
     val searchQuery: String = "",
+    @StringRes val error: Int? = null,
 )
 
 data class LibraryBookUiModel(

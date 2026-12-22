@@ -8,11 +8,13 @@ import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.navigation.ScanIsbn
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
+import com.liasse.mobile.core.utils.launchCatching
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.sharedapp.logger.ILogger
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -24,12 +26,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
+import com.liasse.mobile.core.R as CoreR
 
 @HiltViewModel
 class AddBookViewModel @Inject constructor(
     private val bookRepository: IBookRepository,
     private val navigation: INavigation,
     private val networkMonitor: INetworkMonitor,
+    private val logger: ILogger,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AddBookUiState())
     val uiState: StateFlow<AddBookUiState> = _uiState.asStateFlow()
@@ -41,6 +45,8 @@ class AddBookViewModel @Inject constructor(
 
     fun onAction(action: AddBookUIAction) {
         when (action) {
+            AddBookUIAction.OnErrorShown -> update { copy(error = null) }
+
             AddBookUIAction.OnBackClicked -> {
                 navigation.goBack()
             }
@@ -218,8 +224,16 @@ class AddBookViewModel @Inject constructor(
         }
     }
 
+    private fun showError(
+        message: String,
+        cause: Exception,
+    ) {
+        logger.e(TAG, message, cause)
+        update { copy(error = CoreR.string.error_save_changes) }
+    }
+
     fun addCustomGenre(name: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to add a genre", it) }) {
             val newGenre = bookRepository.addCustomGenre(name)
             updateBookItem {
                 copy(genre = newGenre)
@@ -228,7 +242,7 @@ class AddBookViewModel @Inject constructor(
     }
 
     fun deleteCustomGenre(genreId: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to delete genre $genreId", it) }) {
             bookRepository.deleteGenreById(genreId)
             updateBookItem {
                 if (genre?.id == genreId) copy(genre = null) else this

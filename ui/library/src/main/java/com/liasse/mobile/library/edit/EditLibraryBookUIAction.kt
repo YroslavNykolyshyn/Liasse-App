@@ -63,4 +63,6 @@ sealed interface EditLibraryBookUIAction {
     data class OnTotalPagesChanged(
         val value: String,
     ) : EditLibraryBookUIAction
+
+    data object OnErrorShown : EditLibraryBookUIAction
 }

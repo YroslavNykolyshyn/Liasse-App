@@ -7,10 +7,12 @@ import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
+import com.liasse.mobile.core.utils.launchCatching
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.sharedapp.logger.ILogger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -20,12 +22,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.liasse.mobile.core.R as CoreR
 
 @HiltViewModel(assistedFactory = EditLibraryBookViewModel.Factory::class)
 class EditLibraryBookViewModel @AssistedInject constructor(
     @Assisted val bookId: String,
     private val bookRepository: IBookRepository,
     private val navigation: INavigation,
+    private val logger: ILogger,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(EditLibraryBookUIState())
     val uiState: StateFlow<EditLibraryBookUIState> = _uiState.asStateFlow()
@@ -90,6 +94,8 @@ class EditLibraryBookViewModel @AssistedInject constructor(
 
     fun onAction(action: EditLibraryBookUIAction) {
         when (action) {
+            EditLibraryBookUIAction.OnErrorShown -> update { copy(error = null) }
+
             EditLibraryBookUIAction.BackClicked -> {
                 navigation.goBack()
             }
@@ -257,8 +263,16 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             current.selectedCoverUri != null
     }
 
+    private fun showError(
+        message: String,
+        cause: Exception,
+    ) {
+        logger.e(TAG, message, cause)
+        update { copy(error = CoreR.string.error_save_changes) }
+    }
+
     fun addCustomGenre(name: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to add a genre", it) }) {
             val newGenre = bookRepository.addCustomGenre(name)
             updateBookItem {
                 copy(genre = newGenre)
@@ -267,7 +281,7 @@ class EditLibraryBookViewModel @AssistedInject constructor(
     }
 
     fun deleteCustomGenre(genreId: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to delete genre $genreId", it) }) {
             bookRepository.deleteGenreById(genreId)
             updateBookItem {
                 if (genre?.id == genreId) copy(genre = null) else this

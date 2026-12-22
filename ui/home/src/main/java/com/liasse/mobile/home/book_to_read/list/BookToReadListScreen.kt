@@ -27,6 +27,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -45,6 +47,7 @@ import com.liasse.mobile.core.widgets.AppOfflineDialog
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.core.widgets.CustomGenreField
+import com.liasse.mobile.core.widgets.ErrorSnackbarEffect
 import com.liasse.mobile.core.widgets.GenreTile
 import com.liasse.mobile.core.widgets.SwipeItemType
 import com.liasse.mobile.core.widgets.SwipeableBookItem
@@ -58,11 +61,22 @@ fun BookToReadListScreen(
     uiState: BookToReadListUiState,
     onAction: (BookToReadListUIAction) -> Unit,
 ) {
-    Scaffold(topBar = {
-        AppTopBar(title = stringResource(R.string.to_read_list_title), onAction = {
-            onAction(BookToReadListUIAction.OnBackClicked)
-        })
-    }) { innerPadding ->
+    val snackbarHostState = remember { SnackbarHostState() }
+    ErrorSnackbarEffect(
+        error = uiState.error,
+        snackbarHostState = snackbarHostState,
+        onShown = { onAction(BookToReadListUIAction.OnErrorShown) },
+    )
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.to_read_list_title),
+                onAction = { onAction(BookToReadListUIAction.OnBackClicked) },
+            )
+        },
+    ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

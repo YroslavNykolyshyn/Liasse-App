@@ -154,6 +154,34 @@ class ChangeTrackingTest {
     }
 
     @Test
+    fun savingAnEdit_keepsTheProgressChangedMeanwhile() = runBlocking {
+        dao.saveBook(book(coverPath = "synced.jpg", totalPages = 300).copy(status = "reading"), now = 100)
+        dao.setCurrentPageClamped("b1", page = 80, now = 200)
+        dao.toggleFavorite("b1", now = 300)
+        val staleEdit = book(title = "Edited", coverPath = "old.jpg", totalPages = 300).copy(currentPage = 10)
+
+        dao.insertBookEnsuringGenre(staleEdit, genre = null, now = 400, keepCover = true)
+
+        val saved = requireNotNull(dao.getBookEntity("b1"))
+        assertEquals("Edited", saved.title)
+        assertEquals(80L, saved.currentPage)
+        assertEquals("reading", saved.status)
+        assertEquals(true, saved.favorite)
+        assertEquals("synced.jpg", saved.coverPath)
+    }
+
+    @Test
+    fun savingAnEdit_withFewerPages_clampsTheSavedProgress() = runBlocking {
+        dao.saveBook(book(totalPages = 300), now = 100)
+        dao.setCurrentPageClamped("b1", page = 250, now = 200)
+
+        dao.insertBookEnsuringGenre(book(coverPath = "new.jpg", totalPages = 200), genre = null, now = 300)
+
+        assertEquals(200L, dao.getBookEntity("b1")?.currentPage)
+        assertEquals("new.jpg", dao.getBookEntity("b1")?.coverPath)
+    }
+
+    @Test
     fun deleteGenre_tombstonesGenreAndClearsItFromBooks() = runBlocking {
         dao.insertBookEnsuringGenre(book(), genre("poetry", "Poetry", isCustom = true), now = 100)
         markAllClean()
