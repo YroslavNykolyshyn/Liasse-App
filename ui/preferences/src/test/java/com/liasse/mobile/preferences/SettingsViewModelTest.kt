@@ -1,5 +1,6 @@
 package com.liasse.mobile.preferences
 
+import com.liasse.mobile.core.navigation.Guide
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.model.image.ProfilePhotoStorage
 import com.liasse.mobile.model.repository.auth.AuthState
@@ -57,6 +58,13 @@ class SettingsViewModelTest {
 
     @After
     fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun guideClick_opensGuide() = runTest(dispatcher) {
+        viewModel().onAction(PreferencesUIAction.OnGuideClick)
+
+        verify { navigation.goTo(Guide) }
+    }
 
     @Test
     fun signOut_locksNavigationUntilItFinishes() = runTest(dispatcher) {

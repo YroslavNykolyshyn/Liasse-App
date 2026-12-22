@@ -14,6 +14,8 @@ sealed interface PreferencesUIAction {
 
     data object OnEasterEggFound : PreferencesUIAction
 
+    data object OnGuideClick : PreferencesUIAction
+
     // Account
     data object OnGoogleSignInClick : PreferencesUIAction
 

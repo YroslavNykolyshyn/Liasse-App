@@ -55,3 +55,6 @@ data object Preferences : NavKey
 
 @Serializable
 data object BookFlight : NavKey
+
+@Serializable
+data object Guide : NavKey
