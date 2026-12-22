@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Palette
@@ -162,8 +163,10 @@ private fun GuideStepContent(
                 textAlign = TextAlign.Center,
             )
 
-            if (step == GuideStep.BookInProgress) {
-                ProgressSliderDemo()
+            when (step) {
+                GuideStep.BookInProgress -> ProgressSliderDemo()
+                GuideStep.ReadingStats -> ReadingCalendarDemo()
+                else -> Unit
             }
 
             step.link?.let { link ->
@@ -223,6 +226,7 @@ private fun GuideStep.icon(): ImageVector = when (this) {
     GuideStep.BookInProgress -> Icons.Outlined.AutoStories
     GuideStep.BookToRead -> Icons.Outlined.BookmarkAdd
     GuideStep.LibraryBook -> ImageVector.vectorResource(CoreR.drawable.ic_library)
+    GuideStep.ReadingStats -> Icons.Outlined.BarChart
     GuideStep.Appearance -> Icons.Outlined.Palette
     GuideStep.GoogleSignIn -> Icons.Outlined.CloudSync
     GuideStep.Game -> Icons.Outlined.SportsEsports

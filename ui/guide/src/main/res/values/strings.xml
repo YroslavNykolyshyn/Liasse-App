@@ -20,6 +20,12 @@
     <string name="guide_library_description">Library keeps the books you have finished. Tap + there to add one with your rating, dates and notes.</string>
     <string name="guide_library_action">Add finished book</string>
 
+    <string name="guide_stats_title">See your reading story</string>
+    <string name="guide_stats_description">Stats marks every day you had a reading session. Tap a day to see what you read, and set monthly and yearly goals. Here is an example:</string>
+    <string name="guide_stats_action">Open Stats</string>
+    <string name="guide_sample_book_title">Pride and Prejudice</string>
+    <string name="guide_sample_book_author">Jane Austen</string>
+
     <string name="guide_preferences_title">Make it yours</string>
     <string name="guide_preferences_description">Choose the theme, accent color and font size under Appearance in Preferences.</string>
     <string name="guide_preferences_action">Open Preferences</string>

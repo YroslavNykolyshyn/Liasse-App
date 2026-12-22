@@ -7,6 +7,7 @@ import com.liasse.mobile.core.navigation.AddBookToRead
 import com.liasse.mobile.core.navigation.AddLibraryBook
 import com.liasse.mobile.core.navigation.BookFlight
 import com.liasse.mobile.core.navigation.Preferences
+import com.liasse.mobile.core.navigation.Stats
 
 enum class GuideStep(
     @StringRes val title: Int,
@@ -31,6 +32,11 @@ enum class GuideStep(
         title = R.string.guide_library_title,
         description = R.string.guide_library_description,
         link = GuideLink(R.string.guide_library_action, AddLibraryBook),
+    ),
+    ReadingStats(
+        title = R.string.guide_stats_title,
+        description = R.string.guide_stats_description,
+        link = GuideLink(R.string.guide_stats_action, Stats),
     ),
     Appearance(
         title = R.string.guide_preferences_title,

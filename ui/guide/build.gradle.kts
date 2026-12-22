@@ -29,6 +29,7 @@ android {
 
 dependencies {
     implementation(project(":ui:core"))
+    implementation(project(":ui:stats"))
     implementation(project(":data:model"))
     implementation(libs.bundles.feature.ui)
 
