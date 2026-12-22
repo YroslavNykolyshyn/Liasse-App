@@ -137,6 +137,7 @@ fun EditLibraryBookScreen(
         } else {
             BookContentLayout(
                 isEditable = state.isEditing,
+                isExistingBook = true,
                 paddingValues = paddingValues,
                 title = state.bookItem.title,
                 author = state.bookItem.author,

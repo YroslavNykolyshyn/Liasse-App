@@ -23,20 +23,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import coil3.compose.AsyncImage
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.AppTheme.colors
+import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.getErrorMessage
@@ -74,6 +70,7 @@ fun BookContentLayout(
     paddingValues: PaddingValues,
     selectedCoverUri: String?,
     validationErrors: Set<BookValidationError> = emptySet(),
+    isExistingBook: Boolean = false,
     isFavorite: Boolean = false,
     isGenreSheetVisible: Boolean = false,
     header: (@Composable () -> Unit)? = null,
@@ -123,12 +120,14 @@ fun BookContentLayout(
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (!selectedCoverUri.isNullOrBlank()) {
-                        AsyncImage(
-                            model = selectedCoverUri,
+                    if (isExistingBook || !selectedCoverUri.isNullOrBlank()) {
+                        AppBookCover(
+                            coverPath = selectedCoverUri,
+                            title = title,
+                            author = author,
                             contentDescription = stringResource(CoreR.string.book_cover_description),
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
+                            shape = RoundedCornerShape(AppTheme.dimensions.cornerRadiusTiny),
                         )
                     } else {
                         Icon(
@@ -163,22 +162,24 @@ fun BookContentLayout(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraSmall),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Star,
-                                contentDescription = null,
-                                tint = colors.primary,
-                            )
+                        if (rating > 0f) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Star,
+                                    contentDescription = null,
+                                    tint = colors.primary,
+                                )
 
-                            Text(
-                                text = rating.toString(),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.textPrimary,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                                Text(
+                                    text = rating.toString(),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = colors.textPrimary,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
                         }
 
                         if (isFavorite) {
@@ -198,6 +199,17 @@ fun BookContentLayout(
                                     color = colors.secondary,
                                 )
                             }
+                        }
+
+                        if (rating <= 0f || !isFavorite) {
+                            Text(
+                                text = stringResource(CoreR.string.book_poem),
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontFamily = DMSerifDisplay,
+                                    fontStyle = FontStyle.Italic,
+                                ),
+                                color = colors.secondary,
+                            )
                         }
                     }
                 }

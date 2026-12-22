@@ -159,25 +159,43 @@ fun LibraryScreen(
                     ),
                 ) {
                     item {
-                        Row(
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.Top,
+                            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall),
                         ) {
                             Text(
-                                text = stringResource(R.string.library_title),
-                                style = MaterialTheme.typography.displaySmall.copy(
-                                    fontFamily = DMSerifDisplay,
-                                ),
-                                color = colors.textPrimary,
-                                fontWeight = FontWeight.Bold,
+                                text = stringResource(R.string.library_eyebrow),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.primary,
+                                fontWeight = FontWeight.SemiBold,
                             )
 
-                            Spacer(modifier = Modifier.width(AppTheme.dimensions.paddingExtraSmall))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.library_title),
+                                    style = MaterialTheme.typography.displaySmall.copy(
+                                        fontFamily = DMSerifDisplay,
+                                    ),
+                                    color = colors.textPrimary,
+                                    fontWeight = FontWeight.Bold,
+                                )
+
+                                Spacer(modifier = Modifier.width(AppTheme.dimensions.paddingExtraSmall))
+
+                                Text(
+                                    text = state.books.size.toString(),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = colors.secondary,
+                                )
+                            }
 
                             Text(
-                                text = state.books.size.toString(),
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = colors.secondary,
+                                text = stringResource(R.string.library_description),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textSecondary,
                             )
                         }
                     }
@@ -268,22 +286,24 @@ private fun LibraryBookItem(
                 )
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Star,
-                    contentDescription = stringResource(R.string.library_rating_description),
-                    tint = colors.primary,
-                )
+            if (book.rating != null && book.rating > 0f) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Star,
+                        contentDescription = stringResource(R.string.library_rating_description),
+                        tint = colors.primary,
+                    )
 
-                Text(
-                    text = book.rating?.toString()?.removeSuffix(".0") ?: "—",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.primary,
-                    fontWeight = FontWeight.Bold,
-                )
+                    Text(
+                        text = book.rating.toString().removeSuffix(".0"),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.primary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
         if (book.isFavorite) {
