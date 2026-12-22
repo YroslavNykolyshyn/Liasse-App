@@ -45,6 +45,7 @@ fun FinishBookScreen(
             AppCircularLoadingIndicator()
         }
         BookContentLayout(
+            isExistingBook = true,
             paddingValues = paddingValues,
             title = state.book?.title ?: "",
             author = state.book?.author ?: "",

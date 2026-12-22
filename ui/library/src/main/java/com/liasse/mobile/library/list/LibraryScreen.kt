@@ -286,22 +286,24 @@ private fun LibraryBookItem(
                 )
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Star,
-                    contentDescription = stringResource(R.string.library_rating_description),
-                    tint = colors.primary,
-                )
+            if (book.rating != null && book.rating > 0f) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingCompact),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Star,
+                        contentDescription = stringResource(R.string.library_rating_description),
+                        tint = colors.primary,
+                    )
 
-                Text(
-                    text = book.rating?.toString()?.removeSuffix(".0") ?: "—",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.primary,
-                    fontWeight = FontWeight.Bold,
-                )
+                    Text(
+                        text = book.rating.toString().removeSuffix(".0"),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.primary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
         if (book.isFavorite) {
