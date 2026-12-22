@@ -43,6 +43,12 @@ android {
         compose = true
     }
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
         baseline = file("lint-baseline.xml")
     }
