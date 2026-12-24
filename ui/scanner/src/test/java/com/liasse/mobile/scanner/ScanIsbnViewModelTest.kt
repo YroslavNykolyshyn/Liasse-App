@@ -231,6 +231,24 @@ class ScanIsbnViewModelTest {
     }
 
     @Test
+    fun `another book cannot be scanned after adding a book in progress`() = runTest {
+        val viewModel = savedBookViewModel(ReadingStatus.READING)
+
+        viewModel.onAction(ScanIsbnUIAction.OnScanAgainClicked)
+
+        assertEquals(ScanPhase.Success("Title", ReadingStatus.READING), viewModel.uiState.value.phase)
+    }
+
+    @Test
+    fun `another book can be scanned after adding a book to read`() = runTest {
+        val viewModel = savedBookViewModel(ReadingStatus.TO_READ)
+
+        viewModel.onAction(ScanIsbnUIAction.OnScanAgainClicked)
+
+        assertEquals(ScanPhase.Scanning, viewModel.uiState.value.phase)
+    }
+
+    @Test
     fun `permission denied without asking again is permanent`() = runTest {
         val viewModel = viewModel()
 
@@ -259,6 +277,16 @@ class ScanIsbnViewModelTest {
         coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(listOf(book))
         return grantedViewModel().apply {
             onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+        }
+    }
+
+    private fun savedBookViewModel(status: ReadingStatus): ScanIsbnViewModel {
+        coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(listOf(isbnBook()))
+        return viewModel(status).apply {
+            onAction(ScanIsbnUIAction.OnCameraPermissionResult(isGranted = true, canAskAgain = true))
+            onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
+            onAction(ScanIsbnUIAction.OnBookSelected("book"))
+            onAction(ScanIsbnUIAction.OnConfirmAddClicked)
         }
     }
 

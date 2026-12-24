@@ -64,7 +64,10 @@ sealed interface ScanPhase {
     data class Success(
         val title: String,
         val status: ReadingStatus,
-    ) : ScanPhase
+    ) : ScanPhase {
+        val canAddAnother: Boolean
+            get() = status != ReadingStatus.READING
+    }
 }
 
 data class BookSelection(

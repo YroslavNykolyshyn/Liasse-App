@@ -225,6 +225,8 @@ class ScanIsbnViewModel @AssistedInject constructor(
     }
 
     private fun scanAgain() {
+        val success = _uiState.value.phase as? ScanPhase.Success
+        if (success?.canAddAnother == false) return
         lookupJob?.cancel()
         currentIsbn = null
         foundBooks = emptyList()
