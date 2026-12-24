@@ -46,7 +46,8 @@ Steps 1 to 3 come first and in this order; later steps are independent.
   propagate so the worker retries.
 - `SyncEngine.uploadCovers`: a rejected cover is logged and skipped, and the book is still
   pushed without a `coverObjectPath`. Mark the failure so the same file is not uploaded again on
-  every sync (the per-row status from step 2; until then, skip it for the rest of the run).
+  every sync: `book.refusedCoverPath` keeps the refused file and `book.coverRetryAt` allows one
+  retry a day. A newly picked cover is uploaded at once.
 - Fix the cause as well: re-encode covers to JPEG with a size cap (for example 1600 px on the
   long side) before upload, in `BookCoverStorage`. Object names already end in `.jpg`, but
   the bytes are currently copied as picked (PNG, HEIC, ...).

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "3c93aa6e5ffa4fe899dbc5a258739130",
+    "identityHash": "f00d3c81f2ebbffb500a1aee851e04f1",
     "entities": [
       {
         "tableName": "book",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `author` TEXT NOT NULL, `genreId` TEXT, `status` TEXT NOT NULL, `rating` REAL, `startedDate` INTEGER, `finishedDate` INTEGER, `summary` TEXT, `note` TEXT, `coverPath` TEXT, `favorite` INTEGER, `totalPages` INTEGER, `currentPage` INTEGER, `coverObjectPath` TEXT, `coverDownloadFailures` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `dirty` INTEGER NOT NULL, `syncAttempts` INTEGER NOT NULL, `syncError` TEXT, `rejectedVersion` INTEGER, `nextSyncAt` INTEGER, PRIMARY KEY(`id`), FOREIGN KEY(`genreId`) REFERENCES `book_genres`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `author` TEXT NOT NULL, `genreId` TEXT, `status` TEXT NOT NULL, `rating` REAL, `startedDate` INTEGER, `finishedDate` INTEGER, `summary` TEXT, `note` TEXT, `coverPath` TEXT, `favorite` INTEGER, `totalPages` INTEGER, `currentPage` INTEGER, `coverObjectPath` TEXT, `coverDownloadFailures` INTEGER NOT NULL, `refusedCoverPath` TEXT, `coverRetryAt` INTEGER, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `dirty` INTEGER NOT NULL, `syncAttempts` INTEGER NOT NULL, `syncError` TEXT, `rejectedVersion` INTEGER, `nextSyncAt` INTEGER, PRIMARY KEY(`id`), FOREIGN KEY(`genreId`) REFERENCES `book_genres`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "id",
@@ -92,6 +92,16 @@
             "columnName": "coverDownloadFailures",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "refusedCoverPath",
+            "columnName": "refusedCoverPath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "coverRetryAt",
+            "columnName": "coverRetryAt",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "updatedAt",
@@ -492,7 +502,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3c93aa6e5ffa4fe899dbc5a258739130')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f00d3c81f2ebbffb500a1aee851e04f1')"
     ]
   }
 }

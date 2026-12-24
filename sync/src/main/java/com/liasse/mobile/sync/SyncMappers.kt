@@ -48,6 +48,8 @@ fun BookEntity.toRemote() = RemoteBook(
 fun RemoteBook.toEntity(
     localCoverPath: String?,
     coverDownloadFailures: Int = 0,
+    refusedCoverPath: String? = null,
+    coverRetryAt: Long? = null,
 ) = BookEntity(
     id = id,
     title = title,
@@ -65,6 +67,8 @@ fun RemoteBook.toEntity(
     currentPage = currentPage,
     coverObjectPath = coverObjectPath,
     coverDownloadFailures = coverDownloadFailures,
+    refusedCoverPath = refusedCoverPath,
+    coverRetryAt = coverRetryAt,
     updatedAt = clientUpdatedAt,
     deletedAt = deletedAt?.toEpochMillis(),
     dirty = false,

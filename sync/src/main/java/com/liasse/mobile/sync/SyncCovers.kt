@@ -6,16 +6,19 @@ import com.liasse.mobile.database.BookEntity
 import com.liasse.mobile.database.sync.SyncDao
 import com.liasse.mobile.model.image.BookCoverStorage
 import kotlinx.coroutines.CancellationException
+import java.time.Clock
+import java.time.Duration
 import java.util.UUID
 
 internal class SyncCovers(
     private val syncDao: SyncDao,
     private val remote: RemoteSyncDataSource,
     private val coverStorage: BookCoverStorage,
+    private val clock: Clock,
     private val log: SyncLogger,
 ) {
     suspend fun upload(userId: String) {
-        for (book in syncDao.booksWithCoverToUpload()) {
+        for (book in syncDao.booksWithCoverToUpload(clock.millis())) {
             val coverPath = book.coverPath ?: continue
             val bytes = coverStorage.read(coverPath) ?: continue
             log.start(SyncFlow.Upload, "cover for book ${book.id} (${bytes.size} bytes)")
@@ -23,6 +26,7 @@ internal class SyncCovers(
             try {
                 remote.uploadCover(objectPath, bytes)
             } catch (e: RemoteRejectedException) {
+                syncDao.markCoverRefused(book.id, coverPath, clock.millis() + REFUSED_COVER_RETRY_DELAY.toMillis())
                 log.warn(SyncFlow.Upload, "cover for book ${book.id} rejected, keeping the book without it", e)
                 continue
             }
@@ -114,5 +118,6 @@ internal class SyncCovers(
 
     private companion object {
         const val MAX_COVER_DOWNLOAD_FAILURES = 3
+        val REFUSED_COVER_RETRY_DELAY: Duration = Duration.ofDays(1)
     }
 }
