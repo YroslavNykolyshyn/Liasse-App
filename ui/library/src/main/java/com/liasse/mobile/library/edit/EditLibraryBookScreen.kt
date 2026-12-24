@@ -28,6 +28,7 @@ import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.BookContentLayout
+import com.liasse.mobile.core.widgets.ErrorSnackbarEffect
 import com.liasse.mobile.library.R
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.core.R as CoreR
@@ -68,6 +69,11 @@ fun EditLibraryBookScreen(
     val isKeyBoardVisible = WindowInsets.isImeVisible
 
     val snackbarHostState = remember { SnackbarHostState() }
+    ErrorSnackbarEffect(
+        error = state.error,
+        snackbarHostState = snackbarHostState,
+        onShown = { onAction(EditLibraryBookUIAction.OnErrorShown) },
+    )
     val coverTooLargeMessage = stringResource(CoreR.string.cover_too_large)
     LaunchedEffect(state.isCoverTooLarge) {
         if (state.isCoverTooLarge) {

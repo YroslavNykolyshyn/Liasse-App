@@ -50,10 +50,13 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -73,6 +76,7 @@ import com.liasse.mobile.core.utils.plusBottomBar
 import com.liasse.mobile.core.widgets.AppAddBookCard
 import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
+import com.liasse.mobile.core.widgets.ErrorSnackbarEffect
 import com.liasse.mobile.core.widgets.SwipeItemType
 import com.liasse.mobile.core.widgets.SwipeableBookItem
 import com.liasse.mobile.library.R
@@ -85,8 +89,16 @@ fun LibraryScreen(
     onAction: (LibraryUIAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    ErrorSnackbarEffect(
+        error = state.error,
+        snackbarHostState = snackbarHostState,
+        onShown = { onAction(LibraryUIAction.OnErrorShown) },
+    )
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(PaddingValues().plusBottomBar())) },
         containerColor = colors.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -115,7 +127,7 @@ fun LibraryScreen(
                 AppCircularLoadingIndicator()
             }
 
-            state.books.isEmpty() && state.searchQuery.isBlank() -> {
+            state.isLibraryEmpty && state.searchQuery.isBlank() -> {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -135,7 +147,7 @@ fun LibraryScreen(
                 }
             }
 
-            state.books.isEmpty() && state.searchQuery.isNotBlank() -> {
+            state.books.isEmpty() -> {
                 EmptyBooksContent(
                     modifier = Modifier
                         .fillMaxSize()

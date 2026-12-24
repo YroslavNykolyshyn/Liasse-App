@@ -60,6 +60,7 @@ import com.liasse.mobile.core.widgets.AppScanIsbnCard
 import com.liasse.mobile.core.widgets.AppTextInput
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.BookGenreBottomSheet
+import com.liasse.mobile.core.widgets.ErrorSnackbarEffect
 import com.liasse.mobile.home.book_in_progress.BookInProgressUIAction
 import com.liasse.mobile.model.BookGenre
 
@@ -104,6 +105,11 @@ fun BookInProgressScreen(
     val totalPagesError = state.validationErrors.getErrorMessage(BookValidationField.TOTAL_PAGES)
 
     val snackbarHostState = remember { SnackbarHostState() }
+    ErrorSnackbarEffect(
+        error = state.error,
+        snackbarHostState = snackbarHostState,
+        onShown = { onAction(BookInProgressUIAction.OnErrorShown) },
+    )
     val coverTooLargeMessage = stringResource(R.string.cover_too_large)
     LaunchedEffect(state.isCoverTooLarge) {
         if (state.isCoverTooLarge) {

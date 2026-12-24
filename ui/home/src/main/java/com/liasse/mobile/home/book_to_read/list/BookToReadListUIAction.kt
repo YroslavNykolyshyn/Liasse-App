@@ -42,4 +42,6 @@ sealed interface BookToReadListUIAction {
     data object OnCancelCustomGenre : BookToReadListUIAction
 
     data object OnDismissOfflineDialog : BookToReadListUIAction
+
+    data object OnErrorShown : BookToReadListUIAction
 }

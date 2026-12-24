@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.utils.BookValidator
+import com.liasse.mobile.core.utils.launchCatching
 import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.sharedapp.logger.ILogger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -16,12 +18,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.liasse.mobile.core.R as CoreR
 
 @HiltViewModel(assistedFactory = FinishBookViewModel.Factory::class)
 class FinishBookViewModel @AssistedInject constructor(
     @Assisted val bookId: String,
     private val bookRepository: IBookRepository,
     private val navigation: INavigation,
+    private val logger: ILogger,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
@@ -38,6 +42,8 @@ class FinishBookViewModel @AssistedInject constructor(
 
     fun onAction(action: FinishBookUIAction) {
         when (action) {
+            FinishBookUIAction.OnErrorShown -> update { copy(error = null) }
+
             is FinishBookUIAction.OnRatingChanged ->
                 update { copy(rating = action.rating) }
 
@@ -149,8 +155,16 @@ class FinishBookViewModel @AssistedInject constructor(
         }
     }
 
+    private fun showError(
+        message: String,
+        cause: Exception,
+    ) {
+        logger.e(TAG, message, cause)
+        update { copy(error = CoreR.string.error_save_changes) }
+    }
+
     fun addCustomGenre(name: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to add a genre", it) }) {
             val newGenre = bookRepository.addCustomGenre(name)
             update {
                 copy(genre = newGenre)
@@ -159,11 +173,15 @@ class FinishBookViewModel @AssistedInject constructor(
     }
 
     fun deleteCustomGenre(genreId: String) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(onError = { showError("Failed to delete genre $genreId", it) }) {
             bookRepository.deleteGenreById(genreId)
             update {
                 if (genre?.id == genreId) copy(genre = null) else this
             }
         }
+    }
+
+    private companion object {
+        const val TAG = "FinishBookViewModel"
     }
 }

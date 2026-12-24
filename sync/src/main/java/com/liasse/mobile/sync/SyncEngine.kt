@@ -58,7 +58,11 @@ class SyncEngine @Inject constructor(
             puller.pageSize = value
         }
 
-    suspend fun sync(): SyncResult = mutex.withLock {
+    suspend fun sync(): SyncResult = withContext(Dispatchers.Default) {
+        mutex.withLock { syncLocked() }
+    }
+
+    private suspend fun syncLocked(): SyncResult {
         val userId = remote.userId
         if (!remote.isAvailable || userId == null) {
             log.info(SyncFlow.Upload, "SKIP not signed in")
@@ -75,7 +79,7 @@ class SyncEngine @Inject constructor(
         if (owner == null) syncDao.putMeta(SyncMetaEntity(SyncMetaKeys.OWNER, userId))
 
         _isSyncing.value = true
-        try {
+        return try {
             log.start(SyncFlow.Upload, "pending=${syncDao.dirtyCount()}")
             val rejected = pusher.push(userId)
             log.end(SyncFlow.Upload, "rejected=$rejected")

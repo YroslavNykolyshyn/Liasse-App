@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.AddBookToRead
 import com.liasse.mobile.core.navigation.EditBookToRead
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.core.utils.launchCatching
 import com.liasse.mobile.home.R
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.BookGenre
@@ -16,6 +17,7 @@ import com.liasse.mobile.model.RecommendedBook
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.repository.recommendation.IRecommendationRepository
 import com.liasse.mobile.model.toBookData
+import com.liasse.mobile.sharedapp.logger.ILogger
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import com.liasse.mobile.core.R as CoreR
 
 @HiltViewModel
 class BookToReadListViewModel @Inject constructor(
@@ -35,6 +38,7 @@ class BookToReadListViewModel @Inject constructor(
     private val bookRepository: IBookRepository,
     private val recommendationRepository: IRecommendationRepository,
     private val networkMonitor: INetworkMonitor,
+    private val logger: ILogger,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(BookToReadListUiState())
     val uiState: StateFlow<BookToReadListUiState> = _uiState.asStateFlow()
@@ -58,6 +62,8 @@ class BookToReadListViewModel @Inject constructor(
 
     fun onAction(action: BookToReadListUIAction) {
         when (action) {
+            BookToReadListUIAction.OnErrorShown -> _uiState.update { it.copy(error = null) }
+
             BookToReadListUIAction.OnBackClicked -> {
                 navigation.goBack()
             }
@@ -126,7 +132,12 @@ class BookToReadListViewModel @Inject constructor(
     }
 
     private fun deleteBook(book: BookData) {
-        viewModelScope.launch {
+        viewModelScope.launchCatching(
+            onError = { e ->
+                logger.e(TAG, "Failed to delete book ${book.id}", e)
+                _uiState.update { it.copy(error = CoreR.string.error_delete_book) }
+            },
+        ) {
             bookRepository.deleteBook(book = book)
         }
     }
@@ -236,6 +247,7 @@ class BookToReadListViewModel @Inject constructor(
     }
 
     companion object {
+        private const val TAG = "BookToReadListViewModel"
         private const val MAX_GENRES = 3
     }
 }

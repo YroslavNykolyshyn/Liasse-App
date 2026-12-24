@@ -20,4 +20,6 @@ sealed interface LibraryUIAction {
     data class OnDeleteBook(
         val id: String,
     ) : LibraryUIAction
+
+    data object OnErrorShown : LibraryUIAction
 }

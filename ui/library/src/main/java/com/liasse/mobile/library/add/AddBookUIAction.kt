@@ -70,4 +70,6 @@ sealed interface AddBookUIAction {
     data class OnDeleteCustomGenre(
         val value: String,
     ) : AddBookUIAction
+
+    data object OnErrorShown : AddBookUIAction
 }

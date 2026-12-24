@@ -1,6 +1,7 @@
 package com.liasse.mobile.home
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.AddBookInProgress
@@ -10,10 +11,12 @@ import com.liasse.mobile.core.navigation.EditBookToRead
 import com.liasse.mobile.core.navigation.FinishBook
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.navigation.ViewAllToReadBooks
+import com.liasse.mobile.core.utils.launchCatching
 import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.repository.session.IReadingSessionRepository
+import com.liasse.mobile.sharedapp.logger.ILogger
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,12 +25,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
+import com.liasse.mobile.core.R as CoreR
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val bookRepository: IBookRepository,
     private val sessionRepository: IReadingSessionRepository,
     private val navigation: INavigation,
+    private val logger: ILogger,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUIState())
     val uiState: StateFlow<HomeUIState> = _uiState.asStateFlow()
@@ -40,6 +45,8 @@ class HomeViewModel @Inject constructor(
 
     fun onAction(action: HomeUIAction) {
         when (action) {
+            HomeUIAction.OnErrorShown -> _uiState.update { it.copy(error = null) }
+
             HomeUIAction.OnAddBookInProgress -> {
                 navigation.goTo(AddBookInProgress)
             }
@@ -82,9 +89,7 @@ class HomeViewModel @Inject constructor(
                 moveToShelfFromInProgress(action.book)
             }
 
-            HomeUIAction.OnEndSession -> viewModelScope.launch {
-                sessionRepository.finish()
-            }
+            HomeUIAction.OnEndSession -> endSession()
 
             is HomeUIAction.OnStartSession -> startReadingSession(action.id)
         }
@@ -129,22 +134,41 @@ class HomeViewModel @Inject constructor(
     private fun updateReadingProgress(currentPage: Long) {
         val book = _uiState.value.bookInProgress ?: return
 
-        viewModelScope.launch {
-            bookRepository.updateBook(
-                book.copy(currentPage = currentPage),
-            )
+        launchOrShowError("Failed to save the progress of book ${book.id}", CoreR.string.error_save_changes) {
+            bookRepository.updateCurrentPage(book.id, currentPage)
         }
     }
 
     private fun deleteBook(book: BookData) {
-        viewModelScope.launch {
+        launchOrShowError("Failed to delete book ${book.id}", CoreR.string.error_delete_book) {
             bookRepository.deleteBook(book = book)
         }
     }
 
     private fun moveToShelfFromInProgress(book: BookData) {
-        viewModelScope.launch {
+        launchOrShowError("Failed to move book ${book.id} to the shelf", CoreR.string.error_save_changes) {
             bookRepository.moveToShelf(book.id)
+        }
+    }
+
+    private fun endSession() {
+        launchOrShowError("Failed to end the reading session", CoreR.string.error_save_changes) {
+            sessionRepository.finish()
+        }
+    }
+
+    private fun launchOrShowError(
+        message: String,
+        @StringRes error: Int,
+        block: suspend () -> Unit,
+    ) {
+        viewModelScope.launchCatching(
+            onError = { e ->
+                logger.e(TAG, message, e)
+                _uiState.update { it.copy(error = error) }
+            },
+        ) {
+            block()
         }
     }
 
@@ -194,5 +218,9 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.copy(activeSession = session) }
             }
         }
+    }
+
+    private companion object {
+        const val TAG = "HomeViewModel"
     }
 }

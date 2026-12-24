@@ -27,7 +27,10 @@ interface IBookRepository {
 
     suspend fun deleteBookById(bookId: String)
 
-    suspend fun updateBook(book: BookData)
+    suspend fun updateCurrentPage(
+        bookId: String,
+        page: Long,
+    )
 
     suspend fun finishBook(book: BookData)
 

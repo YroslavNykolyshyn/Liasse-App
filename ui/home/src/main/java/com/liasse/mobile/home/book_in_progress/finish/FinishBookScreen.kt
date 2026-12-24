@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.liasse.mobile.core.R
@@ -13,6 +16,7 @@ import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.BookContentLayout
+import com.liasse.mobile.core.widgets.ErrorSnackbarEffect
 import com.liasse.mobile.model.BookGenre
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -23,8 +27,16 @@ fun FinishBookScreen(
     onAction: (FinishBookUIAction) -> Unit,
 ) {
     val isKeyBoardVisible = WindowInsets.isImeVisible
+    val snackbarHostState = remember { SnackbarHostState() }
+    ErrorSnackbarEffect(
+        error = state.error,
+        snackbarHostState = snackbarHostState,
+        onShown = { onAction(FinishBookUIAction.OnErrorShown) },
+    )
+
     Scaffold(
         modifier = Modifier.imePadding(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.finish_book_in_progress),
