@@ -31,6 +31,28 @@ Never create `claude/...` or `chore/...` branches. Commit and push your work to 
 Always branch from the latest `develop`, not from another feature branch, unless the
 work truly depends on it.
 
+## Wait for earlier pull requests
+
+Merge pull requests in number order. Before creating a branch, check for open pull requests
+with a lower number:
+
+    gh api 'repos/YroslavNykolyshyn/Liasse-App/pulls?state=open&base=develop' --jq '.[] | "\(.number) \(.title)"'
+
+If there is one, wait until it is merged into `develop`, then fetch and create the new branch
+from the updated `develop`. A branch created earlier still has the old code, so it can bring
+back what the earlier pull request already fixed or removed.
+
+If an earlier pull request is merged while your branch is open, rebase your branch onto the
+new `develop` before merging it:
+
+    git fetch origin
+    git rebase origin/develop
+    git push --force-with-lease
+
+**For Claude:** if an earlier pull request is still open, don't create the branch. Name the open
+pull request, ask the user to merge it, and start only after it is merged or the user says not
+to wait. Before opening or updating a pull request, fetch `develop` again and rebase if it moved.
+
 ## Commits and pull request
 
 - One pull request per step of work, on its own branch from `develop`.
