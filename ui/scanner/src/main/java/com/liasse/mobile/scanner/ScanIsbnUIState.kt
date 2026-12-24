@@ -78,6 +78,7 @@ data class BookSelection(
     val validationErrors: Set<BookValidationError> = emptySet(),
     val isSaving: Boolean = false,
     val hasSaveError: Boolean = false,
+    val hasBookInProgressError: Boolean = false,
 )
 
 data class IsbnBookUiModel(

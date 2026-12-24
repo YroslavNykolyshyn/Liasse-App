@@ -15,6 +15,7 @@ import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.model.image.CoverTooLargeException
 import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.model.repository.hasBookInProgress
 import com.liasse.mobile.sharedapp.logger.ILogger
 import com.liasse.mobile.sharedapp.network.INetworkMonitor
 import dagger.assisted.Assisted
@@ -198,6 +199,10 @@ class BookInProgressViewModel @AssistedInject constructor(
         viewModelScope.launch {
             update { copy(isSaving = true) }
             try {
+                if (originalBook == null && bookRepository.hasBookInProgress()) {
+                    update { copy(error = CoreR.string.error_book_in_progress_exists) }
+                    return@launch
+                }
                 bookRepository.saveBook(
                     book = book,
                     selectedCoverUri = item.selectedCoverUri?.let(Uri::parse),
