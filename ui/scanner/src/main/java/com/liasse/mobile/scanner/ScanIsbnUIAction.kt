@@ -1,7 +1,5 @@
 package com.liasse.mobile.scanner
 
-import com.liasse.mobile.model.ReadingStatus
-
 sealed interface ScanIsbnUIAction {
     data object OnBackClicked : ScanIsbnUIAction
 
@@ -30,10 +28,6 @@ sealed interface ScanIsbnUIAction {
 
     data class OnBookSelected(
         val bookId: String,
-    ) : ScanIsbnUIAction
-
-    data class OnTargetStatusChanged(
-        val status: ReadingStatus,
     ) : ScanIsbnUIAction
 
     data class OnTotalPagesChanged(

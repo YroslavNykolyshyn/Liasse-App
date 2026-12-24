@@ -46,7 +46,6 @@
 
     <!-- Confirm -->
     <string name="scan_isbn_confirm_title">Add this book?</string>
-    <string name="scan_isbn_confirm_shelf">Add to</string>
     <string name="scan_isbn_confirm_add">Add book</string>
     <string name="scan_isbn_total_pages_label">Total pages</string>
     <string name="scan_isbn_total_pages_placeholder">Enter page count</string>

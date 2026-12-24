@@ -145,15 +145,14 @@ class ScanIsbnViewModelTest {
     }
 
     @Test
-    fun `confirmed book is saved with the chosen shelf through the book repository`() = runTest {
+    fun `confirmed book is saved with the entry status through the book repository`() = runTest {
         coEvery { isbnBookRepository.findByIsbn(any()) } returns Result.success(listOf(isbnBook()))
         val saved = slot<BookData>()
         coEvery { bookRepository.addRecommendedBook(capture(saved), any()) } returns Unit
-        val viewModel = grantedViewModel()
+        val viewModel = grantedViewModel(ReadingStatus.READING)
         viewModel.onAction(ScanIsbnUIAction.OnBarcodeDetected(VALID_ISBN))
 
         viewModel.onAction(ScanIsbnUIAction.OnBookSelected("book"))
-        viewModel.onAction(ScanIsbnUIAction.OnTargetStatusChanged(ReadingStatus.READING))
         viewModel.onAction(ScanIsbnUIAction.OnConfirmAddClicked)
 
         assertEquals(ScanPhase.Success("Title", ReadingStatus.READING), viewModel.uiState.value.phase)
@@ -252,7 +251,7 @@ class ScanIsbnViewModelTest {
     private fun viewModel(status: ReadingStatus = ReadingStatus.TO_READ) =
         ScanIsbnViewModel(status, isbnBookRepository, bookRepository, navigation, time, logger)
 
-    private fun grantedViewModel() = viewModel().apply {
+    private fun grantedViewModel(status: ReadingStatus = ReadingStatus.TO_READ) = viewModel(status).apply {
         onAction(ScanIsbnUIAction.OnCameraPermissionResult(isGranted = true, canAskAgain = true))
     }
 
