@@ -41,7 +41,7 @@ class ScanIsbnViewModel @AssistedInject constructor(
     private val time: ITimeSource,
     private val logger: ILogger,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(ScanIsbnUIState(targetStatus = entryStatus))
+    private val _uiState = MutableStateFlow(ScanIsbnUIState())
     val uiState: StateFlow<ScanIsbnUIState> = _uiState.asStateFlow()
 
     private var currentIsbn: Isbn? = null
@@ -91,11 +91,6 @@ class ScanIsbnViewModel @AssistedInject constructor(
             ScanIsbnUIAction.OnManualEntryDismissed -> update { copy(manualEntry = null) }
 
             is ScanIsbnUIAction.OnBookSelected -> selectBook(action.bookId)
-
-            is ScanIsbnUIAction.OnTargetStatusChanged -> {
-                update { copy(targetStatus = action.status) }
-                updateSelection { copy(status = action.status, hasSaveError = false) }
-            }
 
             is ScanIsbnUIAction.OnTotalPagesChanged -> {
                 val value = action.value.filter(Char::isDigit).take(MAX_PAGE_DIGITS)
@@ -184,7 +179,7 @@ class ScanIsbnViewModel @AssistedInject constructor(
             copy(
                 selection = BookSelection(
                     bookId = bookId,
-                    status = _uiState.value.targetStatus,
+                    status = entryStatus,
                     totalPages = book.pageCount?.toString().orEmpty(),
                     isPageCountMissing = book.pageCount == null,
                 ),

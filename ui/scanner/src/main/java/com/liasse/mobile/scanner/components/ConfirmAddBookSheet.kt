@@ -16,6 +16,8 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -25,29 +27,26 @@ import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.getErrorMessage
 import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.AppNumberInput
-import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.scanner.BookSelection
 import com.liasse.mobile.scanner.IsbnBookUiModel
 import com.liasse.mobile.scanner.R
 import com.liasse.mobile.core.R as CoreR
 
-private val SHELVES = listOf(ReadingStatus.READING, ReadingStatus.TO_READ, ReadingStatus.ALREADY_READ)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ConfirmAddBookSheet(
     book: IsbnBookUiModel,
     selection: BookSelection,
-    onStatusChanged: (ReadingStatus) -> Unit,
     onTotalPagesChanged: (String) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val isSaving by rememberUpdatedState(selection.isSaving)
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        confirmValueChange = { !selection.isSaving },
+        confirmValueChange = { !isSaving },
     )
 
     ModalBottomSheet(
@@ -73,23 +72,6 @@ internal fun ConfirmAddBookSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium)) {
                 IsbnBookCover(book = book)
                 BookDetails(book = book, modifier = Modifier.weight(1f))
-            }
-
-            Text(
-                text = stringResource(R.string.scan_isbn_confirm_shelf),
-                style = MaterialTheme.typography.titleSmall,
-                color = AppTheme.colors.textPrimary,
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall)) {
-                SHELVES.forEach { status ->
-                    AppActionButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(status.shelfLabelRes()),
-                        style = if (selection.status == status) ButtonStyle.Primary else ButtonStyle.White,
-                        onClick = { if (!selection.isSaving) onStatusChanged(status) },
-                    )
-                }
             }
 
             if (selection.isPageCountMissing) {

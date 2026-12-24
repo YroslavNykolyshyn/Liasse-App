@@ -4,7 +4,6 @@ import com.liasse.mobile.core.utils.BookValidationError
 import com.liasse.mobile.model.ReadingStatus
 
 data class ScanIsbnUIState(
-    val targetStatus: ReadingStatus,
     val cameraPermission: CameraPermission = CameraPermission.UNKNOWN,
     val isCameraUnavailable: Boolean = false,
     val phase: ScanPhase = ScanPhase.Scanning,
