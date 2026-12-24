@@ -64,7 +64,10 @@ sealed interface ScanPhase {
     data class Success(
         val title: String,
         val status: ReadingStatus,
-    ) : ScanPhase
+    ) : ScanPhase {
+        val canAddAnother: Boolean
+            get() = status != ReadingStatus.READING
+    }
 }
 
 data class BookSelection(
@@ -75,6 +78,7 @@ data class BookSelection(
     val validationErrors: Set<BookValidationError> = emptySet(),
     val isSaving: Boolean = false,
     val hasSaveError: Boolean = false,
+    val hasBookInProgressError: Boolean = false,
 )
 
 data class IsbnBookUiModel(

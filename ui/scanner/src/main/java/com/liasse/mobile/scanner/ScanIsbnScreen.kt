@@ -317,15 +317,17 @@ private fun SuccessContent(
             stringResource(phase.status.shelfLabelRes()),
         ),
     ) {
-        AppActionButton(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(R.string.scan_isbn_scan_again),
-            onClick = { onAction(ScanIsbnUIAction.OnScanAgainClicked) },
-        )
+        if (phase.canAddAnother) {
+            AppActionButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.scan_isbn_scan_again),
+                onClick = { onAction(ScanIsbnUIAction.OnScanAgainClicked) },
+            )
+        }
         AppActionButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(R.string.scan_isbn_done),
-            style = ButtonStyle.White,
+            style = if (phase.canAddAnother) ButtonStyle.White else ButtonStyle.Primary,
             onClick = { onAction(ScanIsbnUIAction.OnDoneClicked) },
         )
     }
