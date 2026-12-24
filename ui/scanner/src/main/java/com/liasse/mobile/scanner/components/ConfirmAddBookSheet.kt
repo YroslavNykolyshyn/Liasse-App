@@ -30,6 +30,7 @@ import com.liasse.mobile.model.ReadingStatus
 import com.liasse.mobile.scanner.BookSelection
 import com.liasse.mobile.scanner.IsbnBookUiModel
 import com.liasse.mobile.scanner.R
+import com.liasse.mobile.core.R as CoreR
 
 private val SHELVES = listOf(ReadingStatus.READING, ReadingStatus.TO_READ, ReadingStatus.ALREADY_READ)
 
@@ -113,6 +114,14 @@ internal fun ConfirmAddBookSheet(
             if (selection.hasSaveError) {
                 Text(
                     text = stringResource(R.string.scan_isbn_save_error),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.colors.errorColor,
+                )
+            }
+
+            if (selection.hasBookInProgressError) {
+                Text(
+                    text = stringResource(CoreR.string.error_book_in_progress_exists),
                     style = MaterialTheme.typography.bodyMedium,
                     color = AppTheme.colors.errorColor,
                 )

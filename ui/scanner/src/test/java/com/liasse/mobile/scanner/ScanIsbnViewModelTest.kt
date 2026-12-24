@@ -19,6 +19,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -238,6 +239,27 @@ class ScanIsbnViewModelTest {
         viewModel.onAction(ScanIsbnUIAction.OnScanAgainClicked)
 
         assertEquals(ScanPhase.Success("Title", ReadingStatus.READING), viewModel.uiState.value.phase)
+    }
+
+    @Test
+    fun `scanned book is not saved while another one is in progress`() = runTest {
+        coEvery { bookRepository.observeBooksCount(ReadingStatus.READING) } returns flowOf(1)
+
+        val viewModel = savedBookViewModel(ReadingStatus.READING)
+
+        val selection = selection(viewModel)
+        assertTrue(selection.hasBookInProgressError)
+        assertFalse(selection.isSaving)
+        coVerify(exactly = 0) { bookRepository.addRecommendedBook(any(), any()) }
+    }
+
+    @Test
+    fun `book to read is saved while another one is in progress`() = runTest {
+        coEvery { bookRepository.observeBooksCount(ReadingStatus.READING) } returns flowOf(1)
+
+        val viewModel = savedBookViewModel(ReadingStatus.TO_READ)
+
+        assertEquals(ScanPhase.Success("Title", ReadingStatus.TO_READ), viewModel.uiState.value.phase)
     }
 
     @Test

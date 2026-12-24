@@ -15,6 +15,7 @@ import com.liasse.mobile.model.isbn.IsbnValidation
 import com.liasse.mobile.model.isbn.IsbnValidator
 import com.liasse.mobile.model.isbn.toBookData
 import com.liasse.mobile.model.repository.IBookRepository
+import com.liasse.mobile.model.repository.hasBookInProgress
 import com.liasse.mobile.model.repository.isbn.IIsbnBookRepository
 import com.liasse.mobile.model.time.ITimeSource
 import com.liasse.mobile.sharedapp.logger.ILogger
@@ -204,10 +205,14 @@ class ScanIsbnViewModel @AssistedInject constructor(
             return
         }
 
-        updateSelection { copy(isSaving = true, hasSaveError = false) }
+        updateSelection { copy(isSaving = true, hasSaveError = false, hasBookInProgressError = false) }
 
         viewModelScope.launch {
             try {
+                if (selection.status == ReadingStatus.READING && bookRepository.hasBookInProgress()) {
+                    updateSelection { copy(isSaving = false, hasBookInProgressError = true) }
+                    return@launch
+                }
                 logger.i(TAG, "START saving scanned book")
                 bookRepository.addRecommendedBook(
                     book = book.toBookData(

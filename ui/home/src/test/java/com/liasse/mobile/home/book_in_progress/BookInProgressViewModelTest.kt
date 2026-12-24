@@ -20,6 +20,7 @@ import io.mockk.unmockkStatic
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -30,6 +31,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.liasse.mobile.core.R as CoreR
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BookInProgressViewModelTest {
@@ -198,6 +200,32 @@ class BookInProgressViewModelTest {
         assertTrue(saved.captured.id != BOOK_ID)
         assertEquals(ReadingStatus.READING, saved.captured.status)
         coVerify(exactly = 0) { bookRepository.getBookById(any()) }
+    }
+
+    @Test
+    fun `new book is not saved while another one is in progress`() = runTest {
+        coEvery { bookRepository.observeBooksCount(ReadingStatus.READING) } returns flowOf(1)
+        val viewModel = viewModel(null)
+
+        viewModel.onAction(BookInProgressUIAction.OnTitleChanged("Dune"))
+        viewModel.onAction(BookInProgressUIAction.OnAuthorChanged("Frank Herbert"))
+        viewModel.onAction(BookInProgressUIAction.OnPageChanged("600"))
+        viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
+
+        assertEquals(CoreR.string.error_book_in_progress_exists, viewModel.uiState.value.error)
+        assertFalse(viewModel.uiState.value.isSaving)
+        coVerify(exactly = 0) { bookRepository.saveBook(any(), any()) }
+        verify(exactly = 0) { navigation.goBack() }
+    }
+
+    @Test
+    fun `editing the book in progress is still saved`() = runTest {
+        coEvery { bookRepository.observeBooksCount(ReadingStatus.READING) } returns flowOf(1)
+        val viewModel = viewModel(BOOK_ID)
+
+        viewModel.onAction(BookInProgressUIAction.OnSaveClicked)
+
+        coVerify { bookRepository.saveBook(any(), any()) }
     }
 
     @Test
