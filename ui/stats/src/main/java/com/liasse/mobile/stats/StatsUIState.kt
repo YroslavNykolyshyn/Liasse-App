@@ -20,7 +20,12 @@ data class StatsUIState(
     val yearlyGoal: GoalUi? = null,
     val achievements: AchievementsUi = AchievementsUi(),
     val goalEditor: GoalEditorUi? = null,
-)
+    val monthCard: MonthCardUi? = null,
+    @StringRes val monthCardError: Int? = null,
+) {
+    val canShareMonth: Boolean
+        get() = (overview?.readingDays ?: 0) > 0 || (monthlyGoal?.current ?: 0) > 0
+}
 
 @Immutable
 data class StatsOverviewUi(

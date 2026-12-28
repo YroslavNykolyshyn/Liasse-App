@@ -37,4 +37,5 @@ data class FinishedBook(
     val id: String,
     val title: String,
     val finishedDate: Long,
+    val totalPages: Long? = null,
 )

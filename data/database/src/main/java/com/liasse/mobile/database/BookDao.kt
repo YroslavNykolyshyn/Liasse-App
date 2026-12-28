@@ -28,7 +28,7 @@ interface BookDao {
 
     @Query(
         """
-        SELECT id, title, finishedDate FROM book
+        SELECT id, title, finishedDate, totalPages FROM book
         WHERE status = :status AND deletedAt IS NULL
           AND finishedDate >= :from AND finishedDate < :to
         ORDER BY finishedDate

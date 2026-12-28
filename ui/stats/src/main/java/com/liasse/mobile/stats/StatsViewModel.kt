@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -52,6 +53,7 @@ class StatsViewModel @Inject constructor(
     )
     private val firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
     private var observeJob: Job? = null
+    private var monthCardJob: Job? = null
 
     init {
         observeStats()
@@ -78,6 +80,24 @@ class StatsViewModel @Inject constructor(
             StatsUIAction.OnDismissGoalEditor -> _uiState.update { it.copy(goalEditor = null) }
 
             StatsUIAction.OnRetry -> observeStats()
+
+            StatsUIAction.OnOpenMonthCard -> openMonthCard()
+
+            StatsUIAction.OnToggleMonthCardTitles -> _uiState.update { state ->
+                state.copy(
+                    monthCard = state.monthCard?.let { it.copy(areTitlesHidden = !it.areTitlesHidden) },
+                    monthCardError = null,
+                )
+            }
+
+            is StatsUIAction.OnMonthCardShareFailed -> {
+                logger.e(TAG, "Failed to share the month card", action.error)
+                _uiState.update { it.copy(monthCardError = R.string.stats_card_share_error) }
+            }
+
+            StatsUIAction.OnDismissMonthCard -> _uiState.update {
+                it.copy(monthCard = null, monthCardError = null)
+            }
         }
     }
 
@@ -196,6 +216,25 @@ class StatsViewModel @Inject constructor(
             } catch (e: Exception) {
                 logger.w(TAG, "Failed to save ${editor.periodType.value} goal", e)
                 updateEditor { copy(isSaving = false, isError = true) }
+            }
+        }
+    }
+
+    private fun openMonthCard() {
+        if (monthCardJob?.isActive == true) return
+        val month = selection.value.month
+        _uiState.update { it.copy(monthCardError = null) }
+        monthCardJob = viewModelScope.launch {
+            try {
+                val stats = statsRepository.observeMonth(month).first()
+                val finished = statsRepository.observeFinishedBooks(GoalPeriod.Month(month)).first()
+                val card = MonthCardMapper.map(stats, finished, time.today(), firstDayOfWeek)
+                _uiState.update { it.copy(monthCard = card) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.e(TAG, "Failed to load the month card for $month", e)
+                _uiState.update { it.copy(monthCardError = R.string.stats_card_load_error) }
             }
         }
     }
