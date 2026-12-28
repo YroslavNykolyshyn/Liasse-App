@@ -31,11 +31,17 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import com.liasse.mobile.model.repository.auth.AuthState
 import com.liasse.mobile.preferences.auth.clearGoogleCredentialState
 import com.liasse.mobile.preferences.auth.requestGoogleIdToken
+import com.liasse.mobile.preferences.goodreads.GoodreadsImportDialog
+import com.liasse.mobile.preferences.goodreads.GoodreadsImportUIAction
+import com.liasse.mobile.preferences.goodreads.GoodreadsImportViewModel
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
 @Composable
-fun PreferencesRouter(viewModel: SettingsViewModel = hiltViewModel()) {
+fun PreferencesRouter(
+    viewModel: SettingsViewModel = hiltViewModel(),
+    goodreadsImportViewModel: GoodreadsImportViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val openEmail = rememberOpenEmail()
@@ -76,6 +82,11 @@ fun PreferencesRouter(viewModel: SettingsViewModel = hiltViewModel()) {
         uri?.let { viewModel.onAction(PreferencesUIAction.OnProfilePhotoPicked(it)) }
     }
 
+    val goodreadsImportState by goodreadsImportViewModel.uiState.collectAsStateWithLifecycle()
+    val goodreadsFilePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { goodreadsImportViewModel.onAction(GoodreadsImportUIAction.OnFilePicked(it)) }
+    }
+
     var wasSignedIn by remember { mutableStateOf(false) }
     LaunchedEffect(state.account.auth) {
         val auth = state.account.auth
@@ -112,6 +123,9 @@ fun PreferencesRouter(viewModel: SettingsViewModel = hiltViewModel()) {
                     }
                 }
 
+                PreferencesUIAction.OnGoodreadsImportClick ->
+                    goodreadsImportViewModel.onAction(GoodreadsImportUIAction.OnOpen)
+
                 PreferencesUIAction.OnGoogleSignInClick -> signInWithGoogle()
 
                 PreferencesUIAction.OnFailedTaskRetry -> {
@@ -127,6 +141,11 @@ fun PreferencesRouter(viewModel: SettingsViewModel = hiltViewModel()) {
                 else -> viewModel.onAction(action)
             }
         },
+    )
+    GoodreadsImportDialog(
+        uiState = goodreadsImportState,
+        onChooseFile = { goodreadsFilePicker.launch(CSV_MIME_TYPES) },
+        onDismiss = { goodreadsImportViewModel.onAction(GoodreadsImportUIAction.OnDismiss) },
     )
 }
 
@@ -173,6 +192,8 @@ private fun rememberOpenUri(): (String) -> Unit {
 }
 
 private const val TAG = "PreferencesRouter"
+private val CSV_MIME_TYPES =
+    arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")
 private const val SUPPORT_EMAIL = "yaroslav.nyko@email.com"
 private const val PRIVACY_POLICY_URI = "https://yroslavnykolyshyn.github.io/liasse-legal/privacy/"
 private const val ABOUT_URI = "https://yroslavnykolyshyn.github.io/liasse-legal/terms/"

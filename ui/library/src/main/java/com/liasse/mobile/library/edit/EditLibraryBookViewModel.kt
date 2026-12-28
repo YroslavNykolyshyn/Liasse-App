@@ -70,7 +70,7 @@ class EditLibraryBookViewModel @AssistedInject constructor(
                                 rating = book.rating ?: 0f,
                                 startedDate = book.startedDate,
                                 finishedDate = book.finishedDate,
-                                totalPages = book.totalPages.toString(),
+                                totalPages = book.totalPages?.toString().orEmpty(),
                                 summary = book.summary ?: "",
                                 note = book.note ?: "",
                                 bookCover = book.coverPath,

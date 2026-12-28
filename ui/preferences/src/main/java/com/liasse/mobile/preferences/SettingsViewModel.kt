@@ -138,6 +138,7 @@ class SettingsViewModel @Inject constructor(
             PreferencesUIAction.OnPrivacyPolicyClick,
             PreferencesUIAction.OnAboutClick,
             PreferencesUIAction.OnContactClick,
+            PreferencesUIAction.OnGoodreadsImportClick,
             -> Unit
         }
     }

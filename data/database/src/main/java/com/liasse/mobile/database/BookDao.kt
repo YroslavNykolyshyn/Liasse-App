@@ -125,6 +125,17 @@ interface BookDao {
         saveBook(book.copy(genreId = genreId).keepingProgressOf(existing, keepCover), now)
     }
 
+    @Transaction
+    suspend fun importBooks(
+        books: List<BookEntity>,
+        now: Long,
+    ) {
+        books.forEach { book ->
+            val genreId = book.genreId?.let { getGenreById(it) }?.takeIf { it.deletedAt == null }?.id
+            saveBook(book.copy(genreId = genreId), now)
+        }
+    }
+
     private fun BookEntity.keepingProgressOf(
         existing: BookEntity?,
         keepCover: Boolean,
