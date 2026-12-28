@@ -17,12 +17,15 @@ data class AppMetrics(
     val paddingExtraSmall: Dp = 12.dp,
     val paddingRegular: Dp = 14.dp,
     val paddingMedium: Dp = 16.dp,
+    val paddingModerate: Dp = 18.dp,
     val paddingExtraMedium: Dp = 20.dp,
     val paddingWide: Dp = 22.dp,
     val paddingBig: Dp = 24.dp,
+    val paddingExtraBig: Dp = 28.dp,
     val paddingLarge: Dp = 32.dp,
     val paddingExtraWide: Dp = 36.dp,
     val paddingExtraLarge: Dp = 40.dp,
+    val paddingHuge: Dp = 48.dp,
     // Icons
     val iconSizeMini: Dp = 16.dp,
     val iconSizeSmall: Dp = 20.dp,
@@ -34,6 +37,7 @@ data class AppMetrics(
     val iconSizeHuge: Dp = 72.dp,
     val iconSizeExtraLarge: Dp = 128.dp,
     // Shapes
+    val cornerRadiusMini: Dp = 3.dp,
     val cornerRadiusTiny: Dp = 4.dp,
     val cornerRadiusCover: Dp = 6.dp,
     val cornerRadiusExtraSmall: Dp = 12.dp,
@@ -70,6 +74,12 @@ data class AppMetrics(
     val avatarEditButtonSize: Dp = 32.dp,
     val gameIllustrationHeight: Dp = 120.dp,
     val gameCardMaxWidth: Dp = 360.dp,
+    // Month card
+    val monthCardTopPadding: Dp = 124.dp,
+    val monthCardShelfHeight: Dp = 344.dp,
+    val monthCardDayHeight: Dp = 54.dp,
+    val monthCardPreviewMaxHeight: Dp = 440.dp,
+    val monthCardRibbonSize: DpSize = DpSize(width = 14.dp, height = 21.dp),
     // Book covers
     val coverAuthorMinWidth: Dp = 72.dp,
     val coverSizeTiny: DpSize = DpSize(width = 56.dp, height = 84.dp),

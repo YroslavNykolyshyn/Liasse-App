@@ -68,7 +68,11 @@ private fun ShelfCard(
     Column(
         modifier = modifier
             .background(ShelfBackground)
-            .padding(start = CardSidePadding, top = CardTopPadding, end = CardSidePadding),
+            .padding(
+                start = AppTheme.dimensions.paddingHuge,
+                top = AppTheme.dimensions.monthCardTopPadding,
+                end = AppTheme.dimensions.paddingHuge,
+            ),
     ) {
         Text(text = monthLabel, color = ShelfTextSecondary, fontSize = 20.sp, lineHeight = 26.sp)
         Spacer(Modifier.height(AppTheme.dimensions.paddingCompact))
@@ -79,11 +83,11 @@ private fun ShelfCard(
             fontSize = 60.sp,
             lineHeight = 62.sp,
         )
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(AppTheme.dimensions.paddingExtraBig))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(ShelfHeight),
+                .height(AppTheme.dimensions.monthCardShelfHeight),
             horizontalArrangement = Arrangement.spacedBy(
                 MonthCardMapper.SPINE_GAP.dp,
                 Alignment.CenterHorizontally,
@@ -98,7 +102,7 @@ private fun ShelfCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(AppTheme.dimensions.paddingRegular)
-                .background(ShelfPlank, RoundedCornerShape(3.dp)),
+                .background(ShelfPlank, RoundedCornerShape(AppTheme.dimensions.cornerRadiusMini)),
         )
         Spacer(Modifier.height(AppTheme.dimensions.paddingLarge))
         Row(verticalAlignment = Alignment.Bottom) {
@@ -157,7 +161,7 @@ private fun BookSpine(
                 colors.cloth,
                 RoundedCornerShape(topStart = dimensions.paddingMini, topEnd = dimensions.paddingMini),
             )
-            .padding(vertical = 18.dp),
+            .padding(vertical = dimensions.paddingModerate),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SpineRule(spine = spine, color = colors.ink)
@@ -217,7 +221,11 @@ private fun CalendarCard(
     Column(
         modifier = modifier
             .background(colors.background)
-            .padding(start = CardSidePadding, top = CardTopPadding, end = CardSidePadding),
+            .padding(
+                start = AppTheme.dimensions.paddingHuge,
+                top = AppTheme.dimensions.monthCardTopPadding,
+                end = AppTheme.dimensions.paddingHuge,
+            ),
     ) {
         Text(
             text = stringResource(R.string.stats_card_eyebrow),
@@ -233,7 +241,7 @@ private fun CalendarCard(
             lineHeight = 96.sp,
             maxLines = 1,
         )
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(AppTheme.dimensions.paddingExtraBig))
         Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall)) {
             card.weekDays.forEach { day ->
                 Text(
@@ -286,7 +294,7 @@ private fun CalendarDay(
     val colors = AppTheme.colors
     Box(
         modifier = modifier
-            .height(54.dp)
+            .height(AppTheme.dimensions.monthCardDayHeight)
             .clip(CircleShape)
             .background(if (day.hasReading) colors.primary else colors.surfaceVariant),
         contentAlignment = Alignment.Center,
@@ -328,7 +336,7 @@ private fun BrandMark(textColor: Color) {
         horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(modifier = Modifier.size(width = 14.dp, height = 21.dp)) {
+        Canvas(modifier = Modifier.size(AppTheme.dimensions.monthCardRibbonSize)) {
             val ribbon = Path().apply {
                 lineTo(size.width, 0f)
                 lineTo(size.width, size.height)
@@ -374,10 +382,6 @@ private const val SECONDARY_ALPHA = 0.75f
 private const val SPINE_TEXT_SHARE = 0.4f
 private const val SPINE_RULE_SHARE = 0.7f
 private const val RIBBON_NOTCH = 0.72f
-
-private val CardSidePadding = 48.dp
-private val CardTopPadding = 124.dp
-private val ShelfHeight = 344.dp
 
 private val ShelfBackground = Color(0xFF2E1F15)
 private val ShelfText = Color(0xFFF8F5EF)

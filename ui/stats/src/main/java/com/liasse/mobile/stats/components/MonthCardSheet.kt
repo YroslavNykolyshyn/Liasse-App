@@ -44,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
 import com.liasse.mobile.core.utils.launchCatching
@@ -58,7 +57,6 @@ import kotlin.math.roundToInt
 private const val EXPORT_DENSITY = 2f
 private const val EXPORT_WIDTH = 1080
 private const val EXPORT_HEIGHT = 1920
-private val PreviewMaxHeight = 440.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -138,7 +136,7 @@ private fun MonthCardPreview(
 ) {
     Box(
         modifier = Modifier
-            .heightIn(max = PreviewMaxHeight)
+            .heightIn(max = AppTheme.dimensions.monthCardPreviewMaxHeight)
             .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium)),
     ) {
         CompositionLocalProvider(LocalDensity provides Density(density = EXPORT_DENSITY, fontScale = 1f)) {
