@@ -90,6 +90,17 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun signOut_turnsAiFeaturesOff() = runTest(dispatcher) {
+        coEvery { sync.syncBeforeSignOut() } returns 0
+        val viewModel = viewModel()
+
+        viewModel.onAction(PreferencesUIAction.OnSignOutConfirmed)
+        runCurrent()
+
+        coVerify { settingsRepository.setAiEnabled(false) }
+    }
+
+    @Test
     fun signIn_takingLongerThan10Seconds_unlocksAndOffersToTryAgain() = runTest(dispatcher) {
         coEvery { auth.signInWithGoogle(any(), any()) } coAnswers { awaitCancellation() }
         val viewModel = viewModel()

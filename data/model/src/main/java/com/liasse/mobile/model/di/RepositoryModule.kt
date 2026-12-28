@@ -7,6 +7,8 @@ import com.liasse.mobile.model.repository.BookRepository
 import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.repository.auth.AuthRepository
 import com.liasse.mobile.model.repository.auth.IAuthRepository
+import com.liasse.mobile.model.repository.cover.CoverBookRepository
+import com.liasse.mobile.model.repository.cover.ICoverBookRepository
 import com.liasse.mobile.model.repository.game.GameRepository
 import com.liasse.mobile.model.repository.game.IGameRepository
 import com.liasse.mobile.model.repository.goodreads.GoodreadsImportRepository
@@ -47,6 +49,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindIsbnBookRepository(implementation: IsbnBookRepository): IIsbnBookRepository
+
+    @Binds
+    abstract fun bindCoverBookRepository(implementation: CoverBookRepository): ICoverBookRepository
 
     @Binds
     abstract fun bindGoodreadsImportRepository(implementation: GoodreadsImportRepository): IGoodreadsImportRepository

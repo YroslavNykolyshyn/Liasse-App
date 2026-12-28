@@ -2,6 +2,10 @@
 <resources>
     <string name="scan_isbn_screen_title">Scan ISBN</string>
 
+    <string name="scan_book_screen_title">Add a book</string>
+    <string name="scan_mode_barcode">Barcode</string>
+    <string name="scan_mode_cover">Cover</string>
+
     <!-- Scanning -->
     <string name="scan_isbn_hint">Point the camera at the barcode on the back cover</string>
     <string name="scan_isbn_not_an_isbn">This barcode is not an ISBN. Try the barcode that starts with 978 or 979.</string>
@@ -59,4 +63,33 @@
     <string name="scan_isbn_success_title">Book added</string>
     <string name="scan_isbn_success_message">\u201c%1$s\u201d was added to %2$s.</string>
     <string name="scan_isbn_done">Done</string>
+
+    <!-- Cover -->
+    <string name="cover_scan_hint">Fit the cover in the frame</string>
+    <string name="cover_scan_take_photo">Take a photo of the cover</string>
+    <string name="cover_scan_take_another">Take another photo</string>
+    <string name="cover_scan_add_manually">Add book manually</string>
+    <string name="cover_scan_use_barcode">Scan the barcode</string>
+    <plurals name="cover_scan_quota">
+        <item quantity="one">%1$d of %2$d cover scan left this month</item>
+        <item quantity="other">%1$d of %2$d cover scans left this month</item>
+    </plurals>
+    <string name="cover_scan_searching">Looking for your book</string>
+    <string name="cover_scan_results_subtitle">Found from your cover photo</string>
+    <string name="cover_scan_camera_permission_message">Allow camera access to take a photo of the cover.</string>
+    <string name="cover_scan_camera_unavailable_message">The camera could not be started. You can still add the book yourself.</string>
+    <string name="cover_scan_sign_in_title">Sign in to scan covers</string>
+    <string name="cover_scan_sign_in_message">Finding a book by its cover needs an account. You can sign in with Google in Preferences.</string>
+    <string name="cover_scan_sign_in">Go to Preferences</string>
+    <string name="cover_scan_consent_title">Find books by their cover?</string>
+    <string name="cover_scan_consent_message">When you take a photo of a cover, Liasse sends it to Google Gemini to read the title and author. Liasse does not keep the photo. Your notes, summaries and email are never sent.\n\nYou can turn this off in Preferences at any time.</string>
+    <string name="cover_scan_consent_turn_on">Turn on</string>
+    <string name="cover_scan_consent_not_now">Not now</string>
+    <string name="cover_scan_unreadable_title">Couldn\'t read the cover</string>
+    <string name="cover_scan_unreadable_message">Try again in better light, with the whole front cover in the frame.</string>
+    <string name="cover_scan_limit_title">No cover scans left this month</string>
+    <string name="cover_scan_limit_message">You get new ones at the start of next month. Scanning barcodes has no limit.</string>
+    <string name="cover_scan_offline_title">You\'re offline</string>
+    <string name="cover_scan_offline_message">Connect to the internet, then try again.</string>
+    <string name="cover_scan_error_message">We couldn\'t look up this cover. Try again in a moment.</string>
 </resources>

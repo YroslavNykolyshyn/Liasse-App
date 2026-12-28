@@ -14,4 +14,6 @@ interface ISettingsRepository {
     suspend fun setProfilePhotoPath(path: String?)
 
     suspend fun setGuideSeen()
+
+    suspend fun setAiEnabled(enabled: Boolean)
 }

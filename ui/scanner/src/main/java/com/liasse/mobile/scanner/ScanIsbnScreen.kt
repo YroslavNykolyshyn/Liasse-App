@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.NoPhotography
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -33,24 +32,33 @@ import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.scanner.camera.CameraPermissionRequester
+import com.liasse.mobile.scanner.components.CameraPermissionContent
 import com.liasse.mobile.scanner.components.ConfirmAddBookSheet
 import com.liasse.mobile.scanner.components.IsbnBookCard
 import com.liasse.mobile.scanner.components.ManualIsbnDialog
 import com.liasse.mobile.scanner.components.ScanMessageContent
+import com.liasse.mobile.scanner.components.ScanModeSwitch
 import com.liasse.mobile.scanner.components.ScannerViewfinder
 import com.liasse.mobile.scanner.components.shelfLabelRes
+import com.liasse.mobile.scanner.cover.CoverScanContent
+import com.liasse.mobile.scanner.cover.CoverScanUIAction
+import com.liasse.mobile.scanner.cover.CoverScanUIState
 
 @Composable
 fun ScanIsbnScreen(
     state: ScanIsbnUIState,
+    coverState: CoverScanUIState,
     permissionRequester: CameraPermissionRequester,
     onAction: (ScanIsbnUIAction) -> Unit,
+    onCoverAction: (CoverScanUIAction) -> Unit,
 ) {
     Scaffold(
         containerColor = colors.background,
         topBar = {
             AppTopBar(
-                title = stringResource(R.string.scan_isbn_screen_title),
+                title = stringResource(
+                    if (coverState.isAvailable) R.string.scan_book_screen_title else R.string.scan_isbn_screen_title,
+                ),
                 onAction = { onAction(ScanIsbnUIAction.OnBackClicked) },
             )
         },
@@ -62,9 +70,25 @@ fun ScanIsbnScreen(
         ) {
             HorizontalDivider(color = colors.border)
 
+            if (state.phase == ScanPhase.Scanning && coverState.isModeSwitchVisible) {
+                ScanModeSwitch(
+                    isCoverSelected = coverState.isCoverSelected,
+                    onBarcodeClick = { onCoverAction(CoverScanUIAction.OnBarcodeSelected) },
+                    onCoverClick = { onCoverAction(CoverScanUIAction.OnCoverSelected) },
+                    modifier = Modifier
+                        .padding(horizontal = AppTheme.dimensions.paddingBig)
+                        .padding(top = AppTheme.dimensions.paddingMedium),
+                )
+            }
+
             Box(modifier = Modifier.weight(1f)) {
                 when (val phase = state.phase) {
-                    ScanPhase.Scanning -> ScanningContent(state, permissionRequester, onAction)
+                    ScanPhase.Scanning -> if (coverState.isCoverVisible) {
+                        CoverScanContent(coverState, state.cameraPermission, permissionRequester, onCoverAction)
+                    } else {
+                        ScanningContent(state, permissionRequester, onAction)
+                    }
+
                     is ScanPhase.Loading -> LoadingContent(phase.isbn)
                     is ScanPhase.Results -> ResultsContent(phase, onAction)
                     is ScanPhase.Empty -> EmptyContent(phase.isbn, onAction)
@@ -134,32 +158,12 @@ private fun ScanningContent(
             ManualFallbackActions(onAction)
         }
 
-        else -> {
-            val isPermanentlyDenied = state.cameraPermission == CameraPermission.PERMANENTLY_DENIED
-            ScanMessageContent(
-                icon = Icons.Outlined.PhotoCamera,
-                title = stringResource(R.string.scan_isbn_camera_permission_title),
-                message = stringResource(
-                    if (isPermanentlyDenied) {
-                        R.string.scan_isbn_camera_permission_settings_message
-                    } else {
-                        R.string.scan_isbn_camera_permission_message
-                    },
-                ),
-            ) {
-                AppActionButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(
-                        if (isPermanentlyDenied) R.string.scan_isbn_open_settings else R.string.scan_isbn_allow_camera,
-                    ),
-                    onClick = if (isPermanentlyDenied) {
-                        permissionRequester.openSettings
-                    } else {
-                        permissionRequester.request
-                    },
-                )
-                ManualFallbackActions(onAction)
-            }
+        else -> CameraPermissionContent(
+            isPermanentlyDenied = state.cameraPermission == CameraPermission.PERMANENTLY_DENIED,
+            message = stringResource(R.string.scan_isbn_camera_permission_message),
+            permissionRequester = permissionRequester,
+        ) {
+            ManualFallbackActions(onAction)
         }
     }
 }
@@ -232,7 +236,8 @@ private fun ResultsContent(
                     color = colors.textPrimary,
                 )
                 Text(
-                    text = stringResource(R.string.scan_isbn_results_subtitle, phase.isbn),
+                    text = phase.isbn?.let { stringResource(R.string.scan_isbn_results_subtitle, it) }
+                        ?: stringResource(R.string.cover_scan_results_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.secondary,
                 )

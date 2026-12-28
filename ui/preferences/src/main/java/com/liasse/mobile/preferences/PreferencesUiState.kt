@@ -11,6 +11,7 @@ data class PreferencesUiState(
     val accentColor: AccentColor = AccentColor.BROWN,
     val fontScale: Float = 1f,
     val profilePhotoPath: String? = null,
+    val isAiEnabled: Boolean = false,
     val account: AccountUiState = AccountUiState(),
 )
 

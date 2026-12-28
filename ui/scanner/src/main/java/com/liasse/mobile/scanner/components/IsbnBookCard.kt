@@ -95,7 +95,7 @@ internal fun BookDetails(
             .joinToString(" · ")
             .ifEmpty { null }
             ?.let { DetailText(it) }
-        DetailText(stringResource(R.string.scan_isbn_isbn_label, book.isbn))
+        book.isbn?.let { DetailText(stringResource(R.string.scan_isbn_isbn_label, it)) }
         DetailText(
             book.pageCount?.let { stringResource(R.string.scan_isbn_pages, it) }
                 ?: stringResource(R.string.scan_isbn_pages_unknown),

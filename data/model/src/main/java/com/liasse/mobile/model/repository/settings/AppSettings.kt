@@ -8,6 +8,7 @@ data class AppSettings(
     val fontScale: Float = 1f,
     val profilePhotoPath: String? = null,
     val isGuideSeen: Boolean = false,
+    val isAiEnabled: Boolean = false,
 )
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }

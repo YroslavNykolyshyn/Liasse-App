@@ -13,9 +13,10 @@ class CoverEncoder @Inject constructor() {
     fun encode(
         source: File,
         target: File,
+        maxSide: Int = MAX_COVER_SIDE,
     ) {
         val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(source)) { decoder, info, _ ->
-            val (width, height) = coverSize(info.size.width, info.size.height)
+            val (width, height) = coverSize(info.size.width, info.size.height, maxSide)
             decoder.setTargetSize(width, height)
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         }

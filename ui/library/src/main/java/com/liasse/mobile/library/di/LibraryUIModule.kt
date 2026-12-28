@@ -1,6 +1,7 @@
 package com.liasse.mobile.library.di
 
 import com.liasse.mobile.core.navigation.AddLibraryBook
+import com.liasse.mobile.core.navigation.AddLibraryBookFromCover
 import com.liasse.mobile.core.navigation.EditLibraryBook
 import com.liasse.mobile.core.navigation.EntryProviderInstaller
 import com.liasse.mobile.core.navigation.Library
@@ -24,6 +25,9 @@ class LibraryUIModule {
         }
         entry<AddLibraryBook> {
             AddBookRouter()
+        }
+        entry<AddLibraryBookFromCover> { data ->
+            AddBookRouter(title = data.title, author = data.author)
         }
         entry<EditLibraryBook> { data ->
             EditLibraryBookRouter(data = data)

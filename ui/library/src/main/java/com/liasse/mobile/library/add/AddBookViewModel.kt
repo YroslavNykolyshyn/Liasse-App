@@ -39,8 +39,20 @@ class AddBookViewModel @Inject constructor(
     val uiState: StateFlow<AddBookUiState> = _uiState.asStateFlow()
     val genres: StateFlow<List<BookGenre>> = bookRepository.genres
 
+    private var isPrefilled = false
+
     init {
         observeReadBookCount()
+    }
+
+    fun prefill(
+        title: String?,
+        author: String?,
+    ) {
+        if (isPrefilled) return
+        isPrefilled = true
+        title?.let(::updateTitleField)
+        author?.let(::updateAuthorField)
     }
 
     fun onAction(action: AddBookUIAction) {

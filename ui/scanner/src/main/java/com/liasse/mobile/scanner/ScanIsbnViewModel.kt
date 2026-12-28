@@ -2,9 +2,6 @@ package com.liasse.mobile.scanner
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.liasse.mobile.core.navigation.AddBookInProgress
-import com.liasse.mobile.core.navigation.AddBookToRead
-import com.liasse.mobile.core.navigation.AddLibraryBook
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
@@ -72,6 +69,8 @@ class ScanIsbnViewModel @AssistedInject constructor(
             }
 
             is ScanIsbnUIAction.OnBarcodeDetected -> onBarcodeDetected(action.rawValue)
+
+            is ScanIsbnUIAction.OnCoverBooksFound -> showCoverBooks(action.books)
 
             ScanIsbnUIAction.OnEnterIsbnClicked -> update {
                 copy(manualEntry = ManualIsbnEntry())
@@ -173,6 +172,18 @@ class ScanIsbnViewModel @AssistedInject constructor(
         }
     }
 
+    private fun showCoverBooks(books: List<IsbnBook>) {
+        lookupJob?.cancel()
+        currentIsbn = null
+        foundBooks = books
+        update {
+            copy(
+                phase = ScanPhase.Results(isbn = null, books = books.map { IsbnBookUiMapper.toUiModel(it, null) }),
+                scanHint = null,
+            )
+        }
+    }
+
     private fun selectBook(bookId: String) {
         val book = foundBooks.firstOrNull { it.id == bookId } ?: return
         updateResults {
@@ -243,16 +254,6 @@ class ScanIsbnViewModel @AssistedInject constructor(
         isGranted -> CameraPermission.GRANTED
         canAskAgain -> CameraPermission.DENIED
         else -> CameraPermission.PERMANENTLY_DENIED
-    }
-
-    private fun manualFormFor(status: ReadingStatus) = when (status) {
-        ReadingStatus.READING -> AddBookInProgress
-
-        ReadingStatus.TO_READ -> AddBookToRead
-
-        ReadingStatus.ALREADY_READ,
-        ReadingStatus.NONE,
-        -> AddLibraryBook
     }
 
     private fun isIsbnInputChar(c: Char): Boolean = c.isDigit() || c == '-' || c == ' ' || c == 'x' || c == 'X'

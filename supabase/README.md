@@ -89,6 +89,24 @@ owner's genre, and deleting a genre leaves the book without one.
    `npx supabase functions deploy delete-account`. It uses the service-role key that
    Supabase injects into the function, so the key never reaches the app.
 
+## AI features
+
+`recognize-cover` reads the title and author from a photo of a book cover with Google Gemini.
+The app then looks the book up in Google Books itself.
+
+- `POST {"image": "<base64 JPEG>"}` returns `title`, `author`, `limit` and `remaining`.
+- `GET` returns only `limit` and `remaining`.
+- Each user has 5 cover scans per calendar month (UTC), counted in `ai_usage`. Only the
+  service role can read or change it. A scan is given back when the model fails.
+- The photo is not stored or logged by the function.
+
+Set it up once per project, after `npx supabase db push`:
+
+    npx supabase secrets set GEMINI_API_KEY=<key>
+    npx supabase functions deploy recognize-cover
+
+The Gemini key must stay out of the app and the repository.
+
 ## Existing app issues that affect genre sync
 
 Found while mapping the schema, and left unchanged:

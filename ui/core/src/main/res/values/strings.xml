@@ -9,9 +9,9 @@
     <string name="edit_book">Edit book</string>
 
     <!-- Scan ISBN -->
-    <string name="scan_isbn_title">Scan ISBN barcode</string>
-    <string name="scan_isbn_description">Fill in the book details from its barcode</string>
-    <string name="scan_isbn_offline_message">Turn on Wi-Fi or mobile data to look up books by ISBN.</string>
+    <string name="scan_isbn_title">Scan a book</string>
+    <string name="scan_isbn_description">Find the book by its barcode or cover</string>
+    <string name="scan_isbn_offline_message">Turn on Wi-Fi or mobile data to look up books.</string>
 
     <!-- Offline -->
     <string name="offline_title">You\'re offline</string>

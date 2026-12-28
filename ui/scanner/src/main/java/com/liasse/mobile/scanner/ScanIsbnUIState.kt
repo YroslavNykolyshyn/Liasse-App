@@ -48,7 +48,7 @@ sealed interface ScanPhase {
     ) : ScanPhase
 
     data class Results(
-        val isbn: String,
+        val isbn: String?,
         val books: List<IsbnBookUiModel>,
         val selection: BookSelection? = null,
     ) : ScanPhase
@@ -87,7 +87,7 @@ data class IsbnBookUiModel(
     val authors: String?,
     val publisher: String?,
     val publishedYear: String?,
-    val isbn: String,
+    val isbn: String?,
     val coverUrl: String?,
     val pageCount: String?,
 )

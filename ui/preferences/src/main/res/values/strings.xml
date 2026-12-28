@@ -53,6 +53,9 @@
     <string name="goodreads_import_error_format">This isn\'t a complete Goodreads export. Choose the CSV file you downloaded from Goodreads.</string>
     <string name="goodreads_import_error_read">Something went wrong and no books were added. Try again.</string>
 
+    <string name="preferences_ai">AI features</string>
+    <string name="preferences_ai_description">Find a book by its cover. Photos you take of covers are sent to Google Gemini. Turn this off to stop.</string>
+
     <string name="preferences_guide">App guide</string>
     <string name="preferences_guide_description">See what you can do in Liasse.</string>
     <string name="preferences_contact">Contact</string>

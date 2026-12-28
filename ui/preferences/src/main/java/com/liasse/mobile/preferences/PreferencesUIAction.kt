@@ -64,6 +64,10 @@ sealed interface PreferencesUIAction {
 
     data object OnFailedTaskDismissed : PreferencesUIAction
 
+    data class OnAiEnabledChanged(
+        val enabled: Boolean,
+    ) : PreferencesUIAction
+
     data class OnThemeModeChanged(
         val mode: ThemeMode,
     ) : PreferencesUIAction
