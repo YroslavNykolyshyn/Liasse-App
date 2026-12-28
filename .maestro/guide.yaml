@@ -1,0 +1,21 @@
+appId: com.liasse.mobile
+name: Guide is shown once
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome to Liasse"
+    timeout: 30000
+- repeat:
+    times: 10
+    while:
+      visible: "Next"
+    commands:
+      - tapOn: "Next"
+      - waitForAnimationToEnd
+- tapOn: "Start reading"
+- assertVisible: "Your current chapter"
+- stopApp
+- launchApp
+- assertVisible: "Your current chapter"
+- assertNotVisible: "Welcome to Liasse"

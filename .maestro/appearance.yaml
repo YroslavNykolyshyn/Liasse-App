@@ -1,0 +1,14 @@
+appId: com.liasse.mobile
+name: Theme is kept after a restart
+---
+- runFlow: subflows/start_fresh.yaml
+- tapOn: "Preferences"
+- tapOn: "Appearance"
+- tapOn: "Dark"
+- stopApp
+- launchApp
+- tapOn: "Preferences"
+- tapOn: "Appearance"
+- assertVisible:
+    text: "Dark"
+    selected: true

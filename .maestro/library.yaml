@@ -1,0 +1,27 @@
+appId: com.liasse.mobile
+name: Add, search and delete a finished book
+---
+- runFlow: subflows/start_fresh.yaml
+- tapOn: "Library"
+- tapOn: "Add book to library"
+- runFlow:
+    file: subflows/fill_book_form.yaml
+    env:
+      TITLE: Dracula
+      AUTHOR: Bram Stoker
+      PAGES: "10"
+- assertVisible: "Already read"
+- assertVisible: "Dracula"
+- tapOn: "Search books, authors.*"
+- inputText: "Unknown"
+- assertVisible: "Try another title or author\\."
+- tapOn: "Clear search"
+- assertVisible: "Dracula"
+- stopApp
+- launchApp
+- tapOn: "Library"
+- swipe:
+    from: "Dracula"
+    direction: RIGHT
+- tapOn: "Delete book"
+- assertVisible: "Your library is empty\\."

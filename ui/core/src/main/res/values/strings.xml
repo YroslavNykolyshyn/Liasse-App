@@ -119,6 +119,7 @@
     <string name="genre_delete_description">Delete %1$s</string>
 
     <!-- Reading progress -->
+    <string name="reading_progress_description">Reading progress</string>
     <string name="reading_progress_pages">%1$d of %2$d pages</string>
     <string name="reading_progress_percent">%1$d%%</string>
 </resources>

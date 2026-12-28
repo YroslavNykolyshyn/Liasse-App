@@ -1,0 +1,31 @@
+appId: com.liasse.mobile
+name: Read and finish the current book
+---
+- runFlow: subflows/start_fresh.yaml
+- scrollUntilVisible:
+    element: "Add a book"
+    centerElement: true
+- tapOn: "Add a book"
+- runFlow:
+    file: subflows/fill_book_form.yaml
+    env:
+      TITLE: Dune
+      AUTHOR: Frank Herbert
+      PAGES: "10"
+- assertVisible: "READING NOW"
+- assertVisible: "Dune"
+- tapOn: "Start"
+- assertVisible: "End"
+- tapOn: "End"
+- assertVisible: "Start"
+- tapOn:
+    text: "Reading progress"
+    point: "99%,50%"
+- assertVisible: "10 of 10 pages"
+- tapOn: "Finish book"
+- assertVisible: "Finish Book In Progress"
+- tapOn: "Finish and save"
+- assertVisible: "Your next chapter starts here\\."
+- tapOn: "Library"
+- assertVisible: "Already read"
+- assertVisible: "Dune"

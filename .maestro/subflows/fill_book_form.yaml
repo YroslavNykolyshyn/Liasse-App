@@ -1,0 +1,22 @@
+appId: com.liasse.mobile
+---
+- scrollUntilVisible:
+    element: "Enter book title"
+    centerElement: true
+- tapOn: "Enter book title"
+- inputText: ${TITLE}
+- runFlow: hide_keyboard.yaml
+- scrollUntilVisible:
+    element: "Enter author name"
+    centerElement: true
+- tapOn: "Enter author name"
+- inputText: ${AUTHOR}
+- runFlow: hide_keyboard.yaml
+- scrollUntilVisible:
+    element: "Enter book page count"
+    centerElement: true
+- tapOn: "Enter book page count"
+- inputText: ${PAGES}
+- runFlow: hide_keyboard.yaml
+- tapOn: "Finish and save"
+- assertNotVisible: "Finish and save"

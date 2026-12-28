@@ -1,0 +1,8 @@
+appId: com.liasse.mobile
+---
+- runFlow:
+    when:
+      notVisible: "Finish and save"
+    commands:
+      - hideKeyboard
+- assertVisible: "Finish and save"

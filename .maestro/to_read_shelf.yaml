@@ -1,0 +1,40 @@
+appId: com.liasse.mobile
+name: Start a book from the to-read shelf
+---
+- runFlow: subflows/start_fresh.yaml
+- scrollUntilVisible:
+    element: "Add book to read"
+    centerElement: true
+- tapOn: "Add book to read"
+- runFlow:
+    file: subflows/fill_book_form.yaml
+    env:
+      TITLE: Emma
+      AUTHOR: Jane Austen
+      PAGES: "10"
+- scrollUntilVisible:
+    element: "Emma"
+    centerElement: true
+- scrollUntilVisible:
+    element: "Add a book from shelf"
+    direction: UP
+    centerElement: true
+- tapOn: "Add a book from shelf"
+- assertVisible: "What are you starting\\?"
+- tapOn:
+    text: "Emma"
+    below: "What are you starting\\?"
+- assertVisible: "READING NOW"
+- swipe:
+    from: "Emma"
+    direction: RIGHT
+- tapOn: "Move book to shelf"
+- assertVisible: "Your next chapter starts here\\."
+- scrollUntilVisible:
+    element: "Emma"
+    centerElement: true
+- swipe:
+    from: "Emma"
+    direction: RIGHT
+- tapOn: "Delete book"
+- assertNotVisible: "Emma"
