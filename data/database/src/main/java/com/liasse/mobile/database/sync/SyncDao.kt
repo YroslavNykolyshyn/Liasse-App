@@ -77,8 +77,26 @@ interface SyncDao {
         exceptId: String,
     ): BookGenreEntity?
 
-    @Query("SELECT * FROM book WHERE coverPath IS NOT NULL AND coverObjectPath IS NULL AND deletedAt IS NULL")
-    suspend fun booksWithCoverToUpload(): List<BookEntity>
+    @Query(
+        """
+        SELECT * FROM book
+        WHERE coverPath IS NOT NULL AND coverObjectPath IS NULL AND deletedAt IS NULL
+          AND (refusedCoverPath IS NULL OR refusedCoverPath != coverPath OR coverRetryAt <= :now)
+        """,
+    )
+    suspend fun booksWithCoverToUpload(now: Long): List<BookEntity>
+
+    @Query(
+        """
+        UPDATE book SET refusedCoverPath = :coverPath, coverRetryAt = :retryAt
+        WHERE id = :id AND coverPath = :coverPath
+        """,
+    )
+    suspend fun markCoverRefused(
+        id: String,
+        coverPath: String,
+        retryAt: Long,
+    )
 
     @Query(
         """

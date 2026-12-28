@@ -620,12 +620,54 @@ class SyncEngineTest {
     }
 
     @Test
-    fun push_refusedCover_isTriedAgainOnTheNextSync() = runBlocking {
+    fun push_refusedCover_isNotUploadedAgainOnTheNextSync() = runBlocking {
+        remote.coverLimitBytes = 3
+        dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
+
+        repeat(3) { engine.sync() }
+
+        assertEquals(1, remote.coverUploadAttempts)
+    }
+
+    @Test
+    fun push_refusedCover_isNotUploadedAgainAfterEditsHereOrOnAnotherDevice() = runBlocking {
+        remote.coverLimitBytes = 3
+        val book = book("b1").copy(coverPath = coverFile("cover".toByteArray()))
+        dao.saveBook(book, now = 100)
+        engine.sync()
+
+        dao.saveBook(book.copy(title = "Edited here"), now = 200)
+        engine.sync()
+        remote.books["b1"] = remoteBook("b1", clientUpdatedAt = 300)
+        engine.sync()
+        engine.sync()
+
+        assertEquals(1, remote.coverUploadAttempts)
+        assertEquals(300L, localBook("b1").updatedAt)
+    }
+
+    @Test
+    fun push_newCoverAfterARefusedOne_isUploadedAtOnce() = runBlocking {
+        remote.coverLimitBytes = 3
+        val book = book("b1").copy(coverPath = coverFile("cover".toByteArray()))
+        dao.saveBook(book, now = 100)
+        engine.sync()
+
+        dao.saveBook(book.copy(coverPath = coverFile("new".toByteArray())), now = 200)
+        engine.sync()
+
+        val objectPath = requireNotNull(remote.books.getValue("b1").coverObjectPath)
+        assertEquals("new", String(remote.covers.getValue(objectPath)))
+    }
+
+    @Test
+    fun push_refusedCover_isTriedAgainAfterADay() = runBlocking {
         remote.coverLimitBytes = 3
         dao.saveBook(book("b1").copy(coverPath = coverFile("cover".toByteArray())), now = 100)
         engine.sync()
 
         remote.coverLimitBytes = Int.MAX_VALUE
+        clock.millis = NOW + 24 * 60 * MINUTE
         engine.sync()
 
         val objectPath = requireNotNull(remote.books.getValue("b1").coverObjectPath)

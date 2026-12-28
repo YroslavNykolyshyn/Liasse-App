@@ -21,6 +21,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
     val rejectedBookIds = mutableSetOf<String>()
     val pushedBookIds = mutableListOf<String>()
     var coverLimitBytes = Int.MAX_VALUE
+    var coverUploadAttempts = 0
     var offline = false
     var notAllowed = false
     var fetchByIdsFails = false
@@ -135,6 +136,7 @@ class FakeRemoteSyncDataSource : RemoteSyncDataSource {
         bytes: ByteArray,
     ) {
         failIfUnreachable()
+        coverUploadAttempts++
         if (bytes.size > coverLimitBytes) throw rejected("413")
         covers[objectPath] = bytes
         coverCreatedAt[objectPath] = Instant.parse(nextTimestamp()).toEpochMilli()

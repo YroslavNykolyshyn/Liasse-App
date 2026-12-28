@@ -62,6 +62,8 @@ interface BookDao {
             book.copy(
                 coverObjectPath = coverObjectPath,
                 coverDownloadFailures = existing?.coverDownloadFailures?.takeIf { coverObjectPath != null } ?: 0,
+                refusedCoverPath = existing?.refusedCoverPath,
+                coverRetryAt = existing?.coverRetryAt,
                 updatedAt = existing?.let { maxOf(now, it.updatedAt + 1) } ?: now,
                 deletedAt = null,
                 dirty = true,

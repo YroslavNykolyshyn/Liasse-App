@@ -56,6 +56,8 @@ internal class RemoteRowApplier(
             row.copy(genreId = genreId).toEntity(
                 localCoverPath = local?.coverPath.takeUnless { coverChanged },
                 coverDownloadFailures = downloadFailures,
+                refusedCoverPath = local?.refusedCoverPath,
+                coverRetryAt = local?.coverRetryAt,
             ),
         )
         return local?.coverPath.takeIf { coverChanged }

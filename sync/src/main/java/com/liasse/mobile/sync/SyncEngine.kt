@@ -41,7 +41,7 @@ class SyncEngine @Inject constructor(
     private val log: SyncLogger,
 ) {
     private val mutex = Mutex()
-    private val covers = SyncCovers(syncDao, remote, coverStorage, log)
+    private val covers = SyncCovers(syncDao, remote, coverStorage, clock, log)
     private val applier = RemoteRowApplier(syncDao, clock, log)
     private val pusher = SyncPusher(db, syncDao, remote, covers, applier, clock, log)
     private val puller = SyncPuller(db, syncDao, remote, covers, applier, log)
