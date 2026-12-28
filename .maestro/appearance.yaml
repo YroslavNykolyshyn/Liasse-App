@@ -10,5 +10,5 @@ name: Theme is kept after a restart
 - tapOn: "Preferences"
 - tapOn: "Appearance"
 - assertVisible:
-    text: "Dark"
     selected: true
+    containsChild: "Dark"

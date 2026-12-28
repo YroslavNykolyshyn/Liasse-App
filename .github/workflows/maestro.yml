@@ -60,6 +60,20 @@ jobs:
             adb install app/build/outputs/apk/debug/app-debug.apk
             maestro test .maestro --format junit --output maestro-report/report.xml --debug-output maestro-report
 
+      - name: Show the texts on screen when a flow failed
+        if: failure()
+        run: |
+          find maestro-report -type f | sort
+          find maestro-report -name 'commands*.json' -print0 | while IFS= read -r -d '' file; do
+            jq -r --arg file "$file" '
+              .[] | select(.metadata.status == "FAILED")
+              | "SCREEN \($file)", "SCREEN \(.command | tostring | .[0:300])",
+                (.. | objects | select(has("attributes")) | .attributes
+                  | select(((.text // "") + (.accessibilityText // "")) != "" or .selected == "true")
+                  | "SCREEN   \(.text // "") | \(.accessibilityText // "") | \(.bounds) | selected=\(.selected)")
+            ' "$file"
+          done
+
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@v7
