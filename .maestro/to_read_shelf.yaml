@@ -24,7 +24,9 @@ name: Start a book from the to-read shelf
 - tapOn:
     text: "Emma"
     below: "What are you starting\\?"
-- assertVisible: "READING NOW"
+- scrollUntilVisible:
+    element: "READING NOW"
+    direction: UP
 - swipe:
     from: "Emma"
     direction: RIGHT

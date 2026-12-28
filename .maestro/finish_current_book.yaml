@@ -18,6 +18,7 @@ name: Read and finish the current book
 - assertVisible: "End"
 - tapOn: "End"
 - assertVisible: "Start"
+- waitForAnimationToEnd
 - tapOn:
     text: "Reading progress"
     point: "99%,50%"
