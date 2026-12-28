@@ -27,4 +27,14 @@ sealed interface StatsUIAction {
     data object OnDismissGoalEditor : StatsUIAction
 
     data object OnRetry : StatsUIAction
+
+    data object OnOpenMonthCard : StatsUIAction
+
+    data object OnToggleMonthCardTitles : StatsUIAction
+
+    data class OnMonthCardShareFailed(
+        val error: Exception,
+    ) : StatsUIAction
+
+    data object OnDismissMonthCard : StatsUIAction
 }

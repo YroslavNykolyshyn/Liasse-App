@@ -21,6 +21,7 @@ fun FinishedBookRow.toDomain() = FinishedBook(
     id = id,
     title = title,
     finishedDate = finishedDate,
+    totalPages = totalPages,
 )
 
 fun ReadingGoalEntity.toDomain(requested: GoalPeriod? = null): ReadingGoal? {

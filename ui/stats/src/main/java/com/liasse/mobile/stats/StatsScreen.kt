@@ -1,5 +1,6 @@
 package com.liasse.mobile.stats
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +38,7 @@ import com.liasse.mobile.model.stats.GoalPeriodType
 import com.liasse.mobile.stats.components.AchievementCard
 import com.liasse.mobile.stats.components.GoalCard
 import com.liasse.mobile.stats.components.GoalEditorSheet
+import com.liasse.mobile.stats.components.MonthCardSheet
 import com.liasse.mobile.stats.components.ReadingCalendar
 import com.liasse.mobile.stats.components.StatsFormats
 import com.liasse.mobile.stats.components.StatsOverviewTile
@@ -72,6 +76,16 @@ fun StatsScreen(
             onDismiss = { onAction(StatsUIAction.OnDismissGoalEditor) },
         )
     }
+
+    uiState.monthCard?.let { card ->
+        MonthCardSheet(
+            card = card,
+            error = uiState.monthCardError,
+            onToggleTitles = { onAction(StatsUIAction.OnToggleMonthCardTitles) },
+            onShareFailed = { onAction(StatsUIAction.OnMonthCardShareFailed(it)) },
+            onDismiss = { onAction(StatsUIAction.OnDismissMonthCard) },
+        )
+    }
 }
 
 @Composable
@@ -105,6 +119,15 @@ private fun StatsContent(
                 onDayClick = { onAction(StatsUIAction.OnDaySelected(it)) },
                 onDayDetailsCollapse = { onAction(StatsUIAction.OnDayDetailsCollapsed) },
             )
+        }
+
+        if (uiState.canShareMonth) {
+            item(key = "share-month") {
+                ShareMonthButton(
+                    error = uiState.monthCardError.takeIf { uiState.monthCard == null },
+                    onClick = { onAction(StatsUIAction.OnOpenMonthCard) },
+                )
+            }
         }
 
         item(key = "goals-title") { SectionTitle(stringResource(R.string.stats_goals_title)) }
@@ -144,6 +167,29 @@ private fun StatsContent(
             items(achievements.earlier, key = { "earlier-${it.type}-${it.periodKey}" }) { achievement ->
                 AchievementCard(achievement)
             }
+        }
+    }
+}
+
+@Composable
+private fun ShareMonthButton(
+    @StringRes error: Int?,
+    onClick: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall)) {
+        AppActionButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(R.string.stats_card_open),
+            icon = Icons.Outlined.Share,
+            onClick = onClick,
+            style = ButtonStyle.White,
+        )
+        if (error != null) {
+            Text(
+                text = stringResource(error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppTheme.colors.errorColor,
+            )
         }
     }
 }

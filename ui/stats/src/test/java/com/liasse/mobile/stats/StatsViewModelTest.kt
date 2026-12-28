@@ -3,6 +3,7 @@ package com.liasse.mobile.stats
 import com.liasse.mobile.model.repository.stats.IAchievementRepository
 import com.liasse.mobile.model.repository.stats.IReadingGoalRepository
 import com.liasse.mobile.model.repository.stats.IReadingStatsRepository
+import com.liasse.mobile.model.stats.FinishedBook
 import com.liasse.mobile.model.stats.GoalPeriod
 import com.liasse.mobile.model.stats.GoalPeriodType
 import com.liasse.mobile.model.stats.GoalProgress
@@ -195,6 +196,66 @@ class StatsViewModelTest {
 
         assertNull(viewModel.uiState.value.error)
         assertEquals(october, viewModel.uiState.value.calendar?.month)
+    }
+
+    @Test
+    fun openMonthCard_showsTheSelectedMonthAndDismissClosesIt() {
+        val september = october.minusMonths(1)
+        every { statsRepository.observeFinishedBooks(GoalPeriod.Month(september)) } returns
+            flowOf(listOf(FinishedBook("b1", "Dune", finishedDate = 1, totalPages = 600)))
+        val viewModel = viewModel()
+        viewModel.onAction(StatsUIAction.OnPreviousMonth)
+
+        viewModel.onAction(StatsUIAction.OnOpenMonthCard)
+
+        assertEquals(september, viewModel.uiState.value.monthCard?.month)
+        assertEquals(listOf("Dune"), viewModel.uiState.value.monthCard?.spines?.map { it.title })
+
+        viewModel.onAction(StatsUIAction.OnDismissMonthCard)
+        assertNull(viewModel.uiState.value.monthCard)
+    }
+
+    @Test
+    fun toggleMonthCardTitles_hidesAndShowsThem() {
+        every { statsRepository.observeFinishedBooks(any()) } returns flowOf(emptyList())
+        val viewModel = viewModel()
+        viewModel.onAction(StatsUIAction.OnOpenMonthCard)
+
+        viewModel.onAction(StatsUIAction.OnToggleMonthCardTitles)
+        assertTrue(viewModel.uiState.value.monthCard!!.areTitlesHidden)
+
+        viewModel.onAction(StatsUIAction.OnToggleMonthCardTitles)
+        assertFalse(viewModel.uiState.value.monthCard!!.areTitlesHidden)
+    }
+
+    @Test
+    fun openMonthCard_failureShowsErrorAndRetryRecovers() {
+        var fail = true
+        every { statsRepository.observeFinishedBooks(any()) } answers {
+            if (fail) flow { throw IllegalStateException("db") } else flowOf(emptyList())
+        }
+        val viewModel = viewModel()
+
+        viewModel.onAction(StatsUIAction.OnOpenMonthCard)
+        assertEquals(R.string.stats_card_load_error, viewModel.uiState.value.monthCardError)
+        assertNull(viewModel.uiState.value.monthCard)
+
+        fail = false
+        viewModel.onAction(StatsUIAction.OnOpenMonthCard)
+        assertNull(viewModel.uiState.value.monthCardError)
+        assertNotNull(viewModel.uiState.value.monthCard)
+    }
+
+    @Test
+    fun shareFailure_keepsTheCardOpenWithError() {
+        every { statsRepository.observeFinishedBooks(any()) } returns flowOf(emptyList())
+        val viewModel = viewModel()
+        viewModel.onAction(StatsUIAction.OnOpenMonthCard)
+
+        viewModel.onAction(StatsUIAction.OnMonthCardShareFailed(IllegalStateException("disk")))
+
+        assertEquals(R.string.stats_card_share_error, viewModel.uiState.value.monthCardError)
+        assertNotNull(viewModel.uiState.value.monthCard)
     }
 
     private fun viewModel() = StatsViewModel(statsRepository, goalRepository, achievementRepository, time, logger)

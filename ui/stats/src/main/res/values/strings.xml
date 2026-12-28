@@ -76,4 +76,29 @@
     </plurals>
     <string name="stats_achievement_unlocked_on">Unlocked %1$s</string>
     <string name="stats_achievement_locked">Locked</string>
+
+    <!-- Month card -->
+    <string name="stats_card_open">Share my month</string>
+    <string name="stats_card_title">Share your month</string>
+    <string name="stats_card_hide_titles">Hide book titles</string>
+    <string name="stats_card_share">Share</string>
+    <string name="stats_card_load_error">Couldn\'t create the card. Please try again.</string>
+    <string name="stats_card_share_error">Couldn\'t share the card. Please try again.</string>
+    <string name="stats_card_brand" translatable="false">Liasse</string>
+    <string name="stats_card_eyebrow">My reading story</string>
+    <plurals name="stats_card_shelf_title">
+        <item quantity="one">%d book,\nfinished.</item>
+        <item quantity="other">%d books,\nfinished.</item>
+    </plurals>
+    <plurals name="stats_card_reading_days">
+        <item quantity="one">%d day with a book</item>
+        <item quantity="other">%d days with a book</item>
+    </plurals>
+    <plurals name="stats_card_pages">
+        <item quantity="one">%d page read</item>
+        <item quantity="other">%d pages read</item>
+    </plurals>
+    <string name="stats_card_more_books">+%1$d</string>
+    <string name="stats_card_days_label">days with a book</string>
+    <string name="stats_card_pages_label">pages read</string>
 </resources>
