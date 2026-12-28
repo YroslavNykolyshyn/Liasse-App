@@ -29,6 +29,7 @@ class SettingsRepository @Inject constructor(
         val FONT_SCALE = floatPreferencesKey("font_scale")
         val PROFILE_PHOTO = stringPreferencesKey("profile_photo_path")
         val GUIDE_SEEN = booleanPreferencesKey("guide_seen")
+        val AI_ENABLED = booleanPreferencesKey("ai_enabled")
     }
 
     override val settings: Flow<AppSettings> = dataStore.data
@@ -42,6 +43,7 @@ class SettingsRepository @Inject constructor(
                 fontScale = (prefs[Keys.FONT_SCALE] ?: 1f).coerceIn(FontScaleRange),
                 profilePhotoPath = prefs[Keys.PROFILE_PHOTO],
                 isGuideSeen = prefs[Keys.GUIDE_SEEN] ?: false,
+                isAiEnabled = prefs[Keys.AI_ENABLED] ?: false,
             )
         }
         .distinctUntilChanged()
@@ -66,6 +68,10 @@ class SettingsRepository @Inject constructor(
 
     override suspend fun setGuideSeen() {
         dataStore.edit { it[Keys.GUIDE_SEEN] = true }
+    }
+
+    override suspend fun setAiEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.AI_ENABLED] = enabled }
     }
 }
 

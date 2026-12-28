@@ -1,5 +1,7 @@
 package com.liasse.mobile.scanner
 
+import com.liasse.mobile.model.isbn.IsbnBook
+
 sealed interface ScanIsbnUIAction {
     data object OnBackClicked : ScanIsbnUIAction
 
@@ -14,6 +16,10 @@ sealed interface ScanIsbnUIAction {
 
     data class OnBarcodeDetected(
         val rawValue: String,
+    ) : ScanIsbnUIAction
+
+    data class OnCoverBooksFound(
+        val books: List<IsbnBook>,
     ) : ScanIsbnUIAction
 
     data object OnEnterIsbnClicked : ScanIsbnUIAction

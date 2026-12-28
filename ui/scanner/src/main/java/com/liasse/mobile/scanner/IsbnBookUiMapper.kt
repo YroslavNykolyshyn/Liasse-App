@@ -7,14 +7,14 @@ import com.liasse.mobile.model.isbn.IsbnValidation
 internal object IsbnBookUiMapper {
     fun toUiModel(
         book: IsbnBook,
-        scanned: Isbn,
+        scanned: Isbn?,
     ): IsbnBookUiModel = IsbnBookUiModel(
         id = book.id,
         title = book.title,
         authors = book.authors.joinToString(", ").ifBlank { null },
         publisher = book.publisher,
         publishedYear = book.publishedYear?.toString(),
-        isbn = book.isbn13 ?: book.isbn10 ?: scanned.isbn13,
+        isbn = book.isbn13 ?: book.isbn10 ?: scanned?.isbn13,
         coverUrl = book.coverUrl,
         pageCount = book.pageCount?.toString(),
     )

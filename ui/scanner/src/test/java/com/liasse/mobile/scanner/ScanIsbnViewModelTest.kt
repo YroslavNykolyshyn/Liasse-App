@@ -288,6 +288,18 @@ class ScanIsbnViewModelTest {
         verify { navigation.replace(AddBookToRead) }
     }
 
+    @Test
+    fun `book found by its cover is saved like a scanned one`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onAction(ScanIsbnUIAction.OnCoverBooksFound(listOf(isbnBook())))
+        viewModel.onAction(ScanIsbnUIAction.OnBookSelected("book"))
+        viewModel.onAction(ScanIsbnUIAction.OnConfirmAddClicked)
+
+        assertEquals(ScanPhase.Success("Title", ReadingStatus.TO_READ), viewModel.uiState.value.phase)
+        coVerify { bookRepository.addRecommendedBook(any(), "https://cover") }
+    }
+
     private fun viewModel(status: ReadingStatus = ReadingStatus.TO_READ) =
         ScanIsbnViewModel(status, isbnBookRepository, bookRepository, navigation, time, logger)
 

@@ -62,6 +62,8 @@ class SettingsViewModel @Inject constructor(
 
             is PreferencesUIAction.OnFontScaleChanged -> save { repository.setFontScale(action.scale) }
 
+            is PreferencesUIAction.OnAiEnabledChanged -> save { repository.setAiEnabled(action.enabled) }
+
             PreferencesUIAction.OnEasterEggFound -> navigation.goTo(BookFlight)
 
             PreferencesUIAction.OnGuideClick -> navigation.goTo(Guide)
@@ -193,6 +195,7 @@ class SettingsViewModel @Inject constructor(
     private suspend fun clearLocalAccountData() {
         syncController.clearLocalData()
         repository.setProfilePhotoPath(null)
+        repository.setAiEnabled(false)
         profilePhotoStorage.deleteAll()
     }
 
@@ -226,6 +229,7 @@ class SettingsViewModel @Inject constructor(
         accentColor = accentColor,
         fontScale = fontScale,
         profilePhotoPath = profilePhotoPath,
+        isAiEnabled = isAiEnabled,
     )
 
     private companion object {

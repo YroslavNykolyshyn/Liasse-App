@@ -11,12 +11,24 @@ data object Home : NavKey
 data object AddBookInProgress : NavKey
 
 @Serializable
+data class AddBookInProgressFromCover(
+    val title: String,
+    val author: String?,
+) : NavKey
+
+@Serializable
 data class EditBookInProgress(
     val bookId: String,
 ) : NavKey
 
 @Serializable
 data object AddBookToRead : NavKey
+
+@Serializable
+data class AddBookToReadFromCover(
+    val title: String,
+    val author: String?,
+) : NavKey
 
 @Serializable
 data class EditBookToRead(
@@ -41,6 +53,12 @@ data object Library : NavKey
 
 @Serializable
 data object AddLibraryBook : NavKey
+
+@Serializable
+data class AddLibraryBookFromCover(
+    val title: String,
+    val author: String?,
+) : NavKey
 
 @Serializable
 data class EditLibraryBook(

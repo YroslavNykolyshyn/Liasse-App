@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,6 +47,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
@@ -111,6 +115,12 @@ fun PreferencesScreen(
             uiState = uiState,
             onAction = onAction,
         )
+        if (uiState.account.auth != AuthState.Unavailable) {
+            AiFeaturesItem(
+                isEnabled = uiState.isAiEnabled,
+                onEnabledChange = { onAction(PreferencesUIAction.OnAiEnabledChanged(it)) },
+            )
+        }
         SettingsNavItem(
             icon = Icons.Outlined.FileDownload,
             title = stringResource(R.string.goodreads_import),
@@ -225,6 +235,54 @@ private fun SettingsNavItem(
             imageVector = trailingIcon,
             contentDescription = null,
             tint = colors.textSecondary,
+        )
+    }
+}
+
+@Composable
+private fun AiFeaturesItem(
+    isEnabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = AppTheme.colors
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(AppTheme.dimensions.cornerRadiusMedium))
+            .background(colors.surfaceVariant)
+            .toggleable(value = isEnabled, role = Role.Switch, onValueChange = onEnabledChange)
+            .padding(horizontal = AppTheme.dimensions.paddingMedium, vertical = AppTheme.dimensions.paddingRegular),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingMedium),
+    ) {
+        SettingsIconBox(Icons.Outlined.PhotoCamera)
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingTinyExtra),
+        ) {
+            Text(
+                text = stringResource(R.string.preferences_ai),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = stringResource(R.string.preferences_ai_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+            )
+        }
+
+        Switch(
+            checked = isEnabled,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = colors.onPrimary,
+                checkedTrackColor = colors.primary,
+            ),
         )
     }
 }
