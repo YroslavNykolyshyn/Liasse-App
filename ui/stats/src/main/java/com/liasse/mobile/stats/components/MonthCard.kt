@@ -71,7 +71,7 @@ private fun ShelfCard(
             .padding(start = CardSidePadding, top = CardTopPadding, end = CardSidePadding),
     ) {
         Text(text = monthLabel, color = ShelfTextSecondary, fontSize = 20.sp, lineHeight = 26.sp)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(AppTheme.dimensions.paddingCompact))
         Text(
             text = pluralStringResource(R.plurals.stats_card_shelf_title, card.booksFinished, card.booksFinished),
             color = ShelfText,
@@ -97,10 +97,10 @@ private fun ShelfCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(14.dp)
+                .height(AppTheme.dimensions.paddingRegular)
                 .background(ShelfPlank, RoundedCornerShape(3.dp)),
         )
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(AppTheme.dimensions.paddingLarge))
         Row(verticalAlignment = Alignment.Bottom) {
             ShelfFacts(card = card, modifier = Modifier.weight(1f))
             BrandMark(textColor = ShelfText)
@@ -148,11 +148,15 @@ private fun BookSpine(
     isTitleHidden: Boolean,
 ) {
     val colors = SpinePalette[index % SpinePalette.size]
+    val dimensions = AppTheme.dimensions
     Column(
         modifier = Modifier
             .width(spine.width.dp)
             .height(SpineHeights[index % SpineHeights.size].dp)
-            .background(colors.cloth, RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
+            .background(
+                colors.cloth,
+                RoundedCornerShape(topStart = dimensions.paddingMini, topEnd = dimensions.paddingMini),
+            )
             .padding(vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -161,7 +165,7 @@ private fun BookSpine(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(vertical = 10.dp),
+                .padding(vertical = dimensions.paddingNarrow),
             contentAlignment = Alignment.Center,
         ) {
             if (!isTitleHidden) {
@@ -195,7 +199,7 @@ private fun SpineRule(
     Box(
         modifier = Modifier
             .width((spine.width * SPINE_RULE_SHARE).dp)
-            .height(2.dp)
+            .height(AppTheme.dimensions.borderWidthThick)
             .background(color),
     )
 }
@@ -230,7 +234,7 @@ private fun CalendarCard(
             maxLines = 1,
         )
         Spacer(Modifier.height(28.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(CellGap)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall)) {
             card.weekDays.forEach { day ->
                 Text(
                     text = day.getDisplayName(DateTextStyle.SHORT, locale).take(1).uppercase(locale),
@@ -243,25 +247,25 @@ private fun CalendarCard(
                 )
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(AppTheme.dimensions.paddingNarrow))
         CalendarGrid(cells = card.cells)
-        Spacer(Modifier.height(32.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+        Spacer(Modifier.height(AppTheme.dimensions.paddingLarge))
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingExtraLarge)) {
             CalendarFact(card.readingDays.toString(), stringResource(R.string.stats_card_days_label))
             if (card.pagesRead > 0) {
                 CalendarFact(card.pagesRead.toString(), stringResource(R.string.stats_card_pages_label))
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(AppTheme.dimensions.paddingBig))
         BrandMark(textColor = colors.textPrimary)
     }
 }
 
 @Composable
 private fun CalendarGrid(cells: List<CalendarCellUi>) {
-    Column(verticalArrangement = Arrangement.spacedBy(CellGap)) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall)) {
         cells.chunked(DAYS_IN_WEEK).forEach { week ->
-            Row(horizontalArrangement = Arrangement.spacedBy(CellGap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingSmall)) {
                 week.forEach { cell ->
                     when (cell) {
                         is CalendarCellUi.Blank -> Spacer(Modifier.weight(1f))
@@ -321,7 +325,7 @@ private fun CalendarFact(
 @Composable
 private fun BrandMark(textColor: Color) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.dimensions.paddingNarrow),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Canvas(modifier = Modifier.size(width = 14.dp, height = 21.dp)) {
@@ -374,7 +378,6 @@ private const val RIBBON_NOTCH = 0.72f
 private val CardSidePadding = 48.dp
 private val CardTopPadding = 124.dp
 private val ShelfHeight = 344.dp
-private val CellGap = 8.dp
 
 private val ShelfBackground = Color(0xFF2E1F15)
 private val ShelfText = Color(0xFFF8F5EF)
