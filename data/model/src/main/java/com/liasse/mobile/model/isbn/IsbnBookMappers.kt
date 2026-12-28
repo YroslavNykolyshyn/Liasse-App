@@ -7,10 +7,10 @@ import com.liasse.mobile.model.toCoverUrl
 
 private const val GOOGLE_ISBN_13 = "ISBN_13"
 private const val GOOGLE_ISBN_10 = "ISBN_10"
-private const val MAX_TITLE_LENGTH = 120
-private const val MAX_AUTHOR_LENGTH = 100
-private val TOTAL_PAGES_RANGE = 1L..100_000L
-private const val UNKNOWN_AUTHOR = "Unknown author"
+internal const val MAX_TITLE_LENGTH = 120
+internal const val MAX_AUTHOR_LENGTH = 100
+internal val TOTAL_PAGES_RANGE = 1L..100_000L
+internal const val UNKNOWN_AUTHOR = "Unknown author"
 private val YEAR_REGEX = Regex("""\b(\d{4})\b""")
 
 fun GoogleVolumeItem.toIsbnBook(): IsbnBook? {

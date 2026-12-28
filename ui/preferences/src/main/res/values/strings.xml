@@ -29,6 +29,30 @@
     <string name="account_error_title">Something went wrong</string>
     <string name="account_try_again">Try again</string>
 
+    <string name="goodreads_import">Import from Goodreads</string>
+    <string name="goodreads_import_description">Add your books from a CSV file.</string>
+    <string name="goodreads_import_steps">1. Open goodreads.com in a browser and go to My Books.\n2. Under Tools, tap Import and export, then Export Library.\n3. Download the CSV file and choose it here.\n\nBooks you already have in Liasse stay as they are.</string>
+    <string name="goodreads_import_choose_file">Choose file</string>
+    <string name="goodreads_import_cancel">Cancel</string>
+    <string name="goodreads_import_close">Close</string>
+    <string name="goodreads_import_in_progress">Importing your books…</string>
+    <string name="goodreads_import_done_title">Import finished</string>
+    <plurals name="goodreads_import_added">
+        <item quantity="one">%1$d book added.</item>
+        <item quantity="other">%1$d books added.</item>
+    </plurals>
+    <plurals name="goodreads_import_already_in_library">
+        <item quantity="one">%1$d book skipped because you already have it.</item>
+        <item quantity="other">%1$d books skipped because you already have them.</item>
+    </plurals>
+    <plurals name="goodreads_import_unreadable">
+        <item quantity="one">%1$d row couldn\'t be read.</item>
+        <item quantity="other">%1$d rows couldn\'t be read.</item>
+    </plurals>
+    <string name="goodreads_import_failed_title">Couldn\'t import your books</string>
+    <string name="goodreads_import_error_format">This isn\'t a complete Goodreads export. Choose the CSV file you downloaded from Goodreads.</string>
+    <string name="goodreads_import_error_read">Something went wrong and no books were added. Try again.</string>
+
     <string name="preferences_guide">App guide</string>
     <string name="preferences_guide_description">See what you can do in Liasse.</string>
     <string name="preferences_contact">Contact</string>

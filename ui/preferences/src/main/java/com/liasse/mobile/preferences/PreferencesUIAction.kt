@@ -16,6 +16,8 @@ sealed interface PreferencesUIAction {
 
     data object OnGuideClick : PreferencesUIAction
 
+    data object OnGoodreadsImportClick : PreferencesUIAction
+
     // Account
     data object OnGoogleSignInClick : PreferencesUIAction
 

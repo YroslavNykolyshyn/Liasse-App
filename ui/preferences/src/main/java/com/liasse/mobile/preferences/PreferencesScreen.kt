@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Shield
@@ -109,6 +110,13 @@ fun PreferencesScreen(
             onToggle = { appearanceExpanded = !appearanceExpanded },
             uiState = uiState,
             onAction = onAction,
+        )
+        SettingsNavItem(
+            icon = Icons.Outlined.FileDownload,
+            title = stringResource(R.string.goodreads_import),
+            description = stringResource(R.string.goodreads_import_description),
+            trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            onClick = { onAction(PreferencesUIAction.OnGoodreadsImportClick) },
         )
         SettingsNavItem(
             icon = Icons.AutoMirrored.Outlined.HelpOutline,
