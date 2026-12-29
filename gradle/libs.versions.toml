@@ -20,6 +20,7 @@ composeBom = "2026.12.00"
 material3 = "1.5.0"
 lifecycle = "2.11.1"
 navigation3 = "1.2.2"
+glance = "1.2.0"
 room = "2.8.5"
 datastore = "1.3.0"
 hilt = "2.61"
@@ -70,6 +71,9 @@ androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name 
 # Navigation 3
 androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }
+
+# Widgets
+androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 
 # Storage
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }

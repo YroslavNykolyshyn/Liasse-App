@@ -9,6 +9,7 @@ import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.stats.AchievementTracker
 import com.liasse.mobile.session.ReadingSessionNotificationController
 import com.liasse.mobile.sync.schedule.SyncCoordinator
+import com.liasse.mobile.widget.WidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
 import jakarta.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +38,9 @@ class LiasseApplication :
     @Inject
     lateinit var syncCoordinator: SyncCoordinator
 
+    @Inject
+    lateinit var widgetUpdater: WidgetUpdater
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -45,6 +49,7 @@ class LiasseApplication :
         sessionNotifications.start()
         achievementTracker.start()
         syncCoordinator.start(appScope)
+        widgetUpdater.start()
 
         appScope.launch {
             runCatching { bookRepository.seedPredefinedGenres() }
