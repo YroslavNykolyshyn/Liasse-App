@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import androidx.glance.unit.ColorProvider as FixedColorProvider
 
 data class WidgetTheme(
     val themeMode: ThemeMode,
@@ -33,12 +34,13 @@ internal class WidgetColors(
     private val night = appColors(darkTheme = theme.themeMode != ThemeMode.LIGHT, accent = theme.accentColor)
 
     val background = provider(AppColors::background)
-    val card = provider(AppColors::surfaceVariant)
     val primary = provider(AppColors::primary)
     val onPrimary = provider(AppColors::onPrimary)
     val track = provider(AppColors::border)
     val textPrimary = provider(AppColors::textPrimary)
     val textSecondary = provider(AppColors::textSecondary)
+    val textHint = provider(AppColors::textHint)
+    val onCover = FixedColorProvider(Color.White)
 
     private fun provider(color: (AppColors) -> Color): ColorProvider =
         ColorProvider(day = color(day), night = color(night))

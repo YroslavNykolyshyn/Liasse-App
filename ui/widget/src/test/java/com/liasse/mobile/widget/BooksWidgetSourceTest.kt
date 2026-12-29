@@ -16,45 +16,32 @@ import org.junit.Test
 
 class BooksWidgetSourceTest {
     private val reading = MutableStateFlow(emptyList<BookData>())
-    private val toRead = MutableStateFlow(emptyList<BookData>())
     private val repository = mockk<IBookRepository> {
         every { observeBooks(ReadingStatus.READING) } returns reading
-        every { observeBooks(ReadingStatus.TO_READ) } returns toRead
     }
     private val source = BooksWidgetSource(repository)
+    private val book = BookData(id = "1", title = "Dune", author = "Frank Herbert")
 
     @Test
-    fun `no books gives an empty widget`() = runTest {
-        val state = source.observe().first()
-
-        assertNull(state.current)
-        assertEquals(0, state.shelfCount)
+    fun `no book in progress gives an empty widget`() = runTest {
+        assertNull(source.observe().first().current)
     }
 
     @Test
     fun `current book keeps its progress`() = runTest {
-        reading.value = listOf(book("1").copy(currentPage = 50, totalPages = 200))
+        reading.value = listOf(book.copy(currentPage = 50, totalPages = 200))
 
         val current = checkNotNull(source.observe().first().current)
 
-        assertEquals("1", current.id)
+        assertEquals("Dune", current.title)
         assertEquals(0.25f, current.progress)
-    }
-
-    @Test
-    fun `a long shelf is cut but its full size is kept`() = runTest {
-        toRead.value = List(25) { book("$it") }
-
-        val state = source.observe().first()
-
-        assertEquals(BooksWidgetSource.MAX_SHELF_BOOKS, state.shelf.size)
-        assertEquals(25, state.shelfCount)
+        assertEquals(25, current.percent)
     }
 
     @Test
     fun `progress stays between empty and full`() {
-        assertEquals(0f, book("1").toWidgetBook().progress)
-        assertEquals(1f, book("1").copy(currentPage = 300, totalPages = 200).toWidgetBook().progress)
+        assertEquals(0f, book.toWidgetBook().progress)
+        assertEquals(1f, book.copy(currentPage = 300, totalPages = 200).toWidgetBook().progress)
     }
 
     @Test
@@ -62,6 +49,4 @@ class BooksWidgetSourceTest {
         assertEquals(1, coverSampleSize(width = 100, targetWidth = 160))
         assertEquals(4, coverSampleSize(width = 1024, targetWidth = 160))
     }
-
-    private fun book(id: String) = BookData(id = id, title = "Title $id", author = "Author")
 }

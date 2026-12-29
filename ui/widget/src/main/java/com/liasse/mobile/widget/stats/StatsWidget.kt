@@ -1,11 +1,10 @@
 package com.liasse.mobile.widget.stats
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -14,33 +13,35 @@ import androidx.glance.appwidget.provideContent
 import com.liasse.mobile.widget.WidgetColors
 import com.liasse.mobile.widget.widgetEntryPoint
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 class StatsWidget : GlanceAppWidget() {
-    override val sizeMode: SizeMode = SizeMode.Responsive(setOf(COMPACT_SIZE, WIDE_SIZE))
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(
         context: Context,
         id: GlanceId,
     ) {
         val entryPoint = widgetEntryPoint(context)
+        val coverLoader = entryPoint.coverLoader()
         val themes = entryPoint.themeSource().observe()
-        val states = entryPoint.statsSource().observe()
+        val contents = entryPoint.statsSource().observe().map { Content(it, coverLoader.loadDayCovers(it.coverPaths)) }
         val firstTheme = themes.first()
-        val firstState = states.first()
+        val firstContent = contents.first()
 
         provideContent {
             val theme by themes.collectAsState(firstTheme)
-            val state by states.collectAsState(firstState)
+            val content by contents.collectAsState(firstContent)
             val colors = remember(theme) { WidgetColors(theme) }
 
-            StatsWidgetContent(state = state, colors = colors)
+            StatsWidgetContent(state = content.state, covers = content.covers, colors = colors)
         }
     }
 
-    internal companion object {
-        val COMPACT_SIZE = DpSize(110.dp, 110.dp)
-        val WIDE_SIZE = DpSize(240.dp, 110.dp)
-    }
+    private data class Content(
+        val state: StatsWidgetState,
+        val covers: Map<String, Bitmap>,
+    )
 }
 
 class StatsWidgetReceiver : GlanceAppWidgetReceiver() {

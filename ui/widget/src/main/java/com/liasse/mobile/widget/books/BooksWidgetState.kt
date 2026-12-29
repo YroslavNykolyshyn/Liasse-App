@@ -1,15 +1,13 @@
 package com.liasse.mobile.widget.books
 
 import com.liasse.mobile.model.BookData
+import kotlin.math.roundToInt
 
 data class BooksWidgetState(
     val current: WidgetBook?,
-    val shelf: List<WidgetBook>,
-    val shelfCount: Int,
 )
 
 data class WidgetBook(
-    val id: String,
     val title: String,
     val author: String,
     val coverPath: String?,
@@ -18,10 +16,12 @@ data class WidgetBook(
 ) {
     val progress: Float
         get() = if (totalPages > 0) (currentPage.toFloat() / totalPages).coerceIn(0f, 1f) else 0f
+
+    val percent: Int
+        get() = (progress * 100).roundToInt()
 }
 
 internal fun BookData.toWidgetBook() = WidgetBook(
-    id = id,
     title = title,
     author = author,
     coverPath = coverPath,
