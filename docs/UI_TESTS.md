@@ -20,6 +20,9 @@
 3. Install the app: `./gradlew :app:installDebug`
 4. Run all flows: `maestro test .maestro`, or one: `maestro test .maestro/library.yaml`
 
+To run them without a device, open **Actions → Maestro → Run workflow** on GitHub and choose the
+branch. The report is kept for 7 days.
+
 ## Write
 
 - Flows find elements by their English text or content description. When you change one in

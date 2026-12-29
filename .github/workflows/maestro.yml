@@ -2,8 +2,6 @@ name: Maestro
 
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/LA-109_maestro_flows]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -62,23 +60,6 @@ jobs:
             adb shell settings put global hide_error_dialogs 1
             adb install app/build/outputs/apk/debug/app-debug.apk
             maestro test .maestro --format junit --output maestro-report/report.xml --debug-output maestro-report
-
-      - name: Show the texts on screen when a flow failed
-        if: always()
-        run: |
-          grep -rhE 'Tapping at|Swiping|Swipe' maestro-report --include=maestro.log | tail -60 | sed 's/^/SCREEN /' || true
-          find maestro-report -path '*/screen-hierarchy/*.json' -print0 | while IFS= read -r -d '' file; do
-            echo "SCREEN $(basename "$file")"
-            jq -r '
-              def show($depth):
-                (.attributes // {}) as $a
-                | (if (($a.text // "") + ($a.accessibilityText // "")) != "" or $a.selected == "true"
-                   then "SCREEN \($depth) \($a.text // "") | \($a.accessibilityText // "") | \($a.bounds // "") | selected=\($a.selected // "")"
-                   else empty end),
-                  ((.children // [])[] | show($depth + 1));
-              show(0)
-            ' "$file"
-          done
 
       - name: Upload the report
         if: always()
