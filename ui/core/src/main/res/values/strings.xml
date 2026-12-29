@@ -69,10 +69,13 @@
     <string name="error_book_in_progress_exists">You already have a book in progress. Finish it or move it to your shelf first.</string>
     <string name="error_save_changes">Couldn\'t save your changes. Please try again.</string>
     <string name="error_delete_book">Couldn\'t delete this book. Please try again.</string>
+    <string name="error_load_books">Couldn\'t load your books.</string>
+    <string name="error_load_book">Couldn\'t load this book.</string>
 
     <!-- Common actions -->
     <string name="action_ok">OK</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Try again</string>
     <string name="action_delete">Delete</string>
     <string name="navigate_back">Go back</string>
 

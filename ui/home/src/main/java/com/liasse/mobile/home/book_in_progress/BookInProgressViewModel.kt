@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.navigation.ScanIsbn
+import com.liasse.mobile.core.navigation.withLock
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
 import com.liasse.mobile.core.utils.launchCatching
@@ -28,7 +29,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
-import kotlin.coroutines.cancellation.CancellationException
 import com.liasse.mobile.core.R as CoreR
 
 @HiltViewModel(assistedFactory = BookInProgressViewModel.Factory::class)
@@ -56,37 +56,39 @@ class BookInProgressViewModel @AssistedInject constructor(
     }
 
     private fun loadBook(id: String) {
-        viewModelScope.launch {
-            update { copy(isLoading = true) }
-            try {
-                val book = bookRepository.getBookById(id)
-                originalBook = book
-                update {
+        update { copy(isLoading = true, isLoadFailed = false) }
+        viewModelScope.launchCatching(
+            onError = { e ->
+                logger.e(TAG, "Failed to load book $id", e)
+                update { copy(isLoading = false, isLoadFailed = true) }
+            },
+        ) {
+            val book = bookRepository.getBookById(id)
+            originalBook = book
+            update {
+                if (book == null) {
+                    copy(isLoading = false, isLoadFailed = true)
+                } else {
                     copy(
                         isLoading = false,
-                        bookInProgressItem = book?.let {
-                            BookInProgressItem(
-                                coverPath = it.coverPath,
-                                name = it.title,
-                                author = it.author,
-                                currentPage = it.currentPage ?: 0,
-                                totalPages = it.totalPages?.toString().orEmpty(),
-                                genre = it.genre,
-                            )
-                        } ?: bookInProgressItem,
+                        bookInProgressItem = BookInProgressItem(
+                            coverPath = book.coverPath,
+                            name = book.title,
+                            author = book.author,
+                            currentPage = book.currentPage ?: 0,
+                            totalPages = book.totalPages?.toString().orEmpty(),
+                            genre = book.genre,
+                        ),
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.e(TAG, "Failed to load book $id", e)
-                update { copy(isLoading = false) }
             }
         }
     }
 
     fun onAction(action: BookInProgressUIAction) {
         when (action) {
+            BookInProgressUIAction.OnRetry -> bookId?.let(::loadBook)
+
             BookInProgressUIAction.OnErrorShown -> update { copy(error = null) }
 
             BookInProgressUIAction.OnBackClicked -> {
@@ -196,29 +198,33 @@ class BookInProgressViewModel @AssistedInject constructor(
             startedDate = System.currentTimeMillis(),
         )
 
-        viewModelScope.launch {
-            update { copy(isSaving = true) }
-            try {
-                if (originalBook == null && bookRepository.hasBookInProgress()) {
-                    update { copy(error = CoreR.string.error_book_in_progress_exists) }
-                    return@launch
-                }
+        update { copy(isSaving = true) }
+        viewModelScope.launchCatching(onError = { onSaveFailed(book.id, it) }) {
+            if (originalBook == null && bookRepository.hasBookInProgress()) {
+                update { copy(isSaving = false, error = CoreR.string.error_book_in_progress_exists) }
+                return@launchCatching
+            }
+            navigation.withLock {
                 bookRepository.saveBook(
                     book = book,
                     selectedCoverUri = item.selectedCoverUri?.let(Uri::parse),
                 )
-                navigation.goBack()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: CoverTooLargeException) {
-                update {
-                    copy(isCoverTooLarge = true, bookInProgressItem = bookInProgressItem.copy(selectedCoverUri = null))
-                }
-            } catch (e: Exception) {
-                logger.e(TAG, "Failed to save book ${book.id}", e)
-            } finally {
-                update { copy(isSaving = false) }
             }
+            navigation.goBack()
+        }
+    }
+
+    private fun onSaveFailed(
+        id: String,
+        cause: Exception,
+    ) {
+        update { copy(isSaving = false) }
+        if (cause is CoverTooLargeException) {
+            update {
+                copy(isCoverTooLarge = true, bookInProgressItem = bookInProgressItem.copy(selectedCoverUri = null))
+            }
+        } else {
+            showError("Failed to save book $id", cause)
         }
     }
 

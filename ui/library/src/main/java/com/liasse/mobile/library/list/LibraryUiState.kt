@@ -7,6 +7,7 @@ data class LibraryUiState(
     val books: List<LibraryBookUiModel> = emptyList(),
     val isLibraryEmpty: Boolean = false,
     val isLoading: Boolean = true,
+    val isLoadFailed: Boolean = false,
     val searchQuery: String = "",
     @StringRes val error: Int? = null,
 )

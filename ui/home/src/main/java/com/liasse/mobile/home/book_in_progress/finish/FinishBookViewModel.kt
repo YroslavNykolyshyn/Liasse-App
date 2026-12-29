@@ -3,6 +3,7 @@ package com.liasse.mobile.home.book_in_progress.finish
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.core.navigation.withLock
 import com.liasse.mobile.core.utils.BookValidator
 import com.liasse.mobile.core.utils.launchCatching
 import com.liasse.mobile.model.BookGenre
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import com.liasse.mobile.core.R as CoreR
 
 @HiltViewModel(assistedFactory = FinishBookViewModel.Factory::class)
@@ -42,6 +42,8 @@ class FinishBookViewModel @AssistedInject constructor(
 
     fun onAction(action: FinishBookUIAction) {
         when (action) {
+            FinishBookUIAction.OnRetry -> loadBook()
+
             FinishBookUIAction.OnErrorShown -> update { copy(error = null) }
 
             is FinishBookUIAction.OnRatingChanged ->
@@ -92,23 +94,28 @@ class FinishBookViewModel @AssistedInject constructor(
     }
 
     private fun loadBook() {
-        viewModelScope.launch {
-            runCatching {
-                bookRepository.getBookById(bookId)
-            }.onSuccess { book ->
-                _uiState.update {
-                    it.copy(
+        update { copy(isLoading = true, isLoadFailed = false) }
+        viewModelScope.launchCatching(
+            onError = { e ->
+                logger.e(TAG, "Failed to load book $bookId", e)
+                update { copy(isLoading = false, isLoadFailed = true) }
+            },
+        ) {
+            val book = bookRepository.getBookById(bookId)
+            update {
+                if (book == null) {
+                    copy(isLoading = false, isLoadFailed = true)
+                } else {
+                    copy(
                         book = book,
-                        genre = book?.genre,
-                        rating = book?.rating ?: 0f,
-                        summary = book?.summary.orEmpty(),
-                        note = book?.note.orEmpty(),
-                        totalPages = book?.totalPages.toString(),
+                        genre = book.genre,
+                        rating = book.rating ?: 0f,
+                        summary = book.summary.orEmpty(),
+                        note = book.note.orEmpty(),
+                        totalPages = book.totalPages?.toString().orEmpty(),
                         isLoading = false,
                     )
                 }
-            }.onFailure {
-                _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
@@ -116,6 +123,7 @@ class FinishBookViewModel @AssistedInject constructor(
     private fun finishBook() {
         val state = _uiState.value
         val book = state.book ?: return
+        if (state.isSaving) return
 
         val validation = BookValidator.validate(
             title = book.title,
@@ -130,10 +138,14 @@ class FinishBookViewModel @AssistedInject constructor(
             return
         }
 
-        viewModelScope.launch {
-            _uiState.update { it.copy(isSaving = true) }
-
-            runCatching {
+        update { copy(isSaving = true) }
+        viewModelScope.launchCatching(
+            onError = { e ->
+                update { copy(isSaving = false) }
+                showError("Failed to finish book ${book.id}", e)
+            },
+        ) {
+            navigation.withLock {
                 bookRepository.finishBook(
                     book.copy(
                         status = ReadingStatus.ALREADY_READ,
@@ -145,13 +157,8 @@ class FinishBookViewModel @AssistedInject constructor(
                         finishedDate = System.currentTimeMillis(),
                     ),
                 )
-            }.onSuccess {
-                navigation.goBack()
-            }.onFailure {
-                _uiState.update { state ->
-                    state.copy(isSaving = false)
-                }
             }
+            navigation.goBack()
         }
     }
 

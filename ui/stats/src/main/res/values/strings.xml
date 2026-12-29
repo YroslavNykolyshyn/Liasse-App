@@ -2,7 +2,6 @@
 <resources>
     <string name="stats_title">Your reading story</string>
     <string name="stats_error">Couldn\'t load your reading stats.</string>
-    <string name="stats_retry">Try again</string>
 
     <!-- Overview -->
     <string name="stats_books_read_label">Books already read</string>

@@ -6,6 +6,8 @@ import com.liasse.mobile.model.BookGenre
 
 data class EditLibraryBookUIState(
     val isLoading: Boolean = false,
+    val isLoadFailed: Boolean = false,
+    val isSaving: Boolean = false,
     val bookItem: EditLibraryBookItem = EditLibraryBookItem(),
     val isEditing: Boolean = false,
     val validationErrors: Set<BookValidationError> = emptySet(),

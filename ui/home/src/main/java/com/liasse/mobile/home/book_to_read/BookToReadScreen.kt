@@ -53,6 +53,7 @@ import com.liasse.mobile.core.utils.getErrorMessage
 import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppGenreInput
+import com.liasse.mobile.core.widgets.AppLoadError
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
 import com.liasse.mobile.core.widgets.AppNumberInput
 import com.liasse.mobile.core.widgets.AppOfflineDialog
@@ -139,7 +140,7 @@ fun BookToReadScreen(
             AppBottomBarButton(
                 visible = isKeyBoardVisible,
                 onSaveClicked = { onAction(BookToReadUIAction.OnSaveClicked) },
-                buttonEnabled = state.isSaving,
+                buttonEnabled = state.isSaving || state.isLoading || state.isLoadFailed,
             )
 
             AppModalBottomSheet(
@@ -168,6 +169,14 @@ fun BookToReadScreen(
     ) { paddingValues ->
         if (state.isLoading) {
             AppCircularLoadingIndicator()
+            return@Scaffold
+        }
+        if (state.isLoadFailed) {
+            AppLoadError(
+                message = stringResource(R.string.error_load_book),
+                onRetry = { onAction(BookToReadUIAction.OnRetry) },
+                modifier = Modifier.padding(paddingValues),
+            )
             return@Scaffold
         }
 

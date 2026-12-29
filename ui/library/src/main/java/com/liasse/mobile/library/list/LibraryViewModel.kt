@@ -13,9 +13,11 @@ import com.liasse.mobile.sharedapp.logger.ILogger
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -36,12 +38,16 @@ class LibraryViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(LibraryUiState())
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
+    private var booksJob: Job? = null
+
     init {
         observeBooks()
     }
 
     fun onAction(action: LibraryUIAction) {
         when (action) {
+            LibraryUIAction.OnRetry -> observeBooks()
+
             LibraryUIAction.OnErrorShown -> _uiState.update { it.copy(error = null) }
 
             LibraryUIAction.OnAddBookClicked -> {
@@ -69,10 +75,10 @@ class LibraryViewModel @Inject constructor(
 
     @OptIn(FlowPreview::class)
     private fun observeBooks() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(isLoading = true)
-            }
+        booksJob?.cancel()
+        _uiState.update { it.copy(isLoading = true, isLoadFailed = false) }
+
+        booksJob = viewModelScope.launch {
             combine(
                 bookRepository.observeBooks(ReadingStatus.ALREADY_READ),
                 uiState.map { it.searchQuery }
@@ -81,7 +87,10 @@ class LibraryViewModel @Inject constructor(
             ) { books, query ->
                 val found = books.filterBooks(query).map { it.toUiModel() }.sortedByDescending { it.isFavorite }
                 found to books.isEmpty()
-            }.flowOn(Dispatchers.Default).collect { (books, isLibraryEmpty) ->
+            }.flowOn(Dispatchers.Default).catch { error ->
+                logger.e(TAG, "Failed to load the library", error)
+                _uiState.update { it.copy(isLoading = false, isLoadFailed = true) }
+            }.collect { (books, isLibraryEmpty) ->
                 _uiState.update { libraryUiState ->
                     libraryUiState.copy(
                         books = books,

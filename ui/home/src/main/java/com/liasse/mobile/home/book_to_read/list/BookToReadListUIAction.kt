@@ -43,5 +43,7 @@ sealed interface BookToReadListUIAction {
 
     data object OnDismissOfflineDialog : BookToReadListUIAction
 
+    data object OnRetry : BookToReadListUIAction
+
     data object OnErrorShown : BookToReadListUIAction
 }

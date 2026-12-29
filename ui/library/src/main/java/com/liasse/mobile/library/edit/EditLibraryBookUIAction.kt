@@ -64,5 +64,7 @@ sealed interface EditLibraryBookUIAction {
         val value: String,
     ) : EditLibraryBookUIAction
 
+    data object OnRetry : EditLibraryBookUIAction
+
     data object OnErrorShown : EditLibraryBookUIAction
 }

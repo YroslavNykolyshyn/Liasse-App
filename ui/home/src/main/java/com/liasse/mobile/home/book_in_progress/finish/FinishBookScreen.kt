@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -14,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import com.liasse.mobile.core.R
 import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
+import com.liasse.mobile.core.widgets.AppLoadError
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.BookContentLayout
 import com.liasse.mobile.core.widgets.ErrorSnackbarEffect
@@ -49,13 +51,23 @@ fun FinishBookScreen(
             AppBottomBarButton(
                 visible = isKeyBoardVisible,
                 onSaveClicked = { onAction(FinishBookUIAction.OnConfirm) },
-                buttonEnabled = state.isSaving,
+                buttonEnabled = state.isSaving || state.isLoading || state.isLoadFailed,
             )
         },
     ) { paddingValues ->
-        if (state.isSaving) {
+        if (state.isLoading) {
             AppCircularLoadingIndicator()
+            return@Scaffold
         }
+        if (state.isLoadFailed) {
+            AppLoadError(
+                message = stringResource(R.string.error_load_book),
+                onRetry = { onAction(FinishBookUIAction.OnRetry) },
+                modifier = Modifier.padding(paddingValues),
+            )
+            return@Scaffold
+        }
+
         BookContentLayout(
             isExistingBook = true,
             paddingValues = paddingValues,

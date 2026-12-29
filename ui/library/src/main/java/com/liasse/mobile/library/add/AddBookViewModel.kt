@@ -1,11 +1,11 @@
 package com.liasse.mobile.library.add
 
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.navigation.ScanIsbn
+import com.liasse.mobile.core.navigation.withLock
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
 import com.liasse.mobile.core.utils.launchCatching
@@ -80,9 +80,7 @@ class AddBookViewModel @Inject constructor(
             }
 
             AddBookUIAction.OnSaveClicked -> {
-                viewModelScope.launch {
-                    saveBook()
-                }
+                saveBook()
             }
 
             is AddBookUIAction.OnTitleChanged -> {
@@ -141,7 +139,7 @@ class AddBookViewModel @Inject constructor(
         }
     }
 
-    private suspend fun saveBook() {
+    private fun saveBook() {
         val state = _uiState.value
 
         if (state.isSaving) return
@@ -162,43 +160,41 @@ class AddBookViewModel @Inject constructor(
             return
         }
 
-        // Set the guard before the first suspension.
-        _uiState.update { it.copy(isSaving = true) }
+        val book = BookData(
+            id = UUID.randomUUID().toString(),
+            title = title,
+            author = item.author.trim(),
+            genre = item.genre,
+            status = item.status,
+            rating = item.rating,
+            startedDate = item.startedDate,
+            finishedDate = item.finishedDate,
+            totalPages = item.totalPages.toLongOrNull(),
+            summary = item.summary.trim(),
+            note = item.note.trim(),
+            coverPath = null,
+        )
 
-        try {
-            val book = BookData(
-                id = UUID.randomUUID().toString(),
-                title = title,
-                author = item.author.trim(),
-                genre = item.genre,
-                status = item.status,
-                rating = item.rating,
-                startedDate = item.startedDate,
-                finishedDate = item.finishedDate,
-                totalPages = item.totalPages.toLongOrNull(),
-                summary = item.summary.trim(),
-                note = item.note.trim(),
-                coverPath = null,
-            )
-
-            val selectedCoverUri = item.selectedCoverUri
-                ?.let(Uri::parse)
-
-            withContext(Dispatchers.IO) {
-                bookRepository.saveBook(
-                    book = book,
-                    selectedCoverUri = selectedCoverUri,
-                )
+        update { copy(isSaving = true) }
+        viewModelScope.launchCatching(onError = ::onSaveFailed) {
+            navigation.withLock {
+                withContext(Dispatchers.IO) {
+                    bookRepository.saveBook(
+                        book = book,
+                        selectedCoverUri = item.selectedCoverUri?.let(Uri::parse),
+                    )
+                }
             }
             navigation.goBack()
-        } catch (_: CoverTooLargeException) {
-            _uiState.update {
-                it.copy(isCoverTooLarge = true, bookItem = it.bookItem.copy(selectedCoverUri = null))
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to save book", e)
-        } finally {
-            _uiState.update { it.copy(isSaving = false) }
+        }
+    }
+
+    private fun onSaveFailed(cause: Exception) {
+        update { copy(isSaving = false) }
+        if (cause is CoverTooLargeException) {
+            update { copy(isCoverTooLarge = true, bookItem = bookItem.copy(selectedCoverUri = null)) }
+        } else {
+            showError("Failed to save book", cause)
         }
     }
 

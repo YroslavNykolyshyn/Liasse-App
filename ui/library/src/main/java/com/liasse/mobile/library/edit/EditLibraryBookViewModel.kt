@@ -1,10 +1,10 @@
 package com.liasse.mobile.library.edit
 
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.liasse.mobile.core.navigation.INavigation
+import com.liasse.mobile.core.navigation.withLock
 import com.liasse.mobile.core.utils.BookValidationField
 import com.liasse.mobile.core.utils.BookValidator
 import com.liasse.mobile.core.utils.launchCatching
@@ -47,44 +47,35 @@ class EditLibraryBookViewModel @AssistedInject constructor(
     }
 
     fun loadData() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(isLoading = true)
-            }
+        update { copy(isLoading = true, isLoadFailed = false) }
+        viewModelScope.launchCatching(
+            onError = { e ->
+                logger.e(TAG, "Failed to load book $bookId", e)
+                update { copy(isLoading = false, isLoadFailed = true) }
+            },
+        ) {
+            val book = bookRepository.getBookById(bookId)
+            originalBook = book
 
-            try {
-                val book = bookRepository.getBookById(bookId)
-                originalBook = book
-
-                _uiState.update { currentState ->
-                    if (book == null) {
-                        currentState.copy(
-                            isLoading = false,
-                        )
-                    } else {
-                        currentState.copy(
-                            bookItem = EditLibraryBookItem(
-                                title = book.title,
-                                author = book.author,
-                                genre = book.genre,
-                                rating = book.rating ?: 0f,
-                                startedDate = book.startedDate,
-                                finishedDate = book.finishedDate,
-                                totalPages = book.totalPages?.toString().orEmpty(),
-                                summary = book.summary ?: "",
-                                note = book.note ?: "",
-                                bookCover = book.coverPath,
-                                selectedCoverUri = null,
-                                isFavorite = book.isFavorite,
-                            ),
-                            isLoading = false,
-                        )
-                    }
-                }
-            } catch (exception: Exception) {
-                Log.d(TAG, "Load Data Error: ${exception.message}")
-                _uiState.update {
-                    it.copy(
+            update {
+                if (book == null) {
+                    copy(isLoading = false, isLoadFailed = true)
+                } else {
+                    copy(
+                        bookItem = EditLibraryBookItem(
+                            title = book.title,
+                            author = book.author,
+                            genre = book.genre,
+                            rating = book.rating ?: 0f,
+                            startedDate = book.startedDate,
+                            finishedDate = book.finishedDate,
+                            totalPages = book.totalPages?.toString().orEmpty(),
+                            summary = book.summary ?: "",
+                            note = book.note ?: "",
+                            bookCover = book.coverPath,
+                            selectedCoverUri = null,
+                            isFavorite = book.isFavorite,
+                        ),
                         isLoading = false,
                     )
                 }
@@ -94,6 +85,8 @@ class EditLibraryBookViewModel @AssistedInject constructor(
 
     fun onAction(action: EditLibraryBookUIAction) {
         when (action) {
+            EditLibraryBookUIAction.OnRetry -> loadData()
+
             EditLibraryBookUIAction.OnErrorShown -> update { copy(error = null) }
 
             EditLibraryBookUIAction.BackClicked -> {
@@ -115,9 +108,7 @@ class EditLibraryBookViewModel @AssistedInject constructor(
             }
 
             EditLibraryBookUIAction.OnSaveClicked -> {
-                viewModelScope.launch {
-                    saveBook(_uiState.value)
-                }
+                saveBook()
             }
 
             is EditLibraryBookUIAction.OnTitleChanged -> {
@@ -184,65 +175,60 @@ class EditLibraryBookViewModel @AssistedInject constructor(
         }
     }
 
-    private suspend fun saveBook(editValue: EditLibraryBookUIState) {
+    private fun saveBook() {
+        val state = _uiState.value
+        if (state.isSaving || state.isLoading || originalBook == null) return
+
         if (!hasChanges()) {
             navigation.goBack()
             return
         }
 
-        if (_uiState.value.isLoading) return
+        val item = state.bookItem
+        val validation = BookValidator.validate(
+            title = item.title,
+            author = item.author,
+            totalPages = item.totalPages,
+        )
 
-        _uiState.update { it.copy(isLoading = true) }
+        if (!validation.isValid) {
+            update { copy(validationErrors = validation.errors) }
+            return
+        }
 
-        try {
-            val item = editValue.bookItem
+        val book = BookData(
+            id = bookId,
+            title = item.title,
+            author = item.author,
+            genre = item.genre,
+            rating = item.rating,
+            startedDate = item.startedDate,
+            finishedDate = item.finishedDate,
+            totalPages = item.totalPages.toLong(),
+            summary = item.summary,
+            note = item.note,
+            coverPath = item.bookCover,
+            isFavorite = item.isFavorite,
+        )
 
-            val validation = BookValidator.validate(
-                title = item.title,
-                author = item.author,
-                totalPages = item.totalPages,
-            )
-
-            if (!validation.isValid) {
-                _uiState.update { state ->
-                    state.copy(
-                        validationErrors = validation.errors,
-                    )
-                }
-                return
+        update { copy(isSaving = true) }
+        viewModelScope.launchCatching(onError = ::onSaveFailed) {
+            navigation.withLock {
+                bookRepository.saveBook(
+                    book = book,
+                    selectedCoverUri = item.selectedCoverUri?.let(Uri::parse),
+                )
             }
-
-            val bookItem = BookData(
-                id = bookId,
-                title = item.title,
-                author = item.author,
-                genre = item.genre,
-                rating = item.rating,
-                startedDate = item.startedDate,
-                finishedDate = item.finishedDate,
-                totalPages = item.totalPages.toLong(),
-                summary = item.summary,
-                note = item.note,
-                coverPath = item.bookCover,
-                isFavorite = item.isFavorite,
-            )
-
-            val selectedCoverUri = item.selectedCoverUri?.let(Uri::parse)
-
-            bookRepository.saveBook(
-                book = bookItem,
-                selectedCoverUri = selectedCoverUri,
-            )
-
             navigation.goBack()
-        } catch (_: CoverTooLargeException) {
-            _uiState.update {
-                it.copy(isCoverTooLarge = true, bookItem = it.bookItem.copy(selectedCoverUri = null))
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to save book", e)
-        } finally {
-            _uiState.update { it.copy(isLoading = false) }
+        }
+    }
+
+    private fun onSaveFailed(cause: Exception) {
+        update { copy(isSaving = false) }
+        if (cause is CoverTooLargeException) {
+            update { copy(isCoverTooLarge = true, bookItem = bookItem.copy(selectedCoverUri = null)) }
+        } else {
+            showError("Failed to save book $bookId", cause)
         }
     }
 

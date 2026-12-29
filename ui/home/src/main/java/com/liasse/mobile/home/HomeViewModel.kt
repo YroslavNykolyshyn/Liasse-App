@@ -18,9 +18,12 @@ import com.liasse.mobile.model.repository.IBookRepository
 import com.liasse.mobile.model.repository.session.IReadingSessionRepository
 import com.liasse.mobile.sharedapp.logger.ILogger
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -37,14 +40,17 @@ class HomeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(HomeUIState())
     val uiState: StateFlow<HomeUIState> = _uiState.asStateFlow()
 
+    private var booksJob: Job? = null
+
     init {
-        observeBookInProgress()
-        observeBookToRead()
+        observeBooks()
         observeActiveSession()
     }
 
     fun onAction(action: HomeUIAction) {
         when (action) {
+            HomeUIAction.OnRetry -> observeBooks()
+
             HomeUIAction.OnErrorShown -> _uiState.update { it.copy(error = null) }
 
             HomeUIAction.OnAddBookInProgress -> {
@@ -95,37 +101,22 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun observeBookInProgress() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(isLoading = true)
-            }
+    private fun observeBooks() {
+        booksJob?.cancel()
+        _uiState.update { it.copy(isLoading = true, isLoadFailed = false) }
 
-            bookRepository.observeBooks(ReadingStatus.READING)
-                .collect { book ->
-                    _uiState.update {
-                        it.copy(
-                            bookInProgress = book.firstOrNull(),
-                            isLoading = false,
-                        )
-                    }
+        booksJob = viewModelScope.launch {
+            combine(
+                bookRepository.observeBooks(ReadingStatus.READING),
+                bookRepository.observeBooks(ReadingStatus.TO_READ),
+            ) { reading, toRead -> reading.firstOrNull() to toRead }
+                .catch { error ->
+                    logger.e(TAG, "Failed to load books", error)
+                    _uiState.update { it.copy(isLoading = false, isLoadFailed = true) }
                 }
-        }
-    }
-
-    private fun observeBookToRead() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(isLoading = true)
-            }
-
-            bookRepository.observeBooks(ReadingStatus.TO_READ)
-                .collect { books ->
+                .collect { (bookInProgress, booksToRead) ->
                     _uiState.update {
-                        it.copy(
-                            booksToRead = books,
-                            isLoading = false,
-                        )
+                        it.copy(isLoading = false, bookInProgress = bookInProgress, booksToRead = booksToRead)
                     }
                 }
         }
