@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_books_name">Current book</string>
+    <string name="widget_books_description">See the book you are reading and how far you are.</string>
+    <string name="widget_stats_name">Reading calendar</string>
+    <string name="widget_stats_description">See the days you read this month, with the books you read.</string>
+
+    <string name="widget_reading_now">READING NOW</string>
+    <string name="widget_pages">%1$d of %2$d pages</string>
+    <string name="widget_percent">%1$d%%</string>
+    <string name="widget_no_current_title">Your next chapter starts here.</string>
+    <string name="widget_no_current_message">Tap to add what you’re reading now.</string>
+
+    <plurals name="widget_reading_days">
+        <item quantity="one">%1$d reading day</item>
+        <item quantity="other">%1$d reading days</item>
+    </plurals>
+    <string name="widget_day_read">%1$d, reading logged</string>
+
+    <string name="widget_sample_title">Jane Eyre</string>
+    <string name="widget_sample_author">Charlotte Brontë</string>
+    <string name="widget_sample_month">May</string>
+</resources>

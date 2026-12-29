@@ -60,6 +60,7 @@ dependencies {
     implementation(project(":ui:game"))
     implementation(project(":ui:guide"))
     implementation(project(":ui:scanner"))
+    implementation(project(":ui:widget"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)

@@ -1,5 +1,6 @@
 package com.liasse.mobile
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -16,7 +17,9 @@ import com.liasse.mobile.core.navigation.EntryProviderInstaller
 import com.liasse.mobile.core.navigation.INavigation
 import com.liasse.mobile.core.theme.MaterialAppTheme
 import com.liasse.mobile.core.theme.isDark
+import com.liasse.mobile.nav3.openTab
 import com.liasse.mobile.session.ReadingSessionNotificationController
+import com.liasse.mobile.widget.widgetTab
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -38,6 +41,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        if (savedInstanceState == null) openWidgetTab(intent)
 
         splashScreen.setKeepOnScreenCondition { viewModel.settings.value == null }
 
@@ -75,6 +80,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openWidgetTab(intent)
+    }
+
+    private fun openWidgetTab(intent: Intent) {
+        val isFromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!isFromRecents) intent.widgetTab()?.let(navigation::openTab)
     }
 
     override fun onResume() {

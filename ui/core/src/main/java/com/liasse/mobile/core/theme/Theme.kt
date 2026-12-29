@@ -83,6 +83,20 @@ private fun readableOn(
     dark: Color,
 ): Color = if (contrastRatio(background, light) >= contrastRatio(background, dark)) light else dark
 
+fun appColors(
+    darkTheme: Boolean,
+    accent: AccentColor,
+): AppColors {
+    val base = if (darkTheme) darkAppColors() else AppColors()
+    val primary = accent.colorFor(darkTheme)
+    return base.copy(
+        primary = primary,
+        focusedColor = primary,
+        onPrimary = readableOn(primary, light = Color(0xFFFFF8E9), dark = Color(0xFF1F1710)),
+        accent = lerp(base.surface, primary, 0.22f), // the soft tint follows the chosen accent
+    )
+}
+
 @Composable
 fun MaterialAppTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -92,16 +106,7 @@ fun MaterialAppTheme(
 ) {
     val darkTheme = themeMode.isDark()
 
-    val colors = remember(darkTheme, accent) {
-        val base = if (darkTheme) darkAppColors() else AppColors()
-        val primary = accent.colorFor(darkTheme)
-        base.copy(
-            primary = primary,
-            focusedColor = primary,
-            onPrimary = readableOn(primary, light = Color(0xFFFFF8E9), dark = Color(0xFF1F1710)),
-            accent = lerp(base.surface, primary, 0.22f), // the soft tint follows the chosen accent
-        )
-    }
+    val colors = remember(darkTheme, accent) { appColors(darkTheme, accent) }
     val colorScheme = remember(colors, darkTheme) { colors.toColorScheme(darkTheme) }
     val dimensions = remember { AppMetrics() }
 
