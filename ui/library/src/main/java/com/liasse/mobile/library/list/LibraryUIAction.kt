@@ -21,5 +21,7 @@ sealed interface LibraryUIAction {
         val id: String,
     ) : LibraryUIAction
 
+    data object OnRetry : LibraryUIAction
+
     data object OnErrorShown : LibraryUIAction
 }

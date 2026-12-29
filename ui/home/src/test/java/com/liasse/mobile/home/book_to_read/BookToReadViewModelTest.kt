@@ -17,6 +17,8 @@ import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import io.mockk.verifyOrder
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -29,6 +31,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
+import com.liasse.mobile.core.R as CoreR
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BookToReadViewModelTest {
@@ -155,6 +159,57 @@ class BookToReadViewModelTest {
         viewModel.onAction(BookToReadUIAction.OnDismissOfflineDialog)
 
         assertFalse(viewModel.uiState.value.isOfflineDialogVisible)
+    }
+
+    @Test
+    fun `the form stays locked until the save is done`() = runTest {
+        val saved = CompletableDeferred<Unit>()
+        coEvery { bookRepository.saveBook(any(), any()) } coAnswers { saved.await() }
+        val viewModel = viewModel(BOOK_ID)
+
+        viewModel.onAction(BookToReadUIAction.OnSaveClicked)
+        viewModel.onAction(BookToReadUIAction.OnSaveClicked)
+
+        assertTrue(viewModel.uiState.value.isSaving)
+        verify { navigation.setLocked(true) }
+        verify(exactly = 0) { navigation.goBack() }
+
+        saved.complete(Unit)
+
+        verifyOrder {
+            navigation.setLocked(false)
+            navigation.goBack()
+        }
+        coVerify(exactly = 1) { bookRepository.saveBook(any(), any()) }
+    }
+
+    @Test
+    fun `a failed save keeps the form open and shows an error`() = runTest {
+        coEvery { bookRepository.saveBook(any(), any()) } throws IOException("disk full")
+        val viewModel = viewModel(BOOK_ID)
+
+        viewModel.onAction(BookToReadUIAction.OnTitleChanged("New title"))
+        viewModel.onAction(BookToReadUIAction.OnSaveClicked)
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isSaving)
+        assertEquals(CoreR.string.error_save_changes, state.error)
+        assertEquals("New title", state.bookToReadItem.name)
+        verify { navigation.setLocked(false) }
+        verify(exactly = 0) { navigation.goBack() }
+    }
+
+    @Test
+    fun `a failed load can be retried`() = runTest {
+        coEvery { bookRepository.getBookById(BOOK_ID) } throws IOException("disk error") andThen book
+        val viewModel = viewModel(BOOK_ID)
+
+        assertTrue(viewModel.uiState.value.isLoadFailed)
+
+        viewModel.onAction(BookToReadUIAction.OnRetry)
+
+        assertFalse(viewModel.uiState.value.isLoadFailed)
+        assertEquals(book.title, viewModel.uiState.value.bookToReadItem.name)
     }
 
     private fun viewModel(bookId: String?) =

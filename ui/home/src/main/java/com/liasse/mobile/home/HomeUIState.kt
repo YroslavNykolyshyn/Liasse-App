@@ -5,7 +5,8 @@ import com.liasse.mobile.model.BookData
 import com.liasse.mobile.model.repository.session.ReadingSession
 
 data class HomeUIState(
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
+    val isLoadFailed: Boolean = false,
     val bookInProgress: BookData? = null,
     val booksToRead: List<BookData> = emptyList(),
     @StringRes val error: Int? = null,

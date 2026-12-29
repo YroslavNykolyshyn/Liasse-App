@@ -39,5 +39,7 @@ sealed interface FinishBookUIAction {
         val value: String,
     ) : FinishBookUIAction
 
+    data object OnRetry : FinishBookUIAction
+
     data object OnErrorShown : FinishBookUIAction
 }

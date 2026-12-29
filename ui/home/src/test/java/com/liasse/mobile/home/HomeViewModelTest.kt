@@ -13,6 +13,8 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -20,7 +22,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
@@ -77,6 +81,34 @@ class HomeViewModelTest {
         viewModel.onAction(HomeUIAction.OnDeleteBookToRead(book))
 
         assertEquals(CoreR.string.error_delete_book, viewModel.uiState.value.error)
+    }
+
+    @Test
+    fun `loading ends only when both the current book and the shelf are ready`() = runTest {
+        val shelf = MutableSharedFlow<List<BookData>>()
+        every { bookRepository.observeBooks(ReadingStatus.TO_READ) } returns shelf
+        val viewModel = viewModel()
+
+        assertTrue(viewModel.uiState.value.isLoading)
+
+        shelf.emit(emptyList())
+
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals(book, viewModel.uiState.value.bookInProgress)
+    }
+
+    @Test
+    fun `a failed load can be retried`() = runTest {
+        every { bookRepository.observeBooks(ReadingStatus.TO_READ) } returnsMany
+            listOf(flow { throw IOException("disk error") }, flowOf(emptyList()))
+        val viewModel = viewModel()
+
+        assertTrue(viewModel.uiState.value.isLoadFailed)
+
+        viewModel.onAction(HomeUIAction.OnRetry)
+
+        assertFalse(viewModel.uiState.value.isLoadFailed)
+        assertEquals(book, viewModel.uiState.value.bookInProgress)
     }
 
     private fun viewModel() = HomeViewModel(bookRepository, sessionRepository, navigation, logger)

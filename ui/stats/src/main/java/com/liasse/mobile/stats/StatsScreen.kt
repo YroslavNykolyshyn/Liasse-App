@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.liasse.mobile.core.theme.AppTheme
 import com.liasse.mobile.core.theme.DMSerifDisplay
@@ -31,6 +30,7 @@ import com.liasse.mobile.core.theme.MaterialAppTheme
 import com.liasse.mobile.core.utils.plusBottomBar
 import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
+import com.liasse.mobile.core.widgets.AppLoadError
 import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.model.repository.settings.ThemeMode
 import com.liasse.mobile.model.stats.AchievementType
@@ -55,7 +55,7 @@ fun StatsScreen(
     modifier: Modifier = Modifier,
 ) {
     when (val calendar = uiState.calendar) {
-        null if uiState.error != null -> StatsError(
+        null if uiState.error != null -> AppLoadError(
             message = stringResource(uiState.error),
             onRetry = { onAction(StatsUIAction.OnRetry) },
             modifier = modifier,
@@ -237,34 +237,6 @@ private fun OverviewRow(overview: StatsOverviewUi) {
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight(),
-        )
-    }
-}
-
-@Composable
-private fun StatsError(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val dimensions = AppTheme.dimensions
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(dimensions.paddingBig),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(dimensions.paddingMedium, Alignment.CenterVertically),
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.titleMedium,
-            color = AppTheme.colors.textPrimary,
-            textAlign = TextAlign.Center,
-        )
-        AppActionButton(
-            text = stringResource(R.string.stats_retry),
-            onClick = onRetry,
-            style = ButtonStyle.White,
         )
     }
 }

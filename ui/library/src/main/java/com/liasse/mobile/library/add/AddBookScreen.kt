@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.utils.CameraImageProvider.createImageUri
 import com.liasse.mobile.core.widgets.AppBottomBarButton
-import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
 import com.liasse.mobile.core.widgets.AppOfflineDialog
 import com.liasse.mobile.core.widgets.AppScanIsbnCard
@@ -184,9 +183,5 @@ fun AddBookScreen(
                 )
             },
         )
-
-        if (state.isSaving) {
-            AppCircularLoadingIndicator()
-        }
     }
 }

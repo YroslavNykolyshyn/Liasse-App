@@ -7,6 +7,7 @@ import com.liasse.mobile.model.BookGenre
 
 data class FinishBookUIState(
     val isLoading: Boolean = true,
+    val isLoadFailed: Boolean = false,
     val isSaving: Boolean = false,
     val book: BookData? = null,
     val rating: Float = 0f,

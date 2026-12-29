@@ -11,6 +11,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -70,6 +71,16 @@ class LibraryViewModelTest {
         viewModel.onAction(LibraryUIAction.OnDeleteBook("b1"))
 
         assertEquals(CoreR.string.error_delete_book, viewModel.awaitState { it.error != null }.error)
+    }
+
+    @Test
+    fun `a failed load shows the error state`() = runBlocking {
+        every { bookRepository.observeBooks(ReadingStatus.ALREADY_READ) } returns
+            flow { throw IOException("disk error") }
+
+        val state = LibraryViewModel(navigation, bookRepository, logger).awaitState { !it.isLoading }
+
+        assertTrue(state.isLoadFailed)
     }
 
     private fun viewModel(vararg books: BookData): LibraryViewModel {

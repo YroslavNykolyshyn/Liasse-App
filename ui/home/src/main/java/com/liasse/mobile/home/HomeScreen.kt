@@ -62,6 +62,7 @@ import com.liasse.mobile.core.widgets.AppActionButton
 import com.liasse.mobile.core.widgets.AppAddBookCard
 import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
+import com.liasse.mobile.core.widgets.AppLoadError
 import com.liasse.mobile.core.widgets.AppReadingProgressSlider
 import com.liasse.mobile.core.widgets.ButtonStyle
 import com.liasse.mobile.core.widgets.SwipeItemType
@@ -85,6 +86,11 @@ fun HomeScreen(
         ) {
             AppCircularLoadingIndicator()
         }
+    } else if (uiState.isLoadFailed) {
+        AppLoadError(
+            message = stringResource(CoreR.string.error_load_books),
+            onRetry = { onAction(HomeUIAction.OnRetry) },
+        )
     } else {
         if (uiState.isShelfPickerVisible) {
             ShelfPickerSheet(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -25,6 +26,7 @@ import com.liasse.mobile.core.theme.AppTheme.colors
 import com.liasse.mobile.core.utils.CameraImageProvider.createImageUri
 import com.liasse.mobile.core.widgets.AppBottomBarButton
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
+import com.liasse.mobile.core.widgets.AppLoadError
 import com.liasse.mobile.core.widgets.AppModalBottomSheet
 import com.liasse.mobile.core.widgets.AppTopBar
 import com.liasse.mobile.core.widgets.BookContentLayout
@@ -98,8 +100,8 @@ fun EditLibraryBookScreen(
                 onAction = {
                     onAction(EditLibraryBookUIAction.BackClicked)
                 },
-                enabled = !state.isLoading,
-                showEditAction = !state.isEditing,
+                enabled = !state.isLoading && !state.isSaving,
+                showEditAction = !state.isEditing && !state.isLoadFailed,
                 onEditClick = {
                     onAction(EditLibraryBookUIAction.OnEditClicked)
                 },
@@ -110,7 +112,7 @@ fun EditLibraryBookScreen(
                 AppBottomBarButton(
                     visible = isKeyBoardVisible,
                     onSaveClicked = { onAction(EditLibraryBookUIAction.OnSaveClicked) },
-                    buttonEnabled = state.isLoading,
+                    buttonEnabled = state.isLoading || state.isSaving,
                 )
 
                 AppModalBottomSheet(
@@ -140,6 +142,12 @@ fun EditLibraryBookScreen(
     ) { paddingValues ->
         if (state.isLoading) {
             AppCircularLoadingIndicator()
+        } else if (state.isLoadFailed) {
+            AppLoadError(
+                message = stringResource(CoreR.string.error_load_book),
+                onRetry = { onAction(EditLibraryBookUIAction.OnRetry) },
+                modifier = Modifier.padding(paddingValues),
+            )
         } else {
             BookContentLayout(
                 isEditable = state.isEditing,

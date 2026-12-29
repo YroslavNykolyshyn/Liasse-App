@@ -46,5 +46,7 @@ sealed interface BookToReadUIAction {
         val value: String,
     ) : BookToReadUIAction
 
+    data object OnRetry : BookToReadUIAction
+
     data object OnErrorShown : BookToReadUIAction
 }

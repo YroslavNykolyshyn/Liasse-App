@@ -25,6 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -44,6 +45,7 @@ class BookToReadListViewModel @Inject constructor(
     val uiState: StateFlow<BookToReadListUiState> = _uiState.asStateFlow()
 
     private var searchJob: Job? = null
+    private var booksJob: Job? = null
 
     init {
         networkMonitor.isOnlineFlow
@@ -62,6 +64,8 @@ class BookToReadListViewModel @Inject constructor(
 
     fun onAction(action: BookToReadListUIAction) {
         when (action) {
+            BookToReadListUIAction.OnRetry -> loadBooks()
+
             BookToReadListUIAction.OnErrorShown -> _uiState.update { it.copy(error = null) }
 
             BookToReadListUIAction.OnBackClicked -> {
@@ -120,14 +124,18 @@ class BookToReadListViewModel @Inject constructor(
     }
 
     fun loadBooks() {
-        viewModelScope.launch {
-            bookRepository.observeBooks(ReadingStatus.TO_READ).collect { books ->
-                _uiState.update {
-                    it.copy(
-                        books = books,
-                    )
+        booksJob?.cancel()
+        _uiState.update { it.copy(isLoading = true, isLoadFailed = false) }
+
+        booksJob = viewModelScope.launch {
+            bookRepository.observeBooks(ReadingStatus.TO_READ)
+                .catch { error ->
+                    logger.e(TAG, "Failed to load the to-read list", error)
+                    _uiState.update { it.copy(isLoading = false, isLoadFailed = true) }
                 }
-            }
+                .collect { books ->
+                    _uiState.update { it.copy(isLoading = false, books = books) }
+                }
         }
     }
 

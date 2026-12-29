@@ -76,6 +76,7 @@ import com.liasse.mobile.core.utils.plusBottomBar
 import com.liasse.mobile.core.widgets.AppAddBookCard
 import com.liasse.mobile.core.widgets.AppBookCover
 import com.liasse.mobile.core.widgets.AppCircularLoadingIndicator
+import com.liasse.mobile.core.widgets.AppLoadError
 import com.liasse.mobile.core.widgets.ErrorSnackbarEffect
 import com.liasse.mobile.core.widgets.SwipeItemType
 import com.liasse.mobile.core.widgets.SwipeableBookItem
@@ -125,6 +126,14 @@ fun LibraryScreen(
         when {
             state.isLoading -> {
                 AppCircularLoadingIndicator()
+            }
+
+            state.isLoadFailed -> {
+                AppLoadError(
+                    message = stringResource(CoreR.string.error_load_books),
+                    onRetry = { onAction(LibraryUIAction.OnRetry) },
+                    modifier = Modifier.padding(innerPadding),
+                )
             }
 
             state.isLibraryEmpty && state.searchQuery.isBlank() -> {

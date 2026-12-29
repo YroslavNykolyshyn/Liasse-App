@@ -46,5 +46,7 @@ sealed interface BookInProgressUIAction {
         val value: String,
     ) : BookInProgressUIAction
 
+    data object OnRetry : BookInProgressUIAction
+
     data object OnErrorShown : BookInProgressUIAction
 }

@@ -6,6 +6,8 @@ import com.liasse.mobile.model.BookGenre
 import com.liasse.mobile.model.RecommendedBook
 
 data class BookToReadListUiState(
+    val isLoading: Boolean = true,
+    val isLoadFailed: Boolean = false,
     val books: List<BookData> = emptyList(),
     val recommendation: RecommendationUIState = RecommendationUIState(),
     val isOnline: Boolean = true,

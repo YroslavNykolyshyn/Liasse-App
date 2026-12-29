@@ -47,5 +47,7 @@ sealed interface HomeUIAction {
 
     data object OnEndSession : HomeUIAction
 
+    data object OnRetry : HomeUIAction
+
     data object OnErrorShown : HomeUIAction
 }
