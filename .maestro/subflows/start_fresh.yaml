@@ -1,0 +1,9 @@
+appId: com.liasse.mobile
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome to Liasse"
+    timeout: 30000
+- tapOn: "Skip"
+- assertVisible: "Your current chapter"

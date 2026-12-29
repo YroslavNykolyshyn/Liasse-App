@@ -1,0 +1,15 @@
+appId: com.liasse.mobile
+name: Book form asks for the title and author
+---
+- runFlow: subflows/start_fresh.yaml
+- tapOn: "Library"
+- tapOn: "Add book to library"
+- tapOn: "Finish and save"
+- scrollUntilVisible:
+    element: "Title is required"
+    centerElement: true
+- scrollUntilVisible:
+    element: "Author is required"
+    centerElement: true
+- tapOn: "Go back"
+- assertVisible: "Your library is empty\\."
